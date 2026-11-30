@@ -1,0 +1,45 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.age
+*.dump
+
+# Dependencies and builds
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+*.tsbuildinfo
+.turbo/
+
+# Test artifacts
+playwright-report/
+test-results/
+blob-report/
+
+# Python / ML
+ml/.venv/
+ml/data/
+ml/artifacts/
+__pycache__/
+*.onnx
+*.pt
+*.safetensors
+
+# Supabase local
+supabase/.temp/
+supabase/.branches/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local agent state (keep shared memory in context/, not here)
+.claude/settings.local.json

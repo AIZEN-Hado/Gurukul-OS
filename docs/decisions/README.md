@@ -1,0 +1,37 @@
+# Architecture Decision Records
+
+One file per decision: `NNNN-short-title.md`. Read the relevant ADRs before changing anything they cover. To change a decision, write a new ADR that supersedes the old one, and update the old one's status line.
+
+| ADR | Decision | Status |
+| --- | --- | --- |
+| [0001](0001-typescript-monorepo-stack.md) | TypeScript pnpm monorepo: React + Vite, Hono, Drizzle | accepted |
+| [0002](0002-api-only-database-access.md) | The browser never touches the database; API is the only path; `app` schema + RLS deny-all | accepted |
+| [0003](0003-postgres-job-queue.md) | pg-boss on Postgres for jobs; no Redis | accepted |
+| [0004](0004-ai-provider-anthropic-no-gemini.md) | Anthropic Claude default, OpenAI fallback, Gemini banned | accepted |
+| [0005](0005-educator-review-queue.md) | Every AI output goes through an educator review queue | accepted |
+| [0006](0006-no-automatic-retraining.md) | Few-shot memory now; offline training with manual promotion; no auto-retraining | accepted |
+| [0007](0007-never-hold-institute-fees.md) | GurukulOS never receives or pools institute fees | accepted |
+| [0008](0008-pwa-not-native.md) | PWA instead of native apps | accepted |
+| [0009](0009-hosting.md) | Supabase (Mumbai) + Render (Singapore) + Cloudflare Pages and R2 | accepted |
+
+## Template
+
+```markdown
+# NNNN. Title
+
+- Status: proposed | accepted | superseded by NNNN
+- Date: YYYY-MM-DD
+- Deciders: owner / agent name
+
+## Context
+What forces are at play? What problem are we solving?
+
+## Decision
+What we will do.
+
+## Consequences
+Good, bad, and what it rules out. What would make us revisit it.
+
+## Alternatives considered
+Option, and why not.
+```

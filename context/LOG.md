@@ -20,3 +20,8 @@ Format:
 - Did: At the owner's request, removed AI co-author trailers from the history (force-pushed main once, while it held only the initial commit). Added the "no AI attribution" rule to AGENTS.md and conventions.
 - Tasks: none.
 - Next: T-001 scaffold monorepo. If you cloned before this rewrite, run `git fetch && git reset --hard origin/main`.
+
+## 2026-12-01 · claude · main
+- Did: Redesigned README.md (badges, feature grid, AI flow and architecture diagrams, moat, roadmap, docs index). Content unchanged in substance.
+- Tasks: none.
+- Next: T-001 scaffold monorepo.

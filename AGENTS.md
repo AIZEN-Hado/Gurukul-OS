@@ -26,7 +26,7 @@ Work moves between agents, models, laptops and accounts. Nothing important may l
 
 ### While working
 
-- Do one task at a time. Keep commits small and use Conventional Commits (see `docs/implementation/conventions.md`).
+- Do one task at a time. Keep commits small and use Conventional Commits (see `docs/implementation/conventions.md`). Don't add AI co-author or session trailers to commits or PRs; the owner is the sole author.
 - When you choose between real alternatives (a library, a schema shape, a pattern), write an ADR in `docs/decisions/` (template in `docs/decisions/README.md`). Never silently contradict an accepted ADR. Write a superseding ADR instead.
 - If you're blocked on the owner (a key, an account, a decision):
   1. Add it to `context/OPEN_QUESTIONS.md`.

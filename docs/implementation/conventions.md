@@ -35,6 +35,7 @@
   - context files updated
   - owner actions needed
 - Agents may merge their own PR when CI is green, unless the task says "owner review" or the change touches auth, RBAC, consent, payments or the AI publishing path. For those, request the owner's review in HANDOFF and OPEN_QUESTIONS.
+- **No AI attribution.** Commits are authored as the owner (`AIZEN-Hado`). Don't add `Co-Authored-By`, `Claude-Session`, "Generated with …" or similar AI trailers to commits or PR descriptions.
 - Never force-push `main`. Never commit `.env`, dumps, real student data or keys.
 
 ## Migrations

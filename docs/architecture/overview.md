@@ -23,7 +23,7 @@ flowchart LR
     PG[(Postgres<br/>schema app + pgboss)]
   end
 
-  ANTH[Anthropic API<br/>Claude Haiku / Sonnet]
+  ANTH[Optional LLM<br/>off by default]
   RESEND[Resend<br/>email]
 
   WEB -- static assets --> PAGES
@@ -34,7 +34,7 @@ flowchart LR
   API -- SQL (Drizzle) --> PG
   API -- enqueue --> PG
   WORKER -- poll jobs --> PG
-  WORKER -- drafts --> ANTH
+  WORKER -. optional .-> ANTH
   API -- presign --> R2
   WORKER -- send --> RESEND
   GHA[GitHub Actions<br/>CI, migrations, nightly backup] -- pg_dump, encrypted --> R2
@@ -46,11 +46,12 @@ flowchart LR
 2. Every API call sends `Authorization: Bearer <jwt>`. The API verifies it against the Supabase JWKS (cached), loads the user, and for `/v1/institutes/:instituteId/...` loads the membership and checks the role policy.
 3. Handlers validate input with zod schemas from `packages/shared`, call repository functions in `packages/db` (which always take `instituteId`), and return JSON. Errors are `application/problem+json`.
 4. Slow or external work goes to the job queue (pg-boss tables in the same Postgres):
-   - AI drafts
+   - signal refresh (mastery, at-risk, revision lists)
+   - parent reports
    - emails
    - analytics rollups
    - dataset snapshots
-5. The worker processes jobs with retries and writes results (for example, `ai_drafts` rows). The web app polls or refetches.
+5. The worker processes jobs with retries and writes results (for example, refreshed `topic_mastery` rows). The web app polls or refetches.
 
 ## Why these boundaries
 
@@ -60,7 +61,7 @@ flowchart LR
   - the API is the only path
   
   Authorization logic therefore lives in one place, in TypeScript, under test (ADR-0002).
-- **The browser never calls an AI provider.** Keys, scrubbing, budgets and logging are enforced server-side.
+- **Smart features are rules and SQL first** (ADR-0010). Optional models run server-side. The browser never calls an AI provider.
 - **One database, one queue.** pg-boss uses Postgres, so there's no Redis to pay for or operate (ADR-0003).
 - **The worker runs in the API process in v1** (a separate `pnpm worker` entry point exists, so it can be split into its own Render service later without code changes).
 
@@ -80,7 +81,7 @@ apps/
     src/app.ts         Hono app factory (used by tests via app.request)
     src/middleware/    auth, tenancy, rbac, errors, logging, rate-limit
     src/routes/        one file per resource, mounted under /v1
-    src/jobs/          job handlers: ai.*, email.*, analytics.*, dataset.*
+    src/jobs/          job handlers: signals.*, reports.*, email.*, labels.*
     src/services/      business logic (pure where possible)
 packages/
   shared/              zod schemas (request/response), enums, env schemas, types
@@ -91,12 +92,12 @@ packages/
     seed/              demo institute, JEE syllabus
   ai/
     src/providers/     anthropic.ts, openai.ts, fake.ts (tests)
-    src/tasks/         one module per task: questionGenerate, solverCheck, doubtReply …
-    prompts/<task>/vN.md   versioned prompt templates
-    src/scrub.ts       PII scrubber
-    src/budget.ts      budget guard
-    evals/             golden sets and fixtures
-ml/                    Python, offline training (Phase 4); not deployed
+    src/onnx/          Layer 2: optional CPU model runner (classlyai grader, reranker)
+    src/llm/           Layer 3: optional provider adapter (off by default)
+    src/scrub.ts       PII scrubber (Layer 3)
+    src/budget.ts      spend cap (Layer 3)
+ml/                    Python, offline retraining (Phase 4); not deployed
+    src/rules/         Layer 1: doubt grouping, priority, matching, signals, spaced repetition
 ```
 
 ## Module dependency rules

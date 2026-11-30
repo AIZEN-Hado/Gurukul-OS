@@ -4,7 +4,7 @@
 
 ### The operating system for independent educators
 
-**Run your whole institute from one phone. Let AI do the drafting. Stay the teacher.**
+**Run your whole institute from one phone. Turn every doubt, homework and test into your next move.**
 
 <br/>
 
@@ -19,10 +19,10 @@
 ![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
 ![Postgres](https://img.shields.io/badge/Postgres-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![Cloudflare](https://img.shields.io/badge/Cloudflare-F38020?style=flat-square&logo=cloudflare&logoColor=white)
-![Claude](https://img.shields.io/badge/AI-Claude-D97757?style=flat-square&logo=anthropic&logoColor=white)
-![DPDP](https://img.shields.io/badge/privacy-DPDP%20by%20design-0ea5e9?style=flat-square)
+![Rules first](https://img.shields.io/badge/intelligence-rules%20first-8b5cf6?style=flat-square)
+![Privacy](https://img.shields.io/badge/privacy-global%20core%20%2B%20DPDP-0ea5e9?style=flat-square)
 
-[**What it does**](#-what-it-does) · [**How AI works here**](#-ai-that-knows-its-place) · [**Architecture**](#-architecture) · [**Roadmap**](#-roadmap) · [**Build with agents**](#-built-by-agents-remembered-by-the-repo)
+[**What it does**](#-what-it-does) · [**Teacher tools**](#-built-for-teachers-not-chatbots) · [**Architecture**](#-architecture) · [**Roadmap**](#-roadmap) · [**Build with agents**](#-built-by-agents-remembered-by-the-repo)
 
 </div>
 
@@ -35,9 +35,10 @@
 - 📋 Attendance lives in a notebook. Fees live in someone's head.
 - 📉 Weak topics surface only when results arrive, which is too late.
 - 🎥 Course platforms are built to *sell videos*, not to *run live batches*, and they keep raising their cut.
-- 🤖 Unrestricted AI tutors can raise practice scores **while lowering what students can do alone** (Bastani et al., PNAS).
+- 💬 Sixty students send the same doubt at 11 pm, and homework is checked page by page.
+- 🤖 Every student already has free ChatGPT, so another "Ask AI" box helps no one, and it invites copying.
 
-**GurukulOS fixes the daily grind first, then adds AI exactly where teachers lose time, with the teacher always holding the pen.**
+**GurukulOS fixes the daily grind, then turns class activity into clear next actions for the teacher.**
 
 ---
 
@@ -70,12 +71,12 @@
 <tr>
 <td width="50%" valign="top">
 
-### 🤖 AI, reviewed
-- Question + solution drafts
-- **Independent solver check** flags wrong answers
-- Doubt-reply drafts from a photo of the problem
-- Short-answer grading suggestions
-- Feedback and weekly parent reports
+### 🧑‍🏫 Teacher tools
+- **Doubt inbox:** duplicates grouped, sorted by how many are stuck
+- One reply (text, photo, voice) reaches the whole group
+- **Answer bank** reuses past replies
+- Homework with hint ladders + **column-view checking**
+- **Next-class brief:** what to re-teach, who's quietly struggling
 
 </td>
 <td width="50%" valign="top">
@@ -83,7 +84,7 @@
 ### 💰 Fees and 🔐 trust
 - Fee plans, instalments, dues, receipts
 - UPI QR straight to the institute (we never touch the money)
-- Purpose-wise consent, **parent consent for minors**
+- Purpose-wise consent, **guardian consent for minors**, any country
 - Data export, erasure, audit log
 - Zero trackers. Zero ads. Ever.
 
@@ -93,38 +94,38 @@
 
 ---
 
-## 🧠 AI that knows its place
+## 🧑‍🏫 Built for teachers, not chatbots
 
-Every model output is a **draft**. Nothing reaches a student until an educator says yes.
+No "Ask AI" for students. A doubt is a **signal for the teacher**, not a prompt for a bot.
 
 ```mermaid
 flowchart LR
-    A["👩‍🏫 Educator asks:<br/>10 integer questions on<br/>Moment of Inertia"] --> B["🤖 Claude drafts<br/>questions + solutions"]
-    B --> C{"🔍 Independent<br/>solver check"}
-    C -- agrees --> D["📥 Review queue"]
-    C -- disagrees --> E["🚩 Flagged first"] --> D
-    D -- approve / edit --> F["✅ Question bank"]
-    D -- reject + reason --> G["🗑️ Discarded"]
-    F --> H["📚 Corrections memory"]
-    G --> H
-    H -. "best examples feed<br/>the next draft" .-> B
+    S["🎒 Student stuck on<br/>Homework Q7"] --> M{"Already asked?"}
+    M -- yes --> T["👍 Me too"]
+    M -- no --> N["📝 New doubt +<br/>what I tried"]
+    T --> I["📥 Educator inbox<br/>Q7 · 14 students"]
+    N --> I
+    I --> R["✍️ One reply<br/>to all 14"]
+    I --> C["🏫 Cover in<br/>next class"]
+    I --> P["🧑‍🏫 Meet<br/>in person"]
+    R --> B["📚 Answer bank<br/>reused next time"]
+    C --> BR["📋 Next-class brief"]
 ```
 
-| Principle | What it means in practice |
-| :-- | :-- |
-| 🧑‍🏫 **Educator in the loop** | AI drafts; humans publish. Always. |
-| 🔁 **Learns from your corrections** | Approved and edited drafts become examples for the next prompt, starting on day one. |
-| 🛡️ **Built for minors** | Child-safety prompt, moderation, AI disclosure labels, no direct student chatbot. |
-| 🕵️ **Minimum data out** | Names, emails and phones are scrubbed before any prompt leaves the server. |
-| 💸 **Absurdly cheap** | About **$0.0003 per draft** on Claude Haiku 5.5, with hard monthly budget caps. |
-| 🚫 **No auto-retraining** | Models are trained offline, beat a frozen test set, and are promoted by a human. |
+| Layer | What powers it | Cost | Default |
+| :-- | :-- | :-- | :-: |
+| **1 · Rules and SQL** | Grouping, Postgres text search, priority scores, mastery, spaced repetition | $0 | ✅ on |
+| **2 · Our own models** | Reused short-answer grader and reranker, on CPU | $0 | optional |
+| **3 · LLM API** | Educator-only drafting, hard monthly cap | pay per use | ⛔ off |
+
+Every suggestion says **why**: *"14 students on Q7"*, *"accuracy fell 68% → 41%"*, *"same as a doubt answered on 3 Dec"*.
 
 ---
 
 ## 🏰 Why this wins: the moat
 
 ```
-   Educator corrections  ──►  labelled teaching data no one else has
+   Institute answer bank  ──►  every reply, hint and solution, reused forever
             +
    Daily workflow lock-in ──►  rosters, history, question banks, fees
             +
@@ -133,7 +134,7 @@ flowchart LR
    Published outcomes     ──►  proof that sells the next institute
 ```
 
-AI features alone aren't a moat; anyone can call the same model. **What the educators teach the system is.**
+AI features aren't a moat; anyone can call the same model. **The institute's own accumulated teaching is.**
 
 ---
 
@@ -162,7 +163,7 @@ flowchart LR
   WEB -- presigned --> R2
   API --> PG
   JOBS --> PG
-  JOBS --> CLAUDE["🤖 Claude"]
+  JOBS -.-> LLM["🤖 Optional LLM (off)"]
   JOBS --> MAIL["✉️ Resend"]
 ```
 
@@ -174,8 +175,8 @@ apps/web          React PWA: phone-first, installable
 apps/api          Hono API + background worker
 packages/shared   zod schemas shared by web and API
 packages/db       Drizzle schema, SQL migrations, seed (JEE syllabus)
-packages/ai       Claude adapter, prompts, scrubber, budget guard, evals
-ml/               offline training (Phase 4)
+packages/ai       optional: ONNX model runner, LLM adapter (off by default)
+ml/               offline retraining (Phase 4)
 ```
 </details>
 
@@ -189,8 +190,8 @@ ml/               offline training (Phase 4)
 | Cloudflare Pages + R2 | $0 |
 | Resend email | $0 |
 | Domain | ~$1 |
-| Claude API (hard cap) | $5 |
-| **Total** | **≈ $6 – $13** |
+| LLM API (optional, off) | $0 |
+| **Total** | **≈ $1 – $8** |
 
 Full breakdown: [`docs/architecture/tech-stack.md`](docs/architecture/tech-stack.md)
 </details>
@@ -204,8 +205,8 @@ Full breakdown: [`docs/architecture/tech-stack.md`](docs/architecture/tech-stack
 | 🧱 | **0 · Foundations** | Monorepo, CI, auth, multi-tenancy, deploy, backups | ⏳ next |
 | 🏫 | **1 · Run an institute** | Batches, enrolment, consent, timetable, attendance, content, fees | ○ |
 | 📝 | **2 · Assessments** | Question bank, JEE tests, grading, analytics | ○ |
-| 🤖 | **3 · AI inside structure** | Review queue, question generation, doubt desk, reports | ○ |
-| 🔁 | **4 · Learning loop** | Corrections dataset, small task models, shadow mode | ○ |
+| 🧑‍🏫 | **3 · Teacher tools** | Doubt inbox, answer bank, homework checking, signals, next-class brief | ○ |
+| 📈 | **4 · Measure, then decide** | Tune rules with data, retrain own models only where needed | ○ |
 | 🚀 | **5 · Scale and launch** | Self-serve, billing, Hindi, offline, DPDP readiness | ○ |
 
 Live progress: [`context/STATE.md`](context/STATE.md) · Full plan: [`docs/implementation/roadmap.md`](docs/implementation/roadmap.md)
@@ -235,8 +236,9 @@ context/LOG.md         one line per session, forever
 | 🎯 [Vision](docs/product/vision.md) | Who it's for, the wedge, the moat |
 | ✅ [Features](docs/product/features.md) | Every feature with acceptance criteria |
 | 🏗 [Architecture](docs/architecture/overview.md) | System, data model, API, security |
-| 🤖 [AI system](docs/architecture/ai-system.md) | Review queue, safeguards, learning loop |
-| 🔐 [DPDP compliance](docs/compliance/dpdp.md) | Consent, minors, rights, breach response |
+| 🧠 [Teacher tools design](docs/architecture/ai-system.md) | Rules first; optional models |
+| 🔐 [Privacy core](docs/compliance/privacy-core.md) | Consent, minors, rights, breach response (all countries) |
+| 🇮🇳 [India module](docs/compliance/dpdp.md) | Extra DPDP steps for Indian institutes |
 | 🧭 [Decisions](docs/decisions/README.md) | Why we chose what we chose |
 | 🔑 [Owner setup](docs/setup/owner-checklist.md) | Every account and API key, step by step |
 
@@ -246,7 +248,7 @@ context/LOG.md         one line per session, forever
 
 **गुरुकुल**: *a place where the teacher and the learner live and grow together.*
 
-Built in India 🇮🇳, for educators everywhere.
+Built in India 🇮🇳 for educators everywhere 🌍
 
 <sub>License: not yet chosen. All rights reserved until one is added.</sub>
 

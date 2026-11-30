@@ -15,7 +15,7 @@ Step-by-step instructions for accounts and keys: `docs/setup/owner-checklist.md`
 
 **Q-4 · open · Cloudflare R2.** Create buckets `gurukul-files` and `gurukul-backups` and an API token with read/write on both. Blocks: T-009, T-010, real uploads in T-109.
 
-**Q-5 · open · Anthropic API key and spend limit.** Create an API key in the Claude Console (platform.claude.com), buy initial credits, and **set a monthly spend limit** (start with $5). Your Claude subscription does **not** cover API usage. Blocks: live AI in Phase 3 (code and tests can be built with recorded fixtures before this).
+**Q-5 · open, optional · LLM API key.** Only needed if you ever turn on optional Layer 3 (educator drafting, off by default, ADR-0010). If so, create an Anthropic key in the Claude Console (platform.claude.com) and set a monthly spend limit. Your Claude subscription does not cover API usage. Blocks: T-311 live calls only.
 
 **Q-6 · open · Domain and email.** Buy a domain, then verify it in Resend for sending email. Blocks: real email in T-102, T-110.
 
@@ -24,7 +24,7 @@ Step-by-step instructions for accounts and keys: `docs/setup/owner-checklist.md`
 **Q-8 · open · Lawyer review (DPDP).** Before real student data goes in, have a lawyer review:
 - the privacy notice and terms
 - the data processing agreement with the institute
-- whether training on corrections is allowed under your consent design
+- whether retraining our own models on educator grading decisions is allowed under your consent design
 - whether the institute qualifies for the DPDP "educational institution" exemption for its own processing (it does **not** automatically cover GurukulOS's model training)
 
 Also name a grievance contact. Blocks: T-506; going live with real minors' data.

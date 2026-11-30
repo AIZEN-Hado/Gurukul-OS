@@ -11,9 +11,10 @@ Read only what your task needs. Each task in `context/TASKS.md` names its docs.
 | [architecture/tech-stack.md](architecture/tech-stack.md) | Choosing or upgrading a library or service |
 | [architecture/data-model.md](architecture/data-model.md) | Touching the database |
 | [architecture/api.md](architecture/api.md) | Adding or changing endpoints |
-| [architecture/ai-system.md](architecture/ai-system.md) | Anything that calls a model, the review queue, or training data |
+| [architecture/ai-system.md](architecture/ai-system.md) | Doubts, answer bank, homework checking, signals, and the optional model layers |
 | [architecture/security.md](architecture/security.md) | Auth, roles, files, secrets, headers, rate limits |
-| [compliance/dpdp.md](compliance/dpdp.md) | Personal data, consent, minors, deletion, breach, retention |
+| [compliance/privacy-core.md](compliance/privacy-core.md) | Personal data, consent, minors, deletion, breach, retention (all countries) |
+| [compliance/dpdp.md](compliance/dpdp.md) | Extra rules for institutes in India |
 | [implementation/roadmap.md](implementation/roadmap.md) | Planning; what each phase must deliver |
 | [implementation/conventions.md](implementation/conventions.md) | Code style, git, commits, PRs |
 | [implementation/testing.md](implementation/testing.md) | Writing tests |

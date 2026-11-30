@@ -2,7 +2,7 @@
 
 ## One line
 
-The operating system for independent educators: run the institute in one place, and let AI do the drafting while the educator stays in charge.
+The operating system for independent educators: run the whole institute in one place, and turn every doubt, homework and test into clear signals that make teaching easier.
 
 ## Problem
 
@@ -11,8 +11,8 @@ The operating system for independent educators: run the institute in one place, 
   - Course platforms (Teachable, Thinkific, Graphy-style) are built to sell recorded courses, and several have dropped free plans or raised fees.
   - Big edtech products compete with institutes rather than serving them.
   - Institute ERPs exist, but most are admin software with little help on teaching itself.
-- **AI is a double-edged sword in learning.** A PNAS field study (Bastani et al.) found unrestricted GPT-4 access raised practice performance by about 48% but lowered later unaided performance by about 17%; a guardrailed tutor largely removed the harm. Teacher-supervised AI tutoring in a Nigeria RCT produced large gains. **AI helps when it works inside a teacher's structure.**
-- **Educators are short on time.** Teachers report hours a week saved by AI where it is used well, but trust is low and quality is uneven, especially for maths and physics problem solving.
+- **Doubts and homework drown teachers.** Sixty students send the same doubt on WhatsApp at 11 pm. Homework is checked page by page. Nobody sees which topic the whole batch is stuck on until test results arrive.
+- **Student-facing AI isn't the answer.** Every student already has free ChatGPT or Gemini. A built-in "Ask AI" adds nothing and invites copying. Unrestricted AI help can even lower unaided performance (Bastani et al., PNAS). **The gap is on the teacher's side:** turning class activity into clear next actions.
 
 ## Who it is for
 
@@ -25,23 +25,30 @@ The first customer is the owner's former JEE coaching institute in India: a free
 
 ## Wedge
 
-Start with the boring, daily jobs every institute already does: batches, timetable, attendance, content, tests and fees. Make them faster than WhatsApp and Excel on a phone. Then add AI exactly where educators lose time: writing questions and solutions, answering doubts, grading short answers, and writing feedback and parent reports. Every AI output passes through a review queue.
+Start with the boring, daily jobs every institute already does: batches, timetable, attendance, content, homework, tests and fees. Make them faster than WhatsApp and Excel on a phone. Then add teacher tools built on plain rules and SQL:
+- a **doubt inbox** that groups duplicates and sorts by how many students are stuck
+- an **answer bank** that reuses past replies
+- **column-view homework checking**
+- a **next-class brief** (what to re-teach, who is quietly struggling)
+- template-based **parent reports**
+
+Our own small models and an optional LLM are add-ons, off by default (ADR-0010).
 
 ## Moat (in order of strength)
 
-1. **Educator correction data.** Every approve, edit or reject on an AI draft is a labelled example of what good teaching content looks like for this exam, topic and institute. Few-shot retrieval uses it immediately; later it trains small task models. This compounds per institute and across institutes, with consent.
+1. **The institute's own knowledge base.** Every educator reply, hint ladder, solution and grading decision is stored and reused. After a few batches, most doubts are already answered, and that answer bank belongs to the institute and lives in GurukulOS. Grading decisions also become labels to retrain our own models later, with consent.
 2. **Workflow lock-in.** Rosters, history, question banks, results and fee records live here. Switching costs grow every week of use.
-3. **Cost structure.** A sub-$30 base and roughly $0.0003 AI drafts (Claude Haiku 5.5) mean an institute can be served profitably at Indian price points.
+3. **Cost structure.** A sub-$30 base and near-zero AI running cost (rules and SQL, not per-call AI) mean an institute can be served profitably at Indian price points.
 4. **Published outcomes.** Aggregated, consented before-and-after results per institute become the sales story.
 
 AI features alone are **not** a moat. Anyone can call the same models.
 
 ## Principles
 
-1. **Educator in the loop.** AI drafts; humans publish.
+1. **Help the teacher, not the student.** No student-facing AI. Signals and one-tap actions for educators.
 2. **Phone first.** Most educators and students in India live on Android phones, so build a PWA, not native apps.
 3. **Cheap to run.** Free tiers first; every paid service needs a reason.
-4. **Privacy by design.** Minors' data, DPDP, purpose-wise consent, no trackers.
+4. **Privacy by design.** Minors' data, purpose-wise consent, no trackers. A universal core plus regional modules such as India's DPDP.
 5. **Works worldwide, India first.** Currency, timezone, locale and exam syllabus are institute settings, never hard-coded.
 
 ## Non-goals (v1)
@@ -50,7 +57,7 @@ AI features alone are **not** a moat. Anyone can call the same models.
 - Live video classes (link Zoom, Meet or Jitsi)
 - Native mobile apps
 - A marketplace selling courses to the public
-- A student-facing open chatbot
+- Any student-facing AI chat or solver
 - Automatic model retraining
 - Ads of any kind
 
@@ -59,6 +66,6 @@ AI features alone are **not** a moat. Anyone can call the same models.
 - Weekly active educators / total educators ≥ 70%
 - Attendance marked in-app for ≥ 80% of sessions
 - At least 1 test per batch per week run in-app
-- AI draft approval rate (approved + edited) ≥ 60%, with median edit distance falling month over month
+- Median doubt resolution time falls month over month; answer-bank reuse rate rises
 - Educator-reported time saved ≥ 2 hours a week (survey)
 - Zero cross-tenant data incidents

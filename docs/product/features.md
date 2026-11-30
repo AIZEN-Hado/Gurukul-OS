@@ -17,7 +17,7 @@ Global AC for every feature:
 - Email OTP sign-in; Google sign-in when configured.
 - First sign-in completes a profile: full name, date of birth (required), preferred language.
 - AC:
-  - A user with DOB under 18 is flagged `is_minor` (computed from DOB at request time, never stored as a boolean that goes stale).
+  - A user below their institute's compliance-profile minor age (18 by default and in India) is treated as a minor. This is computed from DOB at request time and never stored as a boolean that goes stale.
   - Sign-out clears the session.
   - Auth tokens are never stored in `localStorage` in a way readable by third-party scripts. There are no third-party scripts at all.
 
@@ -52,22 +52,22 @@ Global AC for every feature:
 - Students join with the code after sign-in.
 - Admins can CSV-import students (name, email, DOB, parent email). Imported students get an email invite.
 - AC:
-  - Students under 18 are routed to the parent-consent flow (F-06) before they can see batch content.
+  - Students below the profile's minor age are routed to the guardian-consent flow (F-06) before they can see batch content.
   - CSV import reports per-row errors without importing half a row.
   - Rotating the code invalidates the old one.
 
 ### F-06 Notices and consent
-- Versioned privacy notices per purpose and locale (English, Hindi):
+- Versioned privacy notices per purpose, in the locales the compliance profile requires (e.g. English + Hindi for India):
   - `service`: required to use the product
-  - `ai_improvement`: optional; lets de-identified corrections and content enter training data
+  - `ai_improvement`: optional; lets de-identified educator decisions and content be used to retrain our own models
   - `communications`: optional; email and report sends
 - Adults consent for themselves.
-- For minors, a parent or guardian consents (see `docs/compliance/dpdp.md` for the flow): the parent gets an email link, signs in or signs up as an adult, confirms the relationship, and grants or declines each purpose.
+- For minors, a parent or guardian consents (see `docs/compliance/privacy-core.md`, plus the regional module such as `dpdp.md`): the parent gets an email link, signs in or signs up as an adult, confirms the relationship, and grants or declines each purpose.
 - The institute may instead record offline consent (signed admission form) with an uploaded scan as evidence. It is marked as such.
 - Anyone can withdraw a consent from settings as easily as it was given.
 - AC:
   - Each consent row stores subject, grantor, purpose, notice version, method, timestamp, and withdrawal timestamp.
-  - Withdrawing `ai_improvement` excludes that person's future corrections and content from datasets and marks past rows ineligible.
+  - Withdrawing `ai_improvement` excludes that person's future and past data from label exports used for retraining.
   - Until `service` consent exists for a minor, that student sees only a "waiting for parent consent" screen.
 
 ### F-07 Syllabus
@@ -178,69 +178,100 @@ Global AC for every feature:
 - CSV and a Markdown format (documented in-app) with LaTeX.
 - AC: dry-run preview with per-row errors. Imported questions land as `draft`.
 
-## Phase 3: AI inside structure
+## Phase 3: Teacher tools (rules first)
 
-The design for all of these is in `docs/architecture/ai-system.md`.
+The design for all of these is in `docs/architecture/ai-system.md` (ADR-0010). There is **no student-facing AI**. Everything here helps educators run classes, and Layer 1 (rules and SQL) is the default.
 
-### F-30 AI core
-- Provider adapters (Anthropic default, OpenAI optional), task registry, versioned prompts, structured output validated with zod, PII scrubber, child-safety system prompt, per-institute and global budgets, every call logged to `ai_drafts`.
+### F-30 Doubt posting
+- A student posts a doubt against a specific homework question, test question, session or topic (picked, not typed). The "what I tried" field is required. Text and/or a photo of their working.
+- Before posting, the student sees existing open doubts on the same target and can tap **"Me too"** instead.
 - AC:
-  - With `AI_PROVIDER` unset or the budget exhausted, AI buttons are disabled with a clear message, and nothing crashes.
-  - The scrubber has unit tests.
-  - No AI call is made from the browser.
+  - A student can't post without a target and "what I tried".
+  - "Me too" adds a supporter row, not a duplicate doubt.
+  - There is a rate limit per student per day.
+  - Photos have EXIF metadata stripped.
 
-### F-31 Review queue
-- A list of pending drafts filterable by kind, batch and topic. Approve, edit-then-approve, or reject with reason tags (`wrong_answer`, `wrong_concept`, `unclear`, `off_syllabus`, `too_easy`, `too_hard`, `formatting`, `unsafe`, `other`). Side-by-side diff. Bulk approve for questions.
+### F-31 Doubt inbox
+- Educators see doubts **grouped** by target (then by topic), sorted by the priority score.
+- Actions per group:
+  - reply to all (text, photo, voice note up to 2 minutes)
+  - cover in next class
+  - meet in person
+  - link a resource or past answer
+  - resolve
+- Students mark "Got it" or "Still confused"; still confused reopens the doubt with a one-on-one flag.
 - AC:
-  - Approval publishes the target object (question, reply, report) atomically.
-  - Every decision creates a `corrections` row (an approval with no edits is still recorded).
-  - Assistants can't approve unless the institute setting allows it.
+  - A reply to a group reaches every supporter.
+  - The priority score matches the formula and settings (unit-tested).
+  - "Cover in next class" items appear in F-32.
+  - Educators see only their batches' doubts.
 
-### F-32 AI question generation
-- Input: topic(s), type, difficulty, count (max 10 per request), optional source notes (an uploaded PDF's text or pasted text).
-- Output: questions with answer and full solution.
-- Every generated question gets an **independent solver check**: a separate call solves it without seeing the draft's answer. A mismatch flags the draft `solver_disagrees`.
+### F-32 Next-class brief
+- Before each session, the educator sees:
+  - top doubt groups and "cover in next class" items
+  - topics with falling accuracy
+  - lowest-scoring homework questions
+  - quiet strugglers
+  
+  Each item states its reason.
+- AC: generated by SQL in under 500 ms for a 200-student batch (seeded benchmark). Thresholds are institute settings.
+
+### F-33 Homework
+- Assign bank questions with a due date to one or more batches. Optional educator-written **hint ladder** per question (hint 1 → hint 2 → full solution) that unlocks in order, only after an attempt is saved.
+- Students submit answers (typed, numeric, MCQ) or a photo of their working.
 - AC:
-  - Drafts land in the review queue, never directly in the bank.
-  - Flagged drafts are sorted first and visibly marked.
-  - Cost per generated question is shown.
+  - Late submissions are marked late.
+  - Hints unlock in order and each unlock is recorded (the educator sees who needed hints).
+  - Students can't see other students' submissions.
 
-### F-33 Solution drafts
-- For an existing question without a solution, draft a step-by-step solution in Markdown + LaTeX.
-- AC: the solution's final answer must equal the stored answer, or the draft is flagged.
-
-### F-34 Doubt desk
-- A student posts a doubt (text and/or a photo of a problem) to a batch.
-- An AI draft reply is created for the assigned educator. The educator approves or edits, or replies from scratch.
-- The student sees the reply with the label **"Answered by ‹educator›. Drafted with AI assistance."** where AI was used.
+### F-34 Homework checking
+- Objective answers are auto-graded by code.
+- Typed short answers and photos go to a **column view** checking queue: one question, every student's answer, with quick marks and a comment.
 - AC:
-  - Students never see an unreviewed draft.
-  - Photos are sent to the model only after EXIF metadata is stripped.
-  - Doubts flagged by the safety filter go to the educator with a warning and get no AI draft.
-  - Median time to an answer is shown to the owner.
+  - Checking a 60-student question takes about one screen and keyboard shortcuts.
+  - Grades and comments are saved per answer.
+  - Every educator decision is stored as a label (for future model retraining, subject to `ai_improvement` consent).
 
-### F-35 Short-answer grading assist
-- The AI suggests "award credit" with a short reason for a student answer judged equivalent to the rubric. It can only suggest adding credit, never removing it, and the educator confirms.
-- AC: suggestions below the confidence threshold are not shown. The educator's decision is logged as a correction.
-
-### F-36 Post-test feedback drafts
-- Per student after a test: two or three strengths, two or three topics to revise, and specific practice suggestions from the bank.
-- AC: produced as drafts in bulk and reviewed per batch, with approve-all available after a spot check.
-
-### F-37 Parent report drafts
-- Weekly per student: attendance, tests, trend and one educator note. Sent by email (with `communications` consent) or shared via a WhatsApp link to a read-only report page with a 14-day token.
-- AC: reports never include other students' data except batch-level aggregates (rank and percentile allowed). Report links expire.
-
-### F-38 Few-shot memory
-- When drafting, the AI includes up to 3 recent approved or edited examples from the same institute, kind and topic.
+### F-35 Answer bank
+- Past educator replies and solutions are suggested when handling a new doubt: the same question first, then full-text and trigram matches in the same topic.
 - AC:
-  - Examples come only from the same institute.
-  - Examples are de-identified.
-  - Turning this off per institute works.
+  - Suggestions come only from the same institute.
+  - Each suggestion shows why it matched.
+  - Reusing one takes a single tap and can be edited before sending.
 
-### F-39 AI usage and budgets
-- Owner dashboard showing drafts per kind, approval rate, edit distance trend, and spend this month vs budget.
+### F-36 Student signals
+- Per student:
+  - topic mastery (recency-weighted accuracy)
+  - at-risk flag with stated reasons
+  - spaced-repetition revision list of weak topics, assigned as bank practice
+  
+  Per question: difficulty (% correct).
 - AC:
-  - Hard stop at the budget.
-  - Warning emails to the owner at 80% and 100%.
-  - Global stop at `AI_GLOBAL_MONTHLY_BUDGET_USD`.
+  - Every flag shows its reason.
+  - The rules are unit-tested with fixtures.
+  - The revision schedule follows the configured intervals (1, 3, 7, 14 days by default).
+
+### F-37 Parent reports
+- Weekly per student, filled from a template: attendance, test scores and trend, homework completion, plus an optional educator note. Sent by email (with `communications` consent) or shared through a WhatsApp link to a read-only page with a 14-day token.
+- AC:
+  - No LLM involved.
+  - Only batch-level aggregates of other students appear.
+  - Report links expire.
+
+### F-38 Optional: own-model suggestions (Layer 2)
+- Institute setting, off by default. The reused classlyai short-answer grader shows "likely correct" on typed short answers at a score of 0.90 or more, and the reranker orders answer-bank suggestions.
+- AC:
+  - Never auto-grades or removes credit.
+  - Runs on CPU with no external call.
+  - Accept and reject decisions are logged as labels.
+  - When disabled, nothing loads.
+
+### F-39 Optional: LLM drafting for educators (Layer 3)
+- Institute setting, off by default, owner-enabled, with a monthly hard cap. Drafts a solution or hint ladder while an educator writes a question, or tidies the wording of a parent note. The educator always edits and publishes.
+- AC:
+  - Only educator, admin and owner roles can trigger it, never students.
+  - No Gemini (ADR-0004).
+  - Personal data is scrubbed before sending.
+  - Every call is logged with its cost.
+  - At the cap, it disables itself and emails the owner.
+  - With it off, every other feature works.

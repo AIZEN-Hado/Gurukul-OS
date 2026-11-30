@@ -35,7 +35,6 @@ pnpm test -- --watch
 pnpm lint && pnpm typecheck
 pnpm db:generate         # after editing packages/db/src/schema
 pnpm db:studio           # Drizzle Studio
-pnpm eval questionGenerate --live   # real model; costs money
 ```
 
 ## Troubleshooting

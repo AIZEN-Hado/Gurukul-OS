@@ -11,9 +11,9 @@ REST over JSON, versioned under `/v1`, built with Hono + `@hono/zod-openapi`. Re
 - **Pagination:** cursor based, `?limit=50&cursor=<opaque>` → `{ items, nextCursor }`. Max limit 200.
 - **Times:** ISO 8601 UTC in the API; the client formats in the institute timezone.
 - **Money:** `{ amountMinor: number, currency: "INR" }`.
-- **Idempotency:** `Idempotency-Key` header on payment recording, invites, AI generation requests and test submit. Keys are stored for 24 hours.
+- **Idempotency:** `Idempotency-Key` header on payment recording, invites, homework and test submit, and doubt posting. Keys are stored for 24 hours.
 - **Rate limits:** per user and per IP. AI endpoints are stricter (see security doc). A `429` includes `Retry-After`.
-- **Async work:** AI generation returns `202 { draftIds }`; the client polls `GET .../ai-drafts?ids=` or refetches the review queue.
+- **Async work:** jobs (signals refresh, reports, emails) run in pg-boss; endpoints return results from the latest computed data.
 - **OpenAPI:** served at `/openapi.json` in non-production.
 
 ## Endpoints (v1)
@@ -92,21 +92,31 @@ Roles: O = owner, A = admin, E = educator, As = assistant, S = student, P = pare
 ### Doubts
 | Method | Path | Who |
 | --- | --- | --- |
-| GET/POST | `.../doubts?batchId&status` | S create/own; E, A scoped |
-| POST | `.../doubts/:doubtId/replies` | E, A |
+| GET | `.../doubts/similar?targetType&targetId&q` (existing open doubts, for "Me too") | S |
+| POST | `.../doubts` (requires target and `whatTried`) | S |
+| POST | `.../doubts/:doubtId/me-too` | S |
+| GET | `.../doubt-groups?batchId&status` (grouped and priority-sorted) | E, A |
+| POST | `.../doubt-groups/:groupKey/actions` `{ action: reply / cover_in_class / meet_in_person / link_resource / resolve, … }` | E, A |
+| GET | `.../answer-bank/suggestions?doubtId` (with match reasons) | E, A |
+| POST | `.../doubts/:doubtId/feedback` `{ outcome: got_it / still_confused }` | S own |
 
-### AI
+### Homework and signals
 | Method | Path | Who |
 | --- | --- | --- |
-| POST | `.../ai/questions:generate` → 202 | E, A |
-| POST | `.../ai/solutions:draft` → 202 | E, A |
-| GET | `.../ai-drafts?status=pending_review&kind&batchId` | E, A (As if allowed) |
-| POST | `.../ai-drafts/:draftId/approve` `{ finalOutput? , reasonTags? }` | E, A |
-| POST | `.../ai-drafts/:draftId/reject` `{ reasonTags, note? }` | E, A |
-| POST | `.../ai-drafts:bulk-approve` `{ ids }` (questions only) | E, A |
-| GET | `.../ai/usage?month=YYYY-MM` | O, A |
+| GET/POST/PATCH | `.../homework` | E, A (write); S scoped (read) |
+| POST | `.../homework-items/:itemId/hints/next` (only after an attempt) | S |
+| PUT | `.../homework-items/:itemId/submission` | S own |
+| GET | `.../homework-items/:itemId/checking` (column view) | E, A |
+| PATCH | `.../homework-submissions/:id` `{ mark, comment }` | E, A |
+| GET | `.../sessions/:sessionId/brief` (next-class brief) | E, A |
+| GET | `.../students/:userId/signals` (mastery, at-risk reasons, revision list) | E, A; S/P own (simplified) |
 
-Doubt-reply, feedback, report and grade-suggestion drafts are created by jobs (on doubt creation, test close, weekly cron), not by direct endpoints.
+### Optional AI (off by default)
+| Method | Path | Who |
+| --- | --- | --- |
+| POST | `.../model-suggestions/:id/decision` (Layer 2 accept or reject) | E, A |
+| POST | `.../ai/drafts` (Layer 3, educator drafting; 404 when disabled) | E, A, O |
+| GET | `.../ai/usage?month=YYYY-MM` | O |
 
 ### Public
 | Method | Path | Purpose |

@@ -2,9 +2,9 @@
 
 This file is the entry point for every AI coding agent working on GurukulOS: Claude Code, Codex, Cursor, Gemini CLI, Copilot, or any other. `CLAUDE.md` and `GEMINI.md` point here. Read this whole file before doing anything else.
 
-GurukulOS is an operating system for independent educators and coaching institutes. Educators run batches, schedules, attendance, content, tests and fees in one place. AI drafts questions, solutions, doubt replies and reports, and **nothing AI-generated reaches a student until an educator approves it.** Every educator correction is captured, and that stream of corrections is the product's long-term advantage.
+GurukulOS is an operating system for independent educators and coaching institutes, anywhere in the world. Educators run batches, schedules, attendance, content, homework, tests, doubts and fees in one place. **It helps teachers, not students:** there is no student-facing AI. Smart features (doubt grouping, answer-bank suggestions, next-class briefs, student signals) are built with rules, SQL and algorithms first (ADR-0010). Our own small models and an optional LLM are add-ons, off by default.
 
-The first real customer is a JEE coaching institute in India. Most of its students are 16 or 17, so **this is a product used by minors**, and that shapes many rules below.
+The first real customer is a JEE coaching institute in India. Most of its students are 16 or 17, so **this is a product used by minors**, and that shapes many rules below. India's DPDP Act is a regional module on top of a universal privacy core (ADR-0011).
 
 ## 1. Session protocol (mandatory)
 
@@ -56,20 +56,20 @@ If you are cut off mid-task, the next agent must be able to continue from these 
 ## 2. Hard rules
 
 1. **Secrets never enter the repository.** This repo is **public**. Real values go in `.env` files, which are git-ignored, and in the hosting dashboards. Never print secrets in logs, commits, PRs or chat. `.env.example` lists every variable with an empty value. When you add a variable, add it there and to `docs/setup/owner-checklist.md`.
-2. **Every AI output goes to the review queue.** No code path may show model output to a student or parent without an educator approving it. The only exception is a feature the owner explicitly enables later behind a flag, with the safeguards in `docs/architecture/ai-system.md`.
-3. **No Gemini API for anything in this product.** Google's Gemini API terms forbid use in services "likely to be accessed by individuals under the age of 18" (see ADR-0004). Use the provider abstraction. The default is Anthropic Claude, and OpenAI is the fallback.
-4. **Minimise personal data sent to AI providers.** Strip names, emails, phone numbers and IDs before a prompt leaves the server (`packages/ai` scrubber). A unit test must cover each new prompt input.
+2. **Teacher-first, rules-first (ADR-0010).** No student-facing AI chat, solver or answer generator. Build every smart feature with rules, SQL, Postgres search and algorithms first. Our own models (Layer 2) and an LLM (Layer 3) are optional, off by default, and need data showing the rules fail. Nothing from a model reaches a student or parent without an educator approving it.
+3. **If an LLM is ever used (Layer 3): never the Gemini API.** Its terms forbid services "likely to be accessed by individuals under the age of 18" (ADR-0004). Use Anthropic or OpenAI through the provider abstraction, with their minors safeguards.
+4. **Minimise personal data leaving our servers.** Strip names, emails, phone numbers and IDs before any external call (`packages/ai` scrubber, with unit tests). Layer 2 models run on our own CPU.
 5. **Tenant isolation is absolute.**
    - Every tenant table has `institute_id`.
    - Every query goes through a repository function that requires `instituteId`.
    - Every new endpoint gets a cross-tenant test: a user from institute A asking for B's data gets a 404.
-6. **DPDP by design.**
+6. **Privacy by design, universal core plus regional modules (ADR-0011).**
    - Consent is per purpose (service, AI improvement, communications).
-   - Under-18s need a parent consent path.
+   - Minors need a guardian consent path. The minor age comes from the institute's compliance profile; never hard-code a country or an age.
    - No third-party trackers or ad pixels anywhere.
-   - Keep the audit log for at least 1 year.
+   - Keep the audit log for at least the profile minimum (1 year).
    - Data export and erasure must work.
-   - Details: `docs/compliance/dpdp.md`.
+   - Core: `docs/compliance/privacy-core.md`. India: `docs/compliance/dpdp.md`.
 7. **No automatic model retraining or deployment.** Training is offline and manual. A new model ships only after it beats the current one on a frozen held-out set and the owner approves it (ADR-0006).
 8. **Money is stored as integer minor units** (paise or cents) with a currency code. GurukulOS never holds or pools institute fees (ADR-0007).
 9. **Tests come with the change.** CI (lint, typecheck, test, build) must be green before merge. Don't disable or skip a failing test to get green; fix it or report it in HANDOFF.
@@ -87,7 +87,7 @@ context/             persistent memory: STATE, HANDOFF, TASKS, LOG, OPEN_QUESTIO
 docs/README.md       map of all docs
 docs/product/        vision, features (with acceptance criteria), user flows
 docs/architecture/   overview, tech stack, data model, API, AI system, security
-docs/compliance/     DPDP and privacy requirements
+docs/compliance/     privacy core (universal) + regional modules (India DPDP)
 docs/implementation/ roadmap, conventions, testing, deployment
 docs/setup/          owner checklist (accounts and keys), local development
 docs/decisions/      ADRs
@@ -96,8 +96,8 @@ apps/web             React PWA (created in T-001)
 apps/api             Hono API and job worker (created in T-001)
 packages/shared      zod schemas and types shared by web and API
 packages/db          Drizzle schema, migrations, seed
-packages/ai          provider adapters, prompts, scrubber, budget guard, evals
-ml/                  offline Python training scripts (Phase 4)
+packages/ai          optional: ONNX model runner (Layer 2), LLM adapter + scrubber + cap (Layer 3)
+ml/                  offline Python retraining scripts (Phase 4)
 ```
 
 ## 4. Commands
@@ -113,7 +113,6 @@ pnpm build
 pnpm db:generate    # create a migration from schema changes
 pnpm db:migrate     # apply migrations to DATABASE_URL
 pnpm db:seed        # load demo institute and JEE syllabus
-pnpm eval <task>    # run AI evals (needs ANTHROPIC_API_KEY)
 ```
 
 ## 5. How to talk to the owner

@@ -7,8 +7,8 @@ Each phase has a goal, scope, an exit test, and the owner actions it needs. Deta
 | 0 Foundations | A deployable, tested skeleton with auth and tenancy | Weeks 1–2 | CI green; `/health` and login work in production; cross-tenant tests pass |
 | 1 Run an institute | The pilot institute runs batches, timetable, attendance, content, announcements and fees in-app | Weeks 3–6 | One real batch uses attendance and fees for 2 weeks; consent captured for every student |
 | 2 Assessments | Weekly tests in-app with JEE marking and topic analytics | Weeks 7–9 | Every pilot batch runs at least one in-app test a week; grading verified against manual marking for 3 tests |
-| 3 AI inside structure | Educators save time with reviewed AI drafts | Weeks 10–14 | Approval rate (approved + edited) ≥ 60%; doubts answered faster than before; zero unreviewed AI output reached students |
-| 4 Learning loop | Corrections improve output measurably | Months 4–6 | Few-shot raises approval rate vs baseline; first small model beats baseline on held-out data |
+| 3 Teacher tools | Doubt inbox, answer bank, homework checking, signals, next-class brief, reports | Weeks 10–14 | Doubts resolved faster than on WhatsApp; at least 30% of doubts handled via grouping or reuse; educators use the brief weekly |
+| 4 Measure, then decide | Tune rules from data; retrain own models only where rules fail | Months 4–6 | Thresholds tuned with data; any model promoted beats rules or the old model on held-out data |
 | 5 Scale and launch | 3 to 5 institutes, paid plan, DPDP-ready | Before 2027-05-13 | DPDP readiness review passed; second institute onboarded without the founder's hands-on help |
 
 ## Phase 0: Foundations
@@ -27,16 +27,18 @@ Each phase has a goal, scope, an exit test, and the owner actions it needs. Deta
 - **Risk:** test-taking reliability. Build autosave and resume first, then the timer, and load-test 100 simultaneous submitters on the free tier.
 - **Cut if late:** analytics depth (keep topic accuracy), Markdown import.
 
-## Phase 3: AI inside structure
-- **Scope:** T-301 to T-311.
-- **Order:** core and fake provider → review queue → question generation with solver check → doubt desk → grading assist → feedback → reports → few-shot → usage dashboard → evals (from the start, filled as tasks land).
-- **Owner needs:** Q-5 (Anthropic key and spend limit).
-- **Cut if late:** parent reports, feedback drafts.
+## Phase 3: Teacher tools
+- **Scope:** T-301 to T-311 (ADR-0010). Rules and SQL first.
+- **Order:** doubt posting → inbox → text search → answer bank → homework → checking → signals → next-class brief → reports. Optional Layer 2 and 3 come last.
+- **Owner needs:** nothing for Layer 1. Q-5 only if Layer 3 is ever enabled.
+- **Cut if late:** voice-note replies, Layer 2 and Layer 3.
 
-## Phase 4: Learning loop
-- Measure first: approval rate and edit distance per prompt version and per institute.
-- Few-shot memory comes first (cheap, immediate). Train small models only when there are at least about 1,000 eligible, educator-labelled examples for a task.
-- **Owner needs:** Runpod balance check before any GPU job.
+## Phase 4: Measure, then decide
+- Measure resolution time, reuse rate, "Still confused" rate and signal precision.
+- Tune thresholds with data.
+- Retrain the reused classlyai grader only once several hundred real educator labels exist.
+- OCR only if photo checking load proves it's needed.
+- **Owner needs:** a Runpod balance check before any GPU job.
 
 ## Phase 5: Scale and launch
 - Self-serve onboarding, institute billing, online fees through the institute's own Razorpay, Hindi, offline PWA, security and DPDP review, public legal pages.

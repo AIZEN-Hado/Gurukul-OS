@@ -32,8 +32,9 @@ erDiagram
   attempts ||--o{ attempt_answers : has
   batches ||--o{ doubts : receives
   doubts ||--o{ doubt_replies : has
-  institutes ||--o{ ai_drafts : generates
-  ai_drafts ||--o| corrections : reviewed_as
+  doubts ||--o{ doubt_supporters : me_too
+  homework ||--o{ homework_items : contains
+  homework_items ||--o{ homework_submissions : receives
   users ||--o{ consents : subject_of
   institutes ||--o{ fee_plans : defines
   fee_plans ||--o{ invoices : bills
@@ -45,7 +46,7 @@ erDiagram
 ### Identity and tenancy
 | Table | Key columns |
 | --- | --- |
-| `institutes` | `id`, `name`, `slug` unique, `country` (ISO-2), `timezone` (IANA), `currency`, `default_locale`, `exam_focus`, `settings jsonb` (e.g. `assistants_can_approve`, `few_shot_enabled`), `ai_monthly_budget_usd numeric(8,2)`, `upi_id` (nullable), `created_at` |
+| `institutes` | `id`, `name`, `slug` unique, `country` (ISO-2), `timezone` (IANA), `currency`, `default_locale`, `exam_focus`, `settings jsonb` (e.g. priority weights, signal thresholds, `layer2_enabled`, `layer3_enabled`), `ai_monthly_budget_usd numeric(8,2)` (Layer 3 cap). `country` selects the compliance profile (ADR-0011), `upi_id` (nullable), `created_at` |
 | `users` | `id` (= auth uid), `email`, `phone` (nullable), `full_name`, `date_of_birth date`, `preferred_locale`, `created_at`, `deleted_at`, `anonymised_at` |
 | `memberships` | `id`, `institute_id`, `user_id`, `role` enum(`owner`,`admin`,`educator`,`assistant`,`student`,`parent`), `status` enum(`active`,`invited`,`revoked`), unique (`institute_id`,`user_id`,`role`) |
 | `invites` | `id`, `institute_id`, `email`, `role`, `token_hash`, `expires_at`, `accepted_at`, `created_by` |
@@ -75,19 +76,31 @@ erDiagram
 | `attempts` | `id`, `institute_id`, `test_id`, `student_user_id`, `started_at`, `deadline_at`, `submitted_at`, `score numeric`, `status` enum(`in_progress`,`submitted`,`graded`) |
 | `attempt_answers` | `attempt_id`, `question_id`, `response jsonb`, `is_correct`, `marks numeric`, `graded_by` enum(`auto`,`educator`,`educator_ai_assisted`), `time_spent_s`, `updated_at` |
 
-### Doubts
+### Doubts, homework and signals
 | Table | Key columns |
 | --- | --- |
-| `doubts` | `id`, `institute_id`, `batch_id`, `student_user_id`, `question_id` (nullable), `body_md`, `image_key`, `status` enum(`open`,`drafted`,`answered`,`closed`), `safety_flag` |
-| `doubt_replies` | `id`, `institute_id`, `doubt_id`, `author_user_id`, `body_md`, `ai_draft_id` (nullable), `created_at` |
+| `doubts` | `id`, `institute_id`, `batch_id`, `student_user_id`, `target_type` enum(`homework_item`,`test_question`,`question`,`session`,`topic`), `target_id`, `topic_id`, `body_md`, `what_tried_md` (required), `image_key`, `status` enum(`open`,`in_class`,`meet_in_person`,`answered`,`resolved`,`reopened`), `search tsvector` (generated), `created_at` |
+| `doubt_supporters` | `doubt_id`, `student_user_id`, `created_at`; PK both ("Me too") |
+| `doubt_replies` | `id`, `institute_id`, `doubt_id`, `author_user_id`, `body_md`, `audio_key`, `image_key`, `reused_from_reply_id` (nullable), `created_at` |
+| `doubt_feedback` | `doubt_id`, `student_user_id`, `outcome` enum(`got_it`,`still_confused`), `created_at` |
+| `answer_bank` | View or table over replies and solutions: `institute_id`, `target_type`, `target_id`, `topic_id`, `body_md`, `search tsvector`, `times_reused` |
+| `class_plan_items` | `id`, `institute_id`, `batch_id`, `session_id` (nullable = next session), `source` enum(`doubt_group`,`signal`,`manual`), `source_ref`, `note`, `done_at` |
+| `homework` | `id`, `institute_id`, `title`, `due_at`, `created_by` |
+| `homework_batches` | `homework_id`, `batch_id` |
+| `homework_items` | `id`, `homework_id`, `question_id`, `position`, `hints jsonb` ([{order, body_md}]) |
+| `homework_submissions` | `id`, `institute_id`, `homework_item_id`, `student_user_id`, `response jsonb`, `image_key`, `submitted_at`, `is_late`, `hints_used smallint`, `auto_correct bool` (objective), `educator_mark numeric`, `educator_comment`, `checked_by`, `checked_at` |
+| `topic_mastery` | `institute_id`, `student_user_id`, `topic_id`, `attempted`, `correct`, `weighted_accuracy`, `updated_at` (refreshed by job) |
+| `revision_schedule` | `institute_id`, `student_user_id`, `topic_id`, `box smallint` (Leitner), `next_due date` |
 
-### AI and learning loop
+Enable the Postgres extension `pg_trgm`, and add GIN indexes on `doubts.search`, the `answer_bank` search column, and `doubts.body_md gin_trgm_ops`.
+
+### Optional models and labels
 | Table | Key columns |
 | --- | --- |
-| `ai_drafts` | `id`, `institute_id`, `kind` enum(`question`,`solution`,`solver_check`,`doubt_reply`,`grade_suggestion`,`test_feedback`,`parent_report`), `target_type`, `target_id`, `prompt_task`, `prompt_version`, `provider`, `model`, `input_redacted jsonb`, `output jsonb`, `flags text[]` (e.g. `solver_disagrees`), `status` enum(`queued`,`pending_review`,`approved`,`edited`,`rejected`,`failed`), `reviewer_id`, `reviewed_at`, `final_output jsonb`, `tokens_in`, `tokens_out`, `cost_usd numeric(10,6)`, `latency_ms`, `created_at` |
-| `corrections` | `id`, `institute_id`, `ai_draft_id`, `decision` enum(`approved`,`edited`,`rejected`), `reason_tags text[]`, `diff jsonb`, `edit_distance int`, `training_eligible bool default false`, `eligibility_reason text`, `created_at` |
-| `dataset_snapshots` | `id`, `created_at`, `filter jsonb`, `row_count`, `object_key`, `manifest jsonb` (Phase 4) |
-| `models` | `id`, `name`, `version`, `task`, `metrics jsonb`, `artifact_key`, `status` enum(`candidate`,`shadow`,`active`,`retired`), `approved_by`, `approved_at` (Phase 4) |
+| `model_suggestions` | `id`, `institute_id`, `model` (name@version), `target_type`, `target_id`, `suggestion jsonb`, `score`, `decision` enum(`accepted`,`rejected`,`ignored`), `decided_by`, `decided_at` (Layer 2 labels) |
+| `ai_drafts` | Only for optional Layer 3: `id`, `institute_id`, `kind`, `requested_by`, `provider`, `model`, `input_redacted jsonb`, `output jsonb`, `final_output jsonb`, `status`, `tokens_in`, `tokens_out`, `cost_usd`, `created_at` |
+| `label_exports` | `id`, `created_at`, `filter jsonb`, `row_count`, `object_key`, `manifest jsonb` (Phase 4) |
+| `models` | `id`, `name`, `version`, `task`, `metrics jsonb`, `artifact_key`, `status` enum(`candidate`,`shadow`,`active`,`retired`), `approved_by`, `approved_at` |
 
 ### Fees
 | Table | Key columns |
@@ -116,6 +129,6 @@ erDiagram
 - **Indexes:**
   - `(institute_id, …)` on all tenant tables
   - `attempt_answers(attempt_id)`
-  - `ai_drafts(institute_id, status, kind)`
+  - `doubts(institute_id, batch_id, status, target_type, target_id)`
   - `consents(subject_user_id, purpose)`
   - `audit_log(institute_id, created_at)`

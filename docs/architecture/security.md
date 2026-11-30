@@ -27,8 +27,9 @@ The middleware enforces the coarse rule. Handlers enforce scope (e.g. an educato
 | View dues | ✓ | ✓ | | ✓ | own | own child |
 | Questions, tests | ✓ | ✓ | ✓ | | | |
 | Take tests, post doubts | | | | | enrolled | |
-| AI generate | ✓ | ✓ | ✓ | | | |
-| AI approve | ✓ | ✓ | ✓ | if setting | | |
+| Doubt inbox, homework checking, briefs | ✓ | ✓ | assigned | assigned (no publish unless setting) | | |
+| Post doubts, submit homework | | | | | enrolled | |
+| Optional AI drafting (Layer 3) | ✓ | ✓ | ✓ | | | |
 | Consents | view | view | | | own (adult) | own child |
 
 Implement it as a single typed policy table in `apps/api/src/middleware/rbac.ts`, with unit tests that enumerate it.
@@ -77,7 +78,7 @@ Implement it as a single typed policy table in `apps/api/src/middleware/rbac.ts`
 - Rate limits (in-memory token bucket per instance in v1; move to Postgres if more than one instance):
   - auth-adjacent endpoints: 10 per minute per IP
   - general: 120 per minute per user
-  - AI generate: 20 per hour per educator, plus budget caps
+  - Layer 3 drafting (if enabled): 20 per hour per educator, plus the monthly cap
   - doubt create: 20 per day per student
 - Input size caps on all text fields. Markdown is rendered with a sanitiser (no raw HTML).
 - LaTeX is rendered by KaTeX with `trust: false` and `maxExpand` limits.

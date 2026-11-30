@@ -8,11 +8,13 @@ One file per decision: `NNNN-short-title.md`. Read the relevant ADRs before chan
 | [0002](0002-api-only-database-access.md) | The browser never touches the database; API is the only path; `app` schema + RLS deny-all | accepted |
 | [0003](0003-postgres-job-queue.md) | pg-boss on Postgres for jobs; no Redis | accepted |
 | [0004](0004-ai-provider-anthropic-no-gemini.md) | Anthropic Claude default, OpenAI fallback, Gemini banned | accepted |
-| [0005](0005-educator-review-queue.md) | Every AI output goes through an educator review queue | accepted |
-| [0006](0006-no-automatic-retraining.md) | Few-shot memory now; offline training with manual promotion; no auto-retraining | accepted |
+| [0005](0005-educator-review-queue.md) | Every AI output goes through an educator review queue | superseded in part by 0010 |
+| [0006](0006-no-automatic-retraining.md) | Offline training with manual promotion; no auto-retraining | accepted |
 | [0007](0007-never-hold-institute-fees.md) | GurukulOS never receives or pools institute fees | accepted |
 | [0008](0008-pwa-not-native.md) | PWA instead of native apps | accepted |
 | [0009](0009-hosting.md) | Supabase (Mumbai) + Render (Singapore) + Cloudflare Pages and R2 | accepted |
+| [0010](0010-teacher-first-rules-first.md) | Teacher-first, rules-first; no student-facing AI; models and LLM optional | accepted |
+| [0011](0011-universal-compliance-regional-modules.md) | Universal privacy core + regional modules (India DPDP first) | accepted |
 
 ## Template
 

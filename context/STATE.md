@@ -1,6 +1,6 @@
 # STATE: current truth
 
-_Last updated: 2026-12-01 by claude (planning session)_
+_Last updated: 2026-12-01 by claude (planning session, direction update)_
 
 ## Phase
 
@@ -36,8 +36,8 @@ See `docs/decisions/`. In short:
 - Supabase Postgres + Auth, with Drizzle
 - Cloudflare R2 for files
 - Postgres-based job queue (pg-boss)
-- Anthropic Claude as the default AI (Gemini is banned for this product)
-- Educator review queue for all AI output
+- **Teacher-first, rules-first (ADR-0010):** no student-facing AI. Doubt inbox, answer bank, homework checking, signals and next-class brief are built with rules, SQL and Postgres search. Reused classlyai models (Layer 2) and an LLM (Layer 3) are optional and off by default. If an LLM is ever used, never Gemini (ADR-0004).
+- **Universal privacy core plus regional modules (ADR-0011):** India DPDP is the first module. The minor age and other rules come from a per-country compliance profile.
 - No automatic retraining
 - GurukulOS never holds institute fees
 

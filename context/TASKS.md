@@ -89,7 +89,7 @@ Phases 0 to 3 are detailed. Expand later phases into smaller tasks when you reac
 | T-102 | Member invites (educator, admin, assistant) by email link (F-03) | T-101 | ready |
 | T-103 | Batches CRUD and educator assignment (F-04) | T-101 | ready |
 | T-104 | Student enrolment: batch invite code or link, CSV import, minor detection (F-05) | T-103 | ready |
-| T-105 | Notices and consent: versioned notices, per-purpose consent, parent consent flow, withdraw (F-06) | T-104 | ready |
+| T-105 | Notices and consent: compliance profiles in `packages/shared/compliance/` (default + IN, ADR-0011), versioned notices, per-purpose consent, guardian consent flow, withdraw (F-06) | T-104 | ready |
 | T-106 | Syllabus topic tree, seeded with JEE Main and Advanced; institute can extend (F-07) | T-004 | ready |
 | T-107 | Timetable and sessions (F-08) | T-103 | ready |
 | T-108 | Attendance, mobile-first; student and parent view (F-09) | T-107 | ready |
@@ -111,34 +111,35 @@ Acceptance criteria for each live in `docs/product/features.md` under the F-numb
 | T-205 | Educator analytics per batch (F-24) | T-204 | ready |
 | T-206 | Question import from CSV or Markdown (F-25) | T-201 | ready |
 
-## Phase 3: AI inside structure (F-30 to F-39)
+## Phase 3: Teacher tools, rules first (F-30 to F-39)
+
+Design: `docs/architecture/ai-system.md`, ADR-0010. No student-facing AI. Layer 1 (rules, SQL, Postgres text search) is the default.
 
 | ID | Task | Depends | Status |
 | --- | --- | --- | --- |
-| T-301 | `packages/ai` core: adapters (Anthropic, OpenAI), task registry, versioned prompts, zod structured output, child-safety system prompt, PII scrubber, budget guard, `ai_drafts` logging (F-30) | T-004 | ready (live calls need Q-5) |
-| T-302 | Review queue UI: approve, edit, reject with reason tags, diff view, bulk approve (F-31) | T-301 | ready |
-| T-303 | AI question generation with independent solver check (F-32) | T-301, T-201 | ready |
-| T-304 | AI solution drafts (F-33) | T-303 | ready |
-| T-305 | Doubt desk: student posts text or photo, AI draft, educator review, reply with AI disclosure (F-34) | T-302 | ready |
-| T-306 | Short-answer grading assist: add-credit suggestions only (F-35) | T-204, T-302 | ready |
-| T-307 | Post-test feedback drafts (F-36) | T-204, T-302 | ready |
-| T-308 | Weekly parent report drafts (F-37) | T-108, T-204, T-302 | ready |
-| T-309 | Few-shot memory: approved and edited examples per institute and topic go into prompts (F-38) | T-302 | ready |
-| T-310 | AI usage dashboard and per-institute budgets (F-39) | T-301 | ready |
-| T-311 | Eval harness: golden sets, recorded fixtures in CI, live eval command | T-301 | ready |
+| T-301 | Doubt posting against a target, "what I tried", "Me too", photo with EXIF strip (F-30) | T-201, T-109 | ready |
+| T-302 | Doubt inbox: grouping, priority score, group actions, "Got it" / "Still confused" loop (F-31) | T-301 | ready |
+| T-303 | Enable `pg_trgm` + full-text search; duplicate-doubt suggestion (F-30, F-35) | T-301 | ready |
+| T-304 | Answer bank: store replies by target, suggest on new doubts with match reasons (F-35) | T-302, T-303 | ready |
+| T-305 | Homework: assignment, due dates, hint ladders, submissions (F-33) | T-201 | ready |
+| T-306 | Homework checking: auto-grade objective answers, column-view queue, labels saved (F-34) | T-305 | ready |
+| T-307 | Student signals: topic mastery, question difficulty, at-risk rules with reasons, spaced-repetition revision list (F-36) | T-204, T-306 | ready |
+| T-308 | Next-class brief (F-32) | T-302, T-307 | ready |
+| T-309 | Template-based parent reports and expiring share links (F-37) | T-108, T-204, T-306 | ready |
+| T-310 | Optional Layer 2: port classlyai grader and reranker as ONNX on CPU, behind a setting (F-38) | T-306 | ready (copy artifacts from `AIZEN-Hado/classlyai` `ml/`; check that repo's AGENTS.md before touching models) |
+| T-311 | Optional Layer 3: provider adapter, scrubber, cap, educator-only drafting, off by default (F-39) | T-201 | ready (live calls need Q-5) |
 
-Design: `docs/architecture/ai-system.md`.
-
-## Phase 4: Learning loop (moat), to be expanded later
+## Phase 4: Measure, then decide (expand later)
 
 | ID | Task | Status |
 | --- | --- | --- |
-| T-401 | Correction capture: diff, edit distance, reason tags (finish what T-302 started) | ready |
-| T-402 | Training-eligibility rules and de-identification pipeline | ready |
-| T-403 | Dataset snapshot job to private R2 with manifest | ready |
-| T-404 | `ml/` Python training scripts for small task models (grader, question-quality classifier); frozen held-out sets | ready |
-| T-405 | Model registry, shadow mode, manual promotion | ready |
-| T-406 | Outcomes reporting (aggregated, publishable) | ready |
+| T-401 | Metrics: doubt resolution time, "Still confused" rate, answer-bank reuse rate, suggestion accept rate, signal precision (did flagged students actually struggle?) | ready |
+| T-402 | Tune rule thresholds and weights from real data; record changes in an ADR | ready |
+| T-403 | De-identified label export (educator grading decisions with `ai_improvement` consent) to private R2 | ready |
+| T-404 | Retrain the classlyai grader on real labels (Runpod; check balance first); frozen held-out set | ready (needs at least several hundred labels) |
+| T-405 | Model registry, shadow mode, manual promotion (ADR-0006) | ready |
+| T-406 | OCR for handwritten homework photos (open-source, CPU), only if checking load proves it's needed | ready |
+| T-407 | Outcomes reporting (aggregated, publishable) | ready |
 
 ## Phase 5: Scale and launch, to be expanded later
 
@@ -148,5 +149,6 @@ Design: `docs/architecture/ai-system.md`.
 | T-502 | Online fee collection through each institute's own Razorpay account and webhooks | blocked: Q-7 |
 | T-503 | Complete Hindi translation | ready |
 | T-504 | Offline-friendly PWA (cached content, queued attendance) | ready |
-| T-505 | Security review, load test, DPDP readiness review (before 2027-05-13) | ready |
+| T-505 | Security review, load test, India DPDP readiness review (before 2027-05-13) | ready |
+| T-507 | Regional modules for each new country before onboarding there (doc + profile + tests + lawyer review) | ready when needed |
 | T-506 | Public pages: privacy policy, terms, AI disclosure, compliance statement (needs lawyer: Q-8) | blocked: Q-8 |

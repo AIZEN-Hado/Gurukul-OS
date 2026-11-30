@@ -18,24 +18,21 @@ These are the end-to-end journeys that Playwright e2e tests must cover (see `doc
 
 ## U-3 Educator's daily loop
 1. Opens today's session and marks attendance in about 20 seconds (F-09).
-2. Uploads the chapter PDF to the batch (F-10).
-3. Asks the AI for 10 medium integer-type questions on "Rotational Motion – Moment of Inertia" (F-32).
-4. Opens the review queue:
-   - 1 draft is flagged "solver disagrees"; rejects it with `wrong_answer`.
-   - Edits 2 solutions.
-   - Approves the rest (F-31).
-5. Builds tomorrow's 30-minute test from approved questions with the JEE Main preset (F-21).
+2. Reads the next-class brief: 14 students stuck on homework Q7, "Moment of Inertia" accuracy down from 68% to 41%, 3 quiet strugglers (F-32).
+3. Spends the first 10 minutes of class on Q7 and marks the doubt group "covered in class" (F-31).
+4. Assigns tonight's homework of 8 bank questions with hint ladders (F-33).
 
 ## U-4 Student takes a test
 1. Starts the test; the timer is server-authoritative (F-22).
 2. Loses connectivity halfway, reopens, and resumes with answers intact.
 3. Submits and sees the score, rank and topic accuracy after the window closes (F-23).
-4. Receives a feedback note the educator approved (F-36).
 
-## U-5 Doubt answered
-1. The student photographs a problem and posts a doubt (F-34).
-2. An AI draft appears in the educator's queue; the educator edits one line and approves.
-3. The student sees the reply labelled "Answered by Mr. Sharma. Drafted with AI assistance."
+## U-5 Doubt handled
+1. A student is stuck on homework Q4. Opening "Ask a doubt" shows that 6 classmates already asked about Q4, so they tap "Me too" (F-30).
+2. Another student asks about Q9 with a photo of their working and a "what I tried" note.
+3. The educator's inbox shows Q4 (7 students) at the top. They record one 40-second voice note and it reaches all 7 (F-31).
+4. For Q9, the answer bank suggests last year's reply to the same question; the educator taps reuse, edits one line and sends (F-35).
+5. One student taps "Still confused", and the doubt comes back flagged for one-on-one help.
 
 ## U-6 Parent sees progress and dues
 1. Receives the weekly report email with a link to a read-only report (F-37).
@@ -43,10 +40,11 @@ These are the end-to-end journeys that Playwright e2e tests must cover (see `doc
 3. Pays by UPI using the QR; an admin records the payment and a receipt is available (F-12).
 
 ## U-7 Data rights
-1. A parent withdraws `ai_improvement` for their child; the child's past corrections become ineligible (F-06).
+1. A parent withdraws `ai_improvement` for their child; the child's data is excluded from future label exports (F-06).
 2. A student downloads their data export (F-13).
 3. An ex-student requests erasure; the owner processes it, personal fields are anonymised, and fee records are kept as required (F-13).
 
-## U-8 Budget guard
-1. The institute reaches 100% of its monthly AI budget.
-2. AI buttons show "AI budget reached for this month"; the owner gets an email (F-39).
+## U-8 Homework checking
+1. The educator opens homework Q3 in column view; the objective parts are already auto-graded (F-34).
+2. They scroll 60 typed answers, marking each with keyboard shortcuts, and add one comment.
+3. With Layer 2 enabled, "likely correct" badges appear on some answers; the educator accepts or overrides them, and each decision is logged as a label (F-38).

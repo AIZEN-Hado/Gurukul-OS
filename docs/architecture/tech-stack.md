@@ -19,7 +19,9 @@ Use the **current stable version** of each item when scaffolding (T-001), then r
 | Auth | Supabase Auth (email OTP, Google OAuth); API verifies JWT with JWKS (`jose`) | Free up to a large MAU count; no password storage | Phone OTP: SMS costs money (add later) |
 | Jobs | pg-boss (Postgres-backed queue) | No Redis; retries, scheduling, cron | BullMQ + Redis: extra service and cost |
 | Files | Cloudflare R2 via S3 API (`@aws-sdk/client-s3`, presigner) | 10 GB free, zero egress fees | Supabase Storage: 1 GB free, egress costs |
-| AI | Anthropic Claude via `@anthropic-ai/sdk`. Fast model `claude-haiku-5-5`, strong model `claude-sonnet-5-5`, configured by env. OpenAI adapter as fallback | Anthropic permits products used by minors with safeguards; Haiku 5.5 is very cheap ($0.10 / $0.50 per million tokens for prompts up to 100K) | **Gemini: banned** (terms forbid services likely used by under-18s; ADR-0004) |
+| Smart features | **Layer 1:** SQL, Postgres `pg_trgm` + full-text search, simple algorithms (priority scores, spaced repetition) | $0, explainable, no training needed (ADR-0010) | Training a model for everything |
+| Own models (optional) | **Layer 2:** classlyai grader and reranker as ONNX via `onnxruntime-node` on CPU | Already trained; no API cost | GPU inference: cost |
+| LLM (optional, off) | **Layer 3:** Anthropic (`claude-haiku-5-5`) or OpenAI via adapter, educator-only drafting | Allowed for products used by minors with safeguards | **Gemini: banned** (ADR-0004) |
 | Email | Resend | Simple API, free starter tier | SES: more setup |
 | Logging | pino (JSON) with redaction | Fast, structured | none |
 | Errors | Sentry (free tier), optional | Free error tracking; PII scrubbing on | none |
@@ -29,17 +31,10 @@ Use the **current stable version** of each item when scaffolding (T-001), then r
 | Hosting (API) | Render web service, Singapore region | Owner already uses Render; free tier sleeps, Starter (about $7/month) when pilot goes live | Fly.io, Railway |
 | ML training (Phase 4) | Python, PyTorch, sentence-transformers; Runpod GPU on demand; ONNX export | Small task models; owner has Runpod | Always-on GPU: too costly |
 
-## Model choice and cost
+## AI cost
 
-| Use | Model (env var) | Approximate cost |
-| --- | --- | --- |
-| Doubt replies, feedback, reports, grading suggestions | `AI_MODEL_FAST=claude-haiku-5-5` | About $0.0003 per draft (1,500 tokens in, 300 out) |
-| Question generation, solutions, solver check | `AI_MODEL_STRONG=claude-sonnet-5-5` for hard and multi-step problems; Haiku first for easy ones | About $0.01 per question with solution and check (estimate) |
-
-Notes:
-- Keep prompts under 100K tokens. Haiku 5.5 bills a much higher rate above that.
-- Use prompt caching for the fixed system prompt and few-shot examples.
-- Prices change. Check the provider's pricing page before relying on these figures, and update this table.
+- Layers 1 and 2 cost nothing per use.
+- Layer 3 is off by default. If an institute enables it, Claude Haiku 5.5 costs about $0.0003 per draft (prices change; check before relying on this), capped per institute.
 
 ## Monthly budget (pre-revenue)
 
@@ -50,8 +45,8 @@ Notes:
 | Cloudflare Pages + R2 (≤ 10 GB) | $0 |
 | Resend starter tier | $0 |
 | Domain | About $1 |
-| Anthropic API (hard spend limit) | $5 (thousands of drafts) |
+| LLM API (optional, off by default) | $0 |
 | GitHub Actions (public repo) | $0 |
-| **Total** | **About $6 to $13** |
+| **Total** | **About $1 to $8** |
 
 When paying institutes arrive, upgrade to Supabase Pro ($25: backups, no pausing). That's about $40 a month total, which should be covered by the first paying institute.

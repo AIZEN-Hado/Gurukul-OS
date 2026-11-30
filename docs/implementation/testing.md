@@ -8,7 +8,7 @@
 | API integration | Vitest + Hono `app.request` + a real Postgres | Routes with auth, tenancy, validation, DB effects | yes (Postgres service container) |
 | Web component | Vitest + Testing Library | Forms, states, critical components (test palette, review diff, Math) | yes |
 | End-to-end | Playwright | User flows U-1 to U-8 from `docs/product/user-flows.md` | yes on `main`, optional on PRs (time) |
-| AI evals | `pnpm eval` | Task quality on golden sets. CI uses the fake provider with recorded fixtures; live runs are manual | fixtures only |
+| Rules and signals | Vitest with fixtures | Priority score, grouping, duplicate matching thresholds, mastery, at-risk rules, spaced repetition, next-class brief | yes |
 
 ## Database in tests
 
@@ -28,18 +28,19 @@
 - **Every marking rule:** a table-driven unit test, including JEE Advanced partial marking for multi-correct.
 - **Consent gate:** a minor without parent `service` consent can't read batch content, tests or doubts.
 - **Anonymisation job:** after it runs, no personal field remains for that user and their files are gone (mock R2).
-- **AI publish path:** there is no endpoint through which a `pending_review` draft is visible to a student. Assert that it's absent from student endpoints.
-- **Scrubber:** a PII table test. Each new AI task adds its own cases.
-- **Budget guard:** blocks at 100%, warns at 80%.
+- **Doubt grouping and priority:** fixtures with known groups and expected order.
+- **No student-facing AI:** no student-role endpoint returns model output that hasn't been approved, and Layer 2 and 3 endpoints return 404 when disabled.
+- **Compliance profiles:** the minor gate uses the profile threshold (`default` and `IN`).
+- **Scrubber** (only if Layer 3 is built): a PII table test.
 - **Env sync:** every schema key is in `.env.example`.
 
 ## Coverage
 
 There's no hard global number. Business-rule modules (`services/`, `packages/ai/src`, grading, fees, consent) should be close to fully covered. Don't write tests that only assert mocks were called.
 
-## Fake AI provider
+## Optional AI layers in tests
 
-`packages/ai/src/providers/fake.ts` returns fixture responses keyed by task and input hash. Used in all automated tests and when `AI_PROVIDER=fake` locally, so the whole product works without an API key.
+Layer 2 models run in tests with a tiny fixture ONNX model or a stub runner. Layer 3 uses a `fake` provider returning fixtures, so tests never call a paid API.
 
 ## Performance checks (before Phase 2 exit)
 

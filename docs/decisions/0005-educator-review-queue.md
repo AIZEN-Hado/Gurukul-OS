@@ -1,6 +1,6 @@
 # 0005. Every AI output goes through an educator review queue
 
-- Status: accepted
+- Status: superseded in part by 0010 (the LLM-drafting core is replaced by rules-first teacher tools; "no model output reaches students without educator approval" still applies)
 - Date: 2026-12-01
 
 ## Context

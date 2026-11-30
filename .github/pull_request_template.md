@@ -13,8 +13,8 @@ Task: T-___
 ## Safety checks
 
 - [ ] No secrets, `.env` files, or real personal data in this diff
-- [ ] No AI output can reach a student or parent without educator approval
-- [ ] Personal data changes are covered by export, anonymisation and audit (see `docs/compliance/dpdp.md` checklist)
+- [ ] No student-facing AI; any model output reaches students only after educator approval
+- [ ] Personal data changes are covered by export, anonymisation and audit (see `docs/compliance/privacy-core.md` checklist)
 - [ ] New env vars added to `.env.example` and `docs/setup/owner-checklist.md`
 
 ## Context

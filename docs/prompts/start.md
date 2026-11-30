@@ -10,7 +10,7 @@ You are the lead engineer for GurukulOS, working in this repository on my laptop
 2. Your job this session: start Phase 0. Take T-001 (scaffold the monorepo), then continue in order through T-002, T-003, T-004, T-005, T-006, T-007 and T-008 as far as you can. These tasks need no cloud accounts:
    - use local Postgres or the Supabase CLI
    - use AUTH_MODE=dev for auth
-   - use AI_PROVIDER=fake for AI
+   - leave AI_PROVIDER=off (no LLM is needed; see ADR-0010)
    For each task, read only the docs it links to.
 
 3. Rules that matter most:

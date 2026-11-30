@@ -14,7 +14,7 @@
 - DPDP requires purpose-specific consent for GurukulOS's own use of data, such as training.
 
 ## Decision
-1. **Immediate learning:** few-shot retrieval of the same institute's approved or edited drafts into prompts (F-38). No training involved.
+1. **Immediate learning:** the answer bank reuses the institute's past replies (F-35). No training involved.
 2. **Training:** offline only, from weekly de-identified snapshots of `training_eligible` corrections (consent + institute opt-in + de-identification). Small task-specific models only.
 3. **Promotion:** a candidate must beat the active model on a frozen held-out set. It may run in shadow mode. The **owner** promotes it manually. Nothing retrains or deploys itself.
 

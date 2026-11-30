@@ -25,3 +25,8 @@ Format:
 - Did: Redesigned README.md (badges, feature grid, AI flow and architecture diagrams, moat, roadmap, docs index). Content unchanged in substance.
 - Tasks: none.
 - Next: T-001 scaffold monorepo.
+
+## 2026-12-01 · claude · main
+- Did: Owner direction update. ADR-0010: teacher-first, rules-first, no student AI; LLM optional and off. ADR-0011: universal privacy core plus India module. Rewrote ai-system.md, features Phase 3, TASKS Phases 3–4, data model (doubts, homework, signals), API, flows, README, vision, roadmap, tech stack, env, owner checklist. Added privacy-core.md.
+- Tasks: none started.
+- Next: T-001.

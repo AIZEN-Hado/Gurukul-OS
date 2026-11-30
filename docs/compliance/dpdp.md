@@ -1,4 +1,6 @@
-# Privacy and India's DPDP Act: engineering requirements
+# India module: DPDP Act requirements
+
+> **Regional module** (ADR-0011). Everything in [`privacy-core.md`](privacy-core.md) applies first. This file adds what India's DPDP Act and Rules require for institutes with `country = IN` (compliance profile `IN`).
 
 > Not legal advice. This translates the Digital Personal Data Protection Act 2023 and the DPDP Rules 2025 into build requirements. The owner must have a lawyer review the notices, the institute agreement and the training-data design before real student data is used (`context/OPEN_QUESTIONS.md` Q-8).
 
@@ -47,7 +49,7 @@ Consequences:
 - **Record every consent:** subject, grantor, purpose, notice version, method, timestamp. Withdrawal must be as easy as granting (one tap in settings) and effective going forward.
 - **No dark patterns:** equal-weight Accept and Decline buttons for optional purposes; nothing pre-ticked.
 
-## Children (under 18)
+## Children (under 18 in India)
 
 - **Verifiable parental consent** is required before processing a child's personal data, plus a ban on tracking, behavioural monitoring and targeted advertising directed at children.
 - The Rules (Fourth Schedule) exempt an **educational institution** from these duties **only** for tracking and behavioural monitoring for its educational activities or for the safety of enrolled children.
@@ -89,7 +91,7 @@ What we build:
 | Active student records | While enrolled, plus a period set by the institute (default 1 year after leaving) | Anonymise. **Notify the user at least 48 hours before erasure** where the Rules require it |
 | Fee and payment records | As required by tax and accounting law (CA to confirm; commonly several years) | Minimise to amount, date, receipt number and pseudonymous id |
 | Audit log, access logs, traffic data | **At least 1 year** (DPDP Rules, security safeguards and retention) | Delete after 1 year unless under investigation |
-| AI drafts linked to a person | Same as the linked record | Anonymised with it |
+| Doubts, submissions and labels linked to a person | Same as the linked record | Anonymised with it |
 | Training snapshots | Newest 4 weekly snapshots | Older ones deleted, so withdrawals propagate |
 | Backups | 30 days | Rolling deletion |
 
@@ -98,7 +100,7 @@ What we build:
 2. Null phone, DOB and parent links.
 3. Delete files and doubt images from R2.
 4. Scrub free-text fields authored by the user (doubts) or delete them.
-5. Mark `corrections.training_eligible = false`.
+5. Exclude the user's rows from label exports (`model_suggestions`, homework marks).
 6. Write the audit entry `user.anonymise`.
 
 Test it end to end.
@@ -134,12 +136,9 @@ Keep a breach runbook with contacts at `docs/compliance/breach-runbook.md` (T-50
 - Disclose sub-processor locations in the notice.
 - Minimise what goes out: the AI scrubber, and no student identities in prompts.
 
-## Worldwide use
+## Other countries
 
-The product is built India-first but is meant for any country. Designing to DPDP covers most of GDPR's core ideas (purpose limitation, consent, rights, breach notice), but **before onboarding an institute outside India:**
-- **EU/UK:** GDPR / UK GDPR (lawful bases, DPIA for children's data, EU representative, SCCs for transfers; UK Age Appropriate Design Code)
-- **US:** COPPA for under-13s (OpenAI also requires zero data retention for under-13 data); FERPA when serving schools
-- Record an ADR and a compliance doc per region.
+This module applies only to `country = IN`. Institutes elsewhere get [`privacy-core.md`](privacy-core.md) plus their own regional module (ADR-0011). Examples of what a module must cover: GDPR / UK GDPR (EU, UK), COPPA and FERPA (US), and Argentina's personal data law.
 
 ## Checklist for every feature touching personal data
 

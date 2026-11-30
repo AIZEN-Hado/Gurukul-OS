@@ -59,7 +59,9 @@ cp .env.example .env      # fill values as you complete the steps below
 2. Credentials → Create OAuth client ID → Web application. Authorized redirect URI: `https://<your-project>.supabase.co/auth/v1/callback` (one for each Supabase project).
 3. Paste the Client ID and Secret into Supabase → Auth → Providers → Google. Nothing goes in `.env`.
 
-## Step 3: Anthropic API (Q-5, about 10 minutes, $5 to start)
+## Step 3: LLM API (Q-5, OPTIONAL, skip for now)
+
+GurukulOS doesn't need an LLM to work (ADR-0010). Do this only if you later turn on optional educator drafting.
 
 Your Claude.ai subscription does **not** include API usage. The API is billed separately.
 
@@ -133,7 +135,7 @@ age-keygen -o gurukul-backup.key
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `DATABASE_URL` | dev | prod | no | no |
 | `DIRECT_DATABASE_URL` | dev | prod | no | prod |
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_API_URL` | dev | no | prod | no |
-| `ANTHROPIC_API_KEY` | dev key | prod key | **never** | no |
+| `ANTHROPIC_API_KEY` (optional) | dev key | prod key | **never** | no |
 | `R2_*` | yes | yes | no | yes (backups) |
 | `RESEND_API_KEY`, `EMAIL_FROM` | optional | yes | no | no |
 | `ENCRYPTION_KEY` | dev value | prod value (different) | no | no |

@@ -35,3 +35,8 @@ Format:
 - Did: Added the owner's "simplicity first" rule (AGENTS.md rule 12, conventions.md).
 - Tasks: none.
 - Next: T-001.
+
+## 2026-12-01 · claude · main
+- Did: Added the Claude Code agent team (.claude/agents: db-engineer, api-engineer, web-engineer on Sonnet high; qa-reviewer on Haiku xhigh) and docs/prompts/claude-team.md for the Opus-high lead.
+- Tasks: none.
+- Next: T-001.

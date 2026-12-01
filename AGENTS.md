@@ -92,7 +92,8 @@ docs/compliance/     privacy core (universal) + regional modules (India DPDP)
 docs/implementation/ roadmap, conventions, testing, deployment
 docs/setup/          owner checklist (accounts and keys), local development
 docs/decisions/      ADRs
-docs/prompts/        prompts the owner pastes to start or resume an agent
+docs/prompts/        prompts the owner pastes to start or resume an agent (claude-team.md = lead + 4 subagents)
+.claude/agents/      Claude Code subagents: db-engineer, api-engineer, web-engineer, qa-reviewer
 apps/web             React PWA (created in T-001)
 apps/api             Hono API and job worker (created in T-001)
 packages/shared      zod schemas and types shared by web and API

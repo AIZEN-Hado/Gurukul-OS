@@ -1,5 +1,19 @@
 # Conventions
 
+## Simplicity first (owner's rule)
+
+Quality means clear and small, not clever and big. If 100 lines do the job, don't write 1,000.
+
+- **Write the simplest code that meets the acceptance criteria.** No speculative features, options or "future-proofing" (YAGNI).
+- **No abstraction until it's needed twice.** No base classes, factories, generic repositories, DI containers or wrapper layers "just in case". Three similar lines beat a premature helper.
+- **Prefer plain functions and plain data.** Classes only when they clearly hold state.
+- **Small units:** functions do one thing and are usually under about 40 lines; files are usually under about 300 lines. Split by feature, not by technical layer.
+- **Use the platform:** SQL, Postgres features, the standard library and existing dependencies before writing your own or adding a package.
+- **Delete before you add.** Remove dead code, unused exports and commented-out code in the code you touch.
+- **Names over comments.** Comment *why*, never *what*.
+- **Before committing, re-read your diff and ask "can this be smaller?"** If yes, make it smaller.
+- Reviewers (human or agent) should reject a PR whose size or abstraction isn't justified by the task.
+
 ## Code
 
 - TypeScript `strict: true`, `noUncheckedIndexedAccess: true`. No `any` without a comment explaining why.

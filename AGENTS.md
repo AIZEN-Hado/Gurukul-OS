@@ -75,6 +75,7 @@ If you are cut off mid-task, the next agent must be able to continue from these 
 9. **Tests come with the change.** CI (lint, typecheck, test, build) must be green before merge. Don't disable or skip a failing test to get green; fix it or report it in HANDOFF.
 10. **Don't push directly to `main`** once branch protection is on. Branch, open a PR, wait for green CI, then squash-merge. Docs-only and context-only changes may go straight to `main` until CI exists (Phase 0).
 11. **Stay inside the budget.** The target is under $30 a month total. Don't add a paid service, a new vendor, or a second database or queue (no Redis) without an ADR and an owner entry in OPEN_QUESTIONS.
+12. **Simple beats clever.** Write the smallest clean code that meets the acceptance criteria. No speculative abstractions, layers or features. If 100 lines are enough, don't write 1,000. See `docs/implementation/conventions.md` (Simplicity first).
 
 ## 3. Where things are
 

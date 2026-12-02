@@ -8,7 +8,7 @@ Use this every time you open a new session after the first one, including after 
 Continue building GurukulOS in this repository.
 Run `git pull`, then read AGENTS.md and follow its session protocol. Read context/STATE.md, context/HANDOFF.md and context/TASKS.md, and continue from the "Exact next step" in HANDOFF.
 If HANDOFF names a branch, check it out first. If the previous session was cut off mid-task, verify what actually exists (run the tests) before continuing. Don't trust HANDOFF blindly.
-Work through tasks in order. Test everything you change. Before you stop, update STATE, HANDOFF, LOG and TASKS, then commit. Ask me before pushing.
+Work through tasks in order. Test everything you change. Before you stop, update STATE, HANDOFF, LOG and TASKS, then commit and push.
 At the end, tell me in plain words what works now and what you need from me.
 ```
 

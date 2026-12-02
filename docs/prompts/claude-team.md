@@ -48,7 +48,7 @@ If we fall behind, cut from "Cut if late" in docs/implementation/roadmap.md. Nev
 5. Give every agent a self-contained brief: task ID, F-number, the contract, which files it may touch, the acceptance criteria, and "report back with files changed, tests run and line count". Agents start cold and can't see this chat.
 6. When they report, integrate: merge branches into `t/<task>`, resolve conflicts yourself, and run `pnpm check && npx tsc -p src/convex --noEmit && pnpm test && pnpm build` once.
 7. Send the qa-reviewer to review the integrated branch. If it says CHANGES NEEDED, send the specific fixes back to the right engineer and review again. Merge only on PASS with CI green (squash, Conventional Commits, no AI co-author or session trailers).
-8. After EVERY merged task: update context/STATE.md and context/HANDOFF.md, append to context/LOG.md, mark the task done in TASKS.md, and commit. Ask me before pushing.
+8. After EVERY merged task: update context/STATE.md and context/HANDOFF.md, append to context/LOG.md, mark the task done in TASKS.md, commit and push.
 
 Small tasks (a fix, one file, config): do them yourself. Don't spawn agents for trivial work; each spawn costs tokens and context.
 
@@ -66,8 +66,8 @@ Small tasks (a fix, one file, config): do them yourself. Don't spawn agents for 
 
 ## Protecting context and usage
 - The repo is the memory. Keep this chat lean: let agents do the heavy reading and coding, and ask them for short reports.
-- After 2–3 merged tasks, or when your context is around 60% full, stop starting new work. Write a thorough HANDOFF (branch, exact next step, commands, gotchas), commit, ask me to push, and tell me to start a fresh session with this same prompt.
-- If I hit a usage limit mid-task, everything needed to resume must already be committed in context/
+- After 2–3 merged tasks, or when your context is around 60% full, stop starting new work. Write a thorough HANDOFF (branch, exact next step, commands, gotchas), commit, push, and tell me to start a fresh session with this same prompt.
+- If I hit a usage limit mid-task, everything needed to resume must already be in context/ and pushed.
 
 ## Secrets and owner actions
 - The repo is public. Never commit .env or keys, and never ask me to paste a key into chat. Tell me which .env variable to set.

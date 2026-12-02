@@ -65,7 +65,7 @@ Do this at the end of the session, when your context is running low, or roughly 
    - gotchas
 3. Append one entry to `context/LOG.md`. Newest goes at the bottom, and the file is append-only.
 4. Update task statuses in `context/TASKS.md`.
-5. Commit with a message like `chore(context): handoff after T-104`. Push only when the owner has said to in this session.
+5. Commit with a message like `chore(context): handoff after T-104` and push.
 
 If you are cut off mid-task, the next agent must be able to continue from these files alone. Write them for a stranger.
 
@@ -166,5 +166,5 @@ Skills live in `.agents/skills/<name>/`; `.claude/skills/<name>` holds the same 
 - The owner is a solo founder, not always technical in the moment. In HANDOFF and PRs, write plainly: what changed, what they need to do, what's next.
 - Anything the owner must do (create an account, set a key, sign something) goes in `context/OPEN_QUESTIONS.md` with exact steps or a link to `docs/setup/owner-checklist.md`.
 - Commands that need a login prompt (the first `npx convex dev`) can't run in an agent's shell. Give the owner the exact command to run themselves.
-- Ask before anything outward-facing: pushing, opening PRs, sending email, changing env vars on a shared deployment.
+- Ask before sending email to real people or changing env vars on a shared deployment.
 - Never claim something works unless you ran it. Say what you ran and what you didn't.

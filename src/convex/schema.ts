@@ -2,6 +2,8 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import {
   attendanceStatus,
+  doubtStatus,
+  doubtTargetType,
   auditMetadata,
   consentPurpose,
   contentKind,
@@ -387,6 +389,106 @@ const schema = defineSchema({
     isCorrect: v.optional(v.boolean()),
     graded: v.boolean(), // false for short answers waiting on an educator
   }).index("by_attempt", ["attemptId", "testQuestionId"]),
+
+  // ---------- Teacher tools, rules first (F-30 to F-37, ADR-0010) ----------
+
+  /** A student's doubt about something specific. "Me too" adds a supporter, not a new doubt. */
+  doubts: defineTable({
+    instituteId: v.id("institutes"),
+    batchId: v.id("batches"),
+    studentUserId: v.string(),
+    targetType: doubtTargetType,
+    targetId: v.string(),
+    targetLabel: v.string(), // what the student picked, for the inbox
+    bodyMd: v.string(),
+    whatTriedMd: v.string(),
+    status: doubtStatus,
+    supporterCount: v.number(), // the asker plus everyone who said "Me too"
+    stillConfused: v.boolean(),
+  })
+    .index("by_batch_status", ["batchId", "status"])
+    .index("by_target", ["batchId", "targetType", "targetId"])
+    .index("by_student", ["instituteId", "studentUserId"])
+    .searchIndex("search_body", { searchField: "bodyMd", filterFields: ["batchId"] }),
+
+  doubtSupporters: defineTable({
+    instituteId: v.id("institutes"),
+    doubtId: v.id("doubts"),
+    studentUserId: v.string(),
+  })
+    .index("by_doubt", ["doubtId", "studentUserId"])
+    .index("by_student", ["instituteId", "studentUserId"]),
+
+  doubtReplies: defineTable({
+    instituteId: v.id("institutes"),
+    doubtId: v.id("doubts"),
+    authorUserId: v.string(),
+    bodyMd: v.string(),
+    answerBankId: v.optional(v.id("answerBank")),
+  }).index("by_doubt", ["doubtId"]),
+
+  /** Every educator reply, kept per target so the next doubt on it can reuse it (F-35). */
+  answerBank: defineTable({
+    instituteId: v.id("institutes"),
+    targetType: doubtTargetType,
+    targetId: v.string(),
+    targetLabel: v.string(),
+    bodyMd: v.string(),
+    authorUserId: v.string(),
+    timesReused: v.number(),
+  })
+    .index("by_target", ["instituteId", "targetType", "targetId"])
+    .searchIndex("search_body", { searchField: "bodyMd", filterFields: ["instituteId"] }),
+
+  /** Things to cover in the batch's next class (F-31, F-32). */
+  classPlanItems: defineTable({
+    instituteId: v.id("institutes"),
+    batchId: v.id("batches"),
+    note: v.string(),
+    doubtTargetType: v.optional(doubtTargetType),
+    doubtTargetId: v.optional(v.string()),
+    done: v.boolean(),
+  }).index("by_batch", ["batchId", "done"]),
+
+  homework: defineTable({
+    instituteId: v.id("institutes"),
+    title: v.string(),
+    dueAt: v.number(),
+    batchIds: v.array(v.id("batches")),
+    createdBy: v.string(),
+  }).index("by_institute", ["instituteId", "dueAt"]),
+
+  homeworkItems: defineTable({
+    instituteId: v.id("institutes"),
+    homeworkId: v.id("homework"),
+    position: v.number(),
+    // A copy of the question, so editing the bank later doesn't change set homework
+    question: v.object({
+      type: questionType,
+      stemMd: v.string(),
+      options: v.optional(v.array(questionOption)),
+      answer: answerKey,
+      solutionMd: v.optional(v.string()),
+    }),
+    hints: v.array(v.string()), // the hint ladder: unlocked in order, only after an attempt is saved
+  }).index("by_homework", ["homeworkId", "position"]),
+
+  homeworkSubmissions: defineTable({
+    instituteId: v.id("institutes"),
+    homeworkId: v.id("homework"),
+    homeworkItemId: v.id("homeworkItems"),
+    studentUserId: v.string(),
+    response,
+    submittedAt: v.number(),
+    isLate: v.boolean(),
+    hintsUsed: v.number(),
+    autoCorrect: v.optional(v.boolean()), // objective types, graded by code
+    educatorMark: v.optional(v.number()), // 0 to 1
+    educatorComment: v.optional(v.string()),
+    checkedBy: v.optional(v.string()),
+  })
+    .index("by_item", ["homeworkItemId", "studentUserId"])
+    .index("by_student", ["instituteId", "studentUserId"]),
 });
 
 export default schema;

@@ -136,3 +136,21 @@ export const marks = v.object({
   wrong: v.number(), // zero or negative
   partial: v.boolean(), // JEE Advanced partial marking for multi-correct
 });
+
+export const doubtTargetType = v.union(
+  v.literal("homework_item"),
+  v.literal("test_question"),
+  v.literal("session"),
+  v.literal("topic"),
+);
+export type DoubtTargetType = Infer<typeof doubtTargetType>;
+
+export const doubtStatus = v.union(
+  v.literal("open"),
+  v.literal("in_class"),
+  v.literal("meet_in_person"),
+  v.literal("answered"),
+  v.literal("resolved"),
+  v.literal("reopened"),
+);
+export type DoubtStatus = Infer<typeof doubtStatus>;

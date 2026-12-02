@@ -5,6 +5,7 @@
   import { errorMessage } from "#lib/gurukul/errors.js";
   import { dateTime } from "#lib/gurukul/format.js";
   import { useInstitute } from "#lib/gurukul/institute.svelte.js";
+  import { uploadPhoto } from "#lib/gurukul/photo.js";
 
   type TargetType = "homework_item" | "session" | "topic";
 
@@ -19,6 +20,7 @@
   let bodyMd = $state("");
   let whatTriedMd = $state("");
   let message = $state("");
+  let photo = $state<FileList | null>(null);
 
   const targets = useQuery(api.doubts.queries.targets, () => (batchId ? { batchId, from } : "skip"));
   const picked = $derived(target ? (JSON.parse(target) as { targetType: TargetType; targetId: string }) : null);
@@ -40,8 +42,11 @@
     const b = batchId;
     if (!b || !picked) return;
     void run(async () => {
-      await client.mutation(api.doubts.mutations.post, { batchId: b, ...picked, bodyMd, whatTriedMd });
+      const file = photo?.[0];
+      const imageId = file ? await uploadPhoto(await client.mutation(api.photos.mutations.uploadUrl, { instituteId: inst.id }), file) : undefined;
+      await client.mutation(api.doubts.mutations.post, { batchId: b, ...picked, bodyMd, whatTriedMd, imageId });
       bodyMd = whatTriedMd = "";
+      photo = null;
     }, "Posted. Your teacher will see it in their inbox.");
   };
 </script>
@@ -85,6 +90,7 @@
     {/if}
 
     <label>What you tried <textarea bind:value={whatTriedMd} required minlength="5" maxlength="3000"></textarea></label>
+    <label>Photo of your working (optional) <input type="file" accept="image/*" bind:files={photo} /></label>
     <button type="submit">Post</button>
   </form>
 

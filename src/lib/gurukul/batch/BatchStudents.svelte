@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { resolve } from "$app/paths";
   import { useConvexClient, useQuery } from "convex-svelte";
   import { api } from "#convex/_generated/api.js";
   import type { Id } from "#convex/_generated/dataModel.js";
@@ -29,7 +30,7 @@
   <ul>
     {#each students.data ?? [] as s (s.enrollmentId)}
       <li>
-        {s.name}
+        <a href={`${resolve("/i/[instituteId]/progress", { instituteId: batch.instituteId })}?student=${encodeURIComponent(s.userId)}`}>{s.name}</a>
         {#if s.status === "pending_consent"}(waiting for parent consent){/if}
         {#if batch.canManage}<button onclick={() => remove(s.enrollmentId)}>Remove from batch</button>{/if}
       </li>

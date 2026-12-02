@@ -61,7 +61,10 @@
         <p><small>Why it's here: {g.reasons.join(", ")}</small></p>
         <ul>
           {#each g.doubts as d (d._id)}
-            <li>{d.by}{d.stillConfused ? " (still confused)" : ""}: {d.bodyMd} · tried: {d.whatTriedMd}</li>
+            <li>
+              {d.by}{d.stillConfused ? " (still confused)" : ""}: {d.bodyMd} · tried: {d.whatTriedMd}
+              {#if d.imageUrl}<a href={d.imageUrl} target="_blank" rel="noopener noreferrer">Photo</a>{/if}
+            </li>
           {/each}
         </ul>
         {#if openKey === key}

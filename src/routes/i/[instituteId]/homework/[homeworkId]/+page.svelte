@@ -7,6 +7,7 @@
   import { errorMessage } from "#lib/gurukul/errors.js";
   import { dateTime } from "#lib/gurukul/format.js";
   import { hasRole, useInstitute } from "#lib/gurukul/institute.svelte.js";
+  import { uploadPhoto } from "#lib/gurukul/photo.js";
 
   type Resp = { optionIds?: string[]; value?: number; text?: string };
 
@@ -21,6 +22,7 @@
 
   let drafts = $state<Record<string, Resp>>({});
   let message = $state("");
+  let photos = $state<Record<string, FileList | null>>({});
 
   const run = async (fn: () => Promise<unknown>, done = "") => {
     message = "";
@@ -32,7 +34,11 @@
     }
   };
   const submit = (itemId: Id<"homeworkItems">) =>
-    run(() => client.mutation(api.homework.mutations.submit, { instituteId: inst.id, homeworkItemId: itemId, response: drafts[itemId] ?? {} }), "Saved");
+    run(async () => {
+      const file = photos[itemId]?.[0];
+      const imageId = file ? await uploadPhoto(await client.mutation(api.photos.mutations.uploadUrl, { instituteId: inst.id }), file) : undefined;
+      await client.mutation(api.homework.mutations.submit, { instituteId: inst.id, homeworkItemId: itemId, response: drafts[itemId] ?? {}, imageId });
+    }, "Saved");
   const pick = (itemId: string, id: string, single: boolean) => {
     const cur = drafts[itemId]?.optionIds ?? [];
     drafts[itemId] = { optionIds: single ? [id] : cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] };
@@ -81,6 +87,7 @@
         {:else}
           <input type="number" step="any" value={item.submission?.response.value ?? ""} oninput={(e) => (drafts[item._id] = { value: Number(e.currentTarget.value) })} />
         {/if}
+        <label>Photo of your working (optional) <input type="file" accept="image/*" bind:files={photos[item._id]} /></label>
         <button onclick={() => submit(item._id)}>Save answer</button>
 
         {#if item.submission}

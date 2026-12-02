@@ -21,6 +21,10 @@
   let rubric = $state("");
   let solutionMd = $state("");
   let difficulty = $state(3);
+  let subject = $state("Physics");
+  let topicId = $state<Id<"topics"> | "">("");
+  const subjects = useQuery(api.topics.queries.subjects, {});
+  const topics = useQuery(api.topics.queries.list, () => (inst.data ? { instituteId: inst.id, exam: "JEE", subject } : "skip"));
   let message = $state("");
 
   const isMcq = $derived(type === "mcq_single" || type === "mcq_multi");
@@ -43,6 +47,7 @@
             : { value: Number(value), tolerance: type === "numeric" ? Number(tolerance) : undefined },
         solutionMd,
         difficulty,
+        topicId: topicId || undefined,
       });
       message = res.duplicateOf ? "Saved. Another question has the same wording." : "Saved as a draft";
       stemMd = solutionMd = rubric = value = "";
@@ -120,6 +125,19 @@
     {/if}
     <label>Solution (shown after the test) <textarea bind:value={solutionMd}></textarea></label>
     <label>Difficulty (1 to 5) <input type="number" min="1" max="5" bind:value={difficulty} /></label>
+    <label>
+      Subject
+      <select bind:value={subject} onchange={() => (topicId = "")}>
+        {#each subjects.data ?? [] as s (s)}<option value={s}>{s}</option>{/each}
+      </select>
+    </label>
+    <label>
+      Topic (for topic mastery and the brief)
+      <select bind:value={topicId}>
+        <option value="">None</option>
+        {#each topics.data ?? [] as t (t._id)}<option value={t._id}>{t.parentId ? "— " : ""}{t.name}</option>{/each}
+      </select>
+    </label>
     <button type="submit">Save draft</button>
   </form>
 </section>

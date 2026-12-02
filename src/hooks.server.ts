@@ -20,7 +20,8 @@ const isPublic = createRouteMatcher([
 	'/docs{/*rest}',
 	'/about',
 	'/terms',
-	'/privacy'
+	'/privacy',
+	'/report/:token'
 ]);
 
 /* --------------------------------------------------------- */

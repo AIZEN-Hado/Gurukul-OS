@@ -99,7 +99,7 @@ The stack changed to the owner's SvelteKit + Convex + Better Auth template on 20
 | T-103 | Batches CRUD and educator assignment (F-04) | T-101 | done (2026-12-02) |
 | T-104 | Student enrolment: batch invite code or link, CSV import, minor detection (F-05) | T-103 | done (2026-12-02; CSV import cut → T-114) |
 | T-105 | Notices and consent: compliance profiles in `src/convex/model/compliance/` (default + IN, ADR-0011), versioned notices, per-purpose consent, guardian consent flow, withdraw (F-06) | T-104 | ready |
-| T-106 | Syllabus topic tree, seeded with JEE Main and Advanced; institute can extend (F-07) | T-014 | ready (`topics` table exists; no functions or seed yet) |
+| T-106 | Syllabus topic tree, seeded with JEE Main and Advanced; institute can extend (F-07) | T-014 | done (2026-12-02; subject → chapter seed in `model/syllabus.ts`, check against the current NTA syllabus; run `npx convex run topics/mutations:seedJee` once per deployment) |
 | T-107 | Timetable and sessions (F-08) | T-103 | done (2026-12-02; sessions generated 12 weeks ahead, extending them → T-117) |
 | T-108 | Attendance, mobile-first; student and parent view (F-09) | T-107 | done (2026-12-02; offline retry → T-504) |
 | T-109 | Content library: Convex storage uploads with type and size checks, PDFs, links, unlisted video links; decide how sensitive files are served (ADR-0012) (F-10) | T-103 | done (2026-12-02; batch files use `getUrl` behind the batch check; the HTTP-action decision applies to doubt photos and consent evidence, T-301 and T-116) |
@@ -110,7 +110,7 @@ The stack changed to the owner's SvelteKit + Convex + Better Auth template on 20
 | T-114 | CSV import of students with per-row errors (F-05; roadmap "cut if late") | T-104 | ready |
 | T-115 | Email through the Resend component: staff invites, guardian links, announcements (only with `communications` consent); never to `@phone.invalid` | T-110 | blocked: Q-6 |
 | T-116 | Offline consent: an admin records a signed admission form with an uploaded scan, served through an HTTP action that checks access (F-06) | T-105 | ready |
-| T-117 | A cron that keeps weekly schedules generating sessions 12 weeks ahead | T-107 | ready |
+| T-117 | A cron that keeps weekly schedules generating sessions 12 weeks ahead | T-107 | done (2026-12-02) |
 
 Acceptance criteria for each live in `docs/product/features.md` under the F-number.
 
@@ -137,10 +137,10 @@ Design: `docs/architecture/ai-system.md`, ADR-0010. No student-facing AI. Layer 
 | T-304 | Answer bank: store replies by target, suggest on new doubts with match reasons (F-35) | T-302, T-303 | done (2026-12-02) |
 | T-305 | Homework: assignment, due dates, hint ladders, submissions (F-33) | T-201 | done except photo submissions (2026-12-02) → T-312 |
 | T-306 | Homework checking: auto-grade objective answers, column-view queue, labels saved (F-34) | T-305 | done (2026-12-02; keyboard shortcuts not yet) |
-| T-307 | Student signals: topic mastery, question difficulty, at-risk rules with reasons, spaced-repetition revision list (F-36) | T-204, T-306 | partly done (2026-12-02): at-risk with reasons, quiet strugglers. Topic mastery and the revision list need topics (T-106) |
+| T-307 | Student signals: topic mastery, question difficulty, at-risk rules with reasons, spaced-repetition revision list (F-36) | T-204, T-306 | mostly done (2026-12-02): at-risk, quiet strugglers, recency-weighted topic mastery, weak topics as the revision list. Not yet: Leitner scheduling of revision practice, per-question difficulty |
 | T-308 | Next-class brief (F-32) | T-302, T-307 | done (2026-12-02; per batch, not per session; topic accuracy trend needs T-106) |
-| T-309 | Template-based parent reports and expiring share links (F-37) | T-108, T-204, T-306 | ready |
-| T-312 | Photos in doubts and homework: upload with type and size checks, EXIF stripped, served through an access-checked HTTP action | T-301 | ready |
+| T-309 | Template-based parent reports and expiring share links (F-37) | T-108, T-204, T-306 | done (2026-12-02; weekly email → T-115) |
+| T-312 | Photos in doubts and homework: upload with type and size checks, EXIF stripped, served through an access-checked HTTP action | T-301 | done (2026-12-02) with one change: photo URLs come from queries that checked access (not an HTTP action). Revisit with T-116 if the lawyer wants expiring links (Q-8) |
 | T-313 | Phase 3 tests: priority score and grouping fixtures, hint ladder order, doubt daily limit, at-risk rules | T-308 | ready |
 | T-310 | Optional Layer 2: port classlyai grader and reranker as ONNX on CPU, behind a setting; ADR on where it runs (Convex Node action or a small service) (F-38) | T-306 | ready (copy artifacts from `AIZEN-Hado/classlyai` `ml/`; check that repo's AGENTS.md before touching models) |
 | T-311 | Optional Layer 3: provider adapter, scrubber, cap, educator-only drafting, off by default (F-39) | T-201 | ready (live calls need Q-5) |
@@ -149,7 +149,7 @@ Design: `docs/architecture/ai-system.md`, ADR-0010. No student-facing AI. Layer 
 
 | ID | Task | Status |
 | --- | --- | --- |
-| T-401 | Metrics: doubt resolution time, "Still confused" rate, answer-bank reuse rate, suggestion accept rate, signal precision (did flagged students actually struggle?) | ready |
+| T-401 | Metrics: doubt resolution time, "Still confused" rate, answer-bank reuse rate, suggestion accept rate, signal precision (did flagged students actually struggle?) | partly done (2026-12-02): time to first reply, still-confused, answer-bank reuse, hint use. Signal precision needs real data |
 | T-402 | Tune rule thresholds and weights from real data; record changes in an ADR | ready |
 | T-403 | De-identified label export (educator grading decisions with `ai_improvement` consent) to private storage | ready |
 | T-404 | Retrain the classlyai grader on real labels (Runpod; check balance first); frozen held-out set | ready (needs at least several hundred labels) |

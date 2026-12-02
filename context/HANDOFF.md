@@ -23,6 +23,14 @@ _Overwrite this file at the end of every session. Keep the headings._
 - **Nothing new has run against a real backend.** Only `tsc`, `pnpm check`, the 39 old tests and the build ran. Phase 1 and 2 functions have almost no tests (T-022, T-024).
 - Pages are plain HTML on purpose; styling follows webapp's nested postcss pattern.
 
+## Remaining phases (same day)
+
+- Built T-106 (JEE syllabus seed and institute topics), T-307 topic mastery, T-309 parent reports with a public 14-day link page (`/report/:token`, added to `isPublic`), T-312 photos, T-117 daily cron, T-401 metrics.
+- **After the first `npx convex dev`, load the syllabus once:** `npx convex run topics/mutations:seedJee`.
+- **Pushing from this laptop:** the wired connection blocks GitHub. Push over Wi-Fi to SSH on port 443:
+  `GIT_SSH_COMMAND="ssh -B wlo1" git push ssh://git@ssh.github.com:443/metalfingerdev/Gurukul-OS.git <branch>`
+- The PR is https://github.com/AIZEN-Hado/Gurukul-OS/pull/1.
+
 ## Where I stopped
 
 All checks pass locally (see STATE). The branch is pushed to the fork. No Convex deployment exists yet, so nothing has run against a real backend.

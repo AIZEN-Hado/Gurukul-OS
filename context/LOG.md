@@ -55,3 +55,8 @@ Format:
 - Did: Phase 3 rules-first teacher tools: doubts with Me too, grouped inbox with priority reasons, answer bank, homework with hint ladders and column-view checking, next-class brief with at-risk reasons. Plain pages.
 - Tasks: T-301 to T-308 done or partly done; T-312 (photos), T-313 (tests) added.
 - Next: owner runs `npx convex dev` (Q-13), then T-023, the test tasks, T-106 syllabus seed, T-309 parent reports.
+
+## 2026-12-02 · claude · feat/sveltekit-convex-stack
+- Did: Remaining buildable work: syllabus seed and topics, topic mastery, parent reports with public links, photos, timetable cron, owner metrics. Opened PR #1 on AIZEN-Hado/Gurukul-OS.
+- Tasks: T-106, T-309, T-312, T-117 done; T-307, T-401 mostly done.
+- Next: Q-13 Convex deployment, T-023, the test tasks (T-022, T-024, T-313). Phase 4 retraining and most of Phase 5 wait on data and owner decisions.

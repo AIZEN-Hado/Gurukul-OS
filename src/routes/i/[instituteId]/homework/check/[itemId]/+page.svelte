@@ -48,7 +48,10 @@
         {#each c.submissions as s (s._id)}
           <tr>
             <td>{s.name}{s.isLate ? " (late)" : ""}</td>
-            <td>{answerText(s.response)}</td>
+            <td>
+              {answerText(s.response)}
+              {#if s.imageUrl}<a href={s.imageUrl} target="_blank" rel="noopener noreferrer">Photo</a>{/if}
+            </td>
             <td>{s.hintsUsed}</td>
             <td>{s.autoCorrect === undefined ? "–" : s.autoCorrect ? "right" : "wrong"}</td>
             <td>

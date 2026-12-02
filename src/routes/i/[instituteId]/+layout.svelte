@@ -46,8 +46,12 @@
       {#if hasRole(i, "student")}
         <a href={resolve("/i/[instituteId]/doubts", p)}>My doubts</a>
       {/if}
+      {#if hasRole(i, "student", "parent")}
+        <a href={resolve("/i/[instituteId]/progress", p)}>Progress</a>
+      {/if}
       {#if hasRole(i, "owner", "admin", "educator")}
         <a href={resolve("/i/[instituteId]/questions", p)}>Question bank</a>
+        <a href={resolve("/i/[instituteId]/topics", p)}>Syllabus</a>
       {/if}
       <a href={resolve("/i/[instituteId]/fees", p)}>Fees</a>
       {#if hasRole(i, "owner", "admin")}
@@ -58,6 +62,7 @@
         <a href={resolve("/i/[instituteId]/settings", p)}>Settings</a>
         <a href={resolve("/i/[instituteId]/data-requests", p)}>Data requests</a>
         <a href={resolve("/i/[instituteId]/audit", p)}>Audit log</a>
+        <a href={resolve("/i/[instituteId]/metrics", p)}>Metrics</a>
       {/if}
       <a href={resolve("/home")}>All institutes</a>
     </nav>

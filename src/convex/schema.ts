@@ -13,7 +13,15 @@ import {
   locale,
   memberRole,
   membershipStatus,
+  answerKey,
+  markingPreset,
+  marks,
   paymentMethod,
+  questionOption,
+  questionStatus,
+  questionType,
+  response,
+  testStatus,
   sessionMode,
   staffRole,
 } from "./model/validators";
@@ -305,6 +313,80 @@ const schema = defineSchema({
   })
     .index("by_user", ["userId"])
     .index("by_institute_status", ["instituteId", "status"]),
+
+  // ---------- Assessments (F-20 to F-23) ----------
+
+  questions: defineTable({
+    instituteId: v.id("institutes"),
+    type: questionType,
+    stemMd: v.string(),
+    options: v.optional(v.array(questionOption)),
+    answer: answerKey,
+    solutionMd: v.optional(v.string()),
+    difficulty: v.number(), // 1 to 5
+    topicId: v.optional(v.id("topics")),
+    status: questionStatus,
+    stemHash: v.string(), // near-duplicate warning
+    createdBy: v.string(),
+  })
+    .index("by_institute_status", ["instituteId", "status"])
+    .index("by_stemHash", ["instituteId", "stemHash"]),
+
+  tests: defineTable({
+    instituteId: v.id("institutes"),
+    title: v.string(),
+    durationMin: v.number(),
+    opensAt: v.number(),
+    closesAt: v.number(),
+    batchIds: v.array(v.id("batches")),
+    preset: markingPreset, // stored, so editing a preset later never changes past results
+    status: testStatus,
+    createdBy: v.string(),
+  }).index("by_institute", ["instituteId", "status"]),
+
+  testQuestions: defineTable({
+    instituteId: v.id("institutes"),
+    testId: v.id("tests"),
+    questionId: v.id("questions"),
+    section: v.string(),
+    position: v.number(),
+    marks,
+    // Frozen at publish: editing the question afterwards doesn't change the test
+    snapshot: v.optional(
+      v.object({
+        type: questionType,
+        stemMd: v.string(),
+        options: v.optional(v.array(questionOption)),
+        answer: answerKey,
+        solutionMd: v.optional(v.string()),
+        topicId: v.optional(v.id("topics")),
+      }),
+    ),
+  })
+    .index("by_test", ["testId", "position"])
+    .index("by_question", ["questionId"]),
+
+  attempts: defineTable({
+    instituteId: v.id("institutes"),
+    testId: v.id("tests"),
+    studentUserId: v.string(),
+    startedAt: v.number(),
+    deadlineAt: v.number(), // the server's clock decides, not the browser's
+    submittedAt: v.optional(v.number()),
+    score: v.optional(v.number()),
+  })
+    .index("by_test", ["testId", "studentUserId"])
+    .index("by_student", ["instituteId", "studentUserId"]),
+
+  attemptAnswers: defineTable({
+    instituteId: v.id("institutes"),
+    attemptId: v.id("attempts"),
+    testQuestionId: v.id("testQuestions"),
+    response,
+    marks: v.optional(v.number()),
+    isCorrect: v.optional(v.boolean()),
+    graded: v.boolean(), // false for short answers waiting on an educator
+  }).index("by_attempt", ["attemptId", "testQuestionId"]),
 });
 
 export default schema;

@@ -94,3 +94,45 @@ export const dataRequestStatus = v.union(
   v.literal("done"),
   v.literal("rejected"),
 );
+
+export const questionType = v.union(
+  v.literal("mcq_single"),
+  v.literal("mcq_multi"),
+  v.literal("integer"),
+  v.literal("numeric"),
+  v.literal("short_answer"),
+);
+export type QuestionType = Infer<typeof questionType>;
+
+export const questionStatus = v.union(v.literal("draft"), v.literal("approved"));
+
+export const markingPreset = v.union(
+  v.literal("jee_main"),
+  v.literal("jee_advanced"),
+  v.literal("custom"),
+);
+
+export const testStatus = v.union(v.literal("draft"), v.literal("published"), v.literal("closed"));
+
+export const questionOption = v.object({ id: v.string(), text: v.string() });
+
+/** The key to a question. Which fields are used depends on the type. */
+export const answerKey = v.object({
+  optionIds: v.optional(v.array(v.string())), // mcq_single (one) and mcq_multi (one or more)
+  value: v.optional(v.number()), // integer and numeric
+  tolerance: v.optional(v.number()), // numeric
+  rubric: v.optional(v.string()), // short_answer: what a correct answer says
+});
+
+/** What a student gave for one question. */
+export const response = v.object({
+  optionIds: v.optional(v.array(v.string())),
+  value: v.optional(v.number()),
+  text: v.optional(v.string()),
+});
+
+export const marks = v.object({
+  correct: v.number(),
+  wrong: v.number(), // zero or negative
+  partial: v.boolean(), // JEE Advanced partial marking for multi-correct
+});

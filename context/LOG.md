@@ -45,3 +45,8 @@ Format:
 - Did: Owner switched the stack to their SvelteKit + Convex + Better Auth template (ADR-0012, supersedes 0001/0002/0003/0009). Copied the template in and renamed it GurukulOS; template docs in docs/dev/. Rewrote AGENTS.md, architecture, implementation, setup, prompts and subagents for the new stack. Checks pass locally (Convex tsc, pnpm check, 31 tests, build).
 - Tasks: T-001–T-010 → dropped; T-011 → done; T-012 → review; T-013 → blocked: Q-13; T-014–T-019 added.
 - Next: owner runs the first `npx convex dev` (Q-13) and pushes the branch for CI; then T-013, T-014, T-015.
+
+## 2026-12-02 · claude · feat/sveltekit-convex-stack
+- Did: Owner asked to build the app without keys or signup, UI blank, routes first. Built Phase 1 backend and pages and most of Phase 2 (ADR-0013 for institute tables). api.d.ts is script-generated until the first `npx convex dev`.
+- Tasks: T-014, T-015, T-016, T-101 to T-112 (partly), T-202, T-203 done; T-201, T-204 partial; T-022, T-024 (tests) and T-113 to T-117, T-020, T-021 added.
+- Next: owner runs `npx convex dev` (Q-13); then T-023 and the tests; then Phase 3.

@@ -26,6 +26,7 @@ export const POLICY = {
   "fees.manage": ["owner", "admin"],
   "payments.record": ["owner", "admin", "assistant"],
   "consents.view": ["owner", "admin"],
+  "questions.manage": ["owner", "admin", "educator"],
 } as const satisfies Record<string, readonly MemberRole[]>;
 
 export type Capability = keyof typeof POLICY;

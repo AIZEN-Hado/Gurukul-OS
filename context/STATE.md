@@ -14,6 +14,10 @@ _Last updated: 2026-12-02 by claude (stack switch to the owner's template, T-011
 - Planning docs updated for the new stack: ADR-0012 (supersedes 0001, 0002, 0003, 0009), AGENTS.md, architecture, implementation, setup, prompts, subagents (`backend-engineer`, `web-engineer`, `qa-reviewer`).
 - `MIGRATION_TASKS.md`: SvelteKit 3 review items inherited from the template (T-019).
 
+## Built (not run against a real deployment)
+
+Phase 1 (institutes, members, invites, batches, enrolment and consent, timetable, attendance, content, announcements, fees, data rights, audit log) and most of Phase 2 (questions, tests, attempts, grading, results), as Convex functions plus plain Svelte pages under `src/routes/`. See TASKS for what is partial.
+
 ## What works
 
 Checked on 2026-12-02 on branch `feat/sveltekit-convex-stack`, with placeholder `PUBLIC_CONVEX_*` values:

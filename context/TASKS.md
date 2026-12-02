@@ -35,6 +35,7 @@ The stack changed to the owner's SvelteKit + Convex + Better Auth template on 20
 | T-020 | PWA (manifest, icons, service worker) and a Content Security Policy (`kit.csp`), tested on staging | T-017 | ready |
 | T-021 | i18n: `src/lib/i18n/` (en, hi falling back to en) and move page strings into it, as part of the design pass | T-016 | ready (pages use plain English while the UI is blank, owner 2026-12-02) |
 | T-022 | Backend tests owed for Phase 1 functions: one table-driven cross-tenant test per module, plus rules (attendance 48-hour edit, payment idempotency and over-payment, consent gate on batches, invite and guardian token expiry) | T-112 | ready (owner said routes first, 2026-12-02) |
+| T-024 | Phase 2 tests: `grade()` table tests including JEE Advanced partial marking, preset numbers, attempt deadline and idempotent submit, student never sees the key before close | T-204 | ready (owner said routes first) |
 | T-023 | First real `npx convex dev`: confirm `_generated/api.d.ts` matches the stopgap script's output, push the schema, sign in end to end | T-013 | blocked: Q-13 |
 
 **T-011 Template in (done).**
@@ -117,10 +118,10 @@ Acceptance criteria for each live in `docs/product/features.md` under the F-numb
 
 | ID | Task | Depends | Status |
 | --- | --- | --- | --- |
-| T-201 | Question bank with Markdown + LaTeX editor, image upload, tagging, 5 question types (F-20) | T-106 | ready |
-| T-202 | Test builder: sections, marking presets (JEE Main, JEE Advanced, custom), windows (F-21) | T-201 | ready |
-| T-203 | Test-taking UI: timer, palette, mark for review, autosave, resume (F-22) | T-202 | ready |
-| T-204 | Auto-grading and results: rank, topic accuracy, time per question (F-23) | T-203 | ready |
+| T-201 | Question bank with Markdown + LaTeX editor, image upload, tagging, 5 question types (F-20) | T-106 | partly done (2026-12-02): 5 types, drafts, approve, duplicate warning. Still to do: KaTeX preview, images, topic tagging (needs T-106) |
+| T-202 | Test builder: sections, marking presets (JEE Main, JEE Advanced, custom), windows (F-21) | T-201 | done (2026-12-02; option shuffling and per-question custom marks in the UI not built) |
+| T-203 | Test-taking UI: timer, palette, mark for review, autosave, resume (F-22) | T-202 | done (2026-12-02; server deadline, scheduled auto-submit; autosave retries on a flaky connection still to do) |
+| T-204 | Auto-grading and results: rank, topic accuracy, time per question (F-23) | T-203 | partly done (2026-12-02): grading, short-answer marking, rank, percentile, solutions after close. Still to do: topic accuracy, time per question, re-grade after a key fix |
 | T-205 | Educator analytics per batch (F-24) | T-204 | ready |
 | T-206 | Question import from CSV or Markdown (F-25) | T-201 | ready |
 

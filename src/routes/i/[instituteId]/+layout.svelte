@@ -41,6 +41,10 @@
       <a href={resolve("/i/[instituteId]/batches", p)}>Batches</a>
       <a href={resolve("/i/[instituteId]/sessions", p)}>Timetable</a>
       <a href={resolve("/i/[instituteId]/announcements", p)}>Announcements</a>
+      <a href={resolve("/i/[instituteId]/tests", p)}>Tests</a>
+      {#if hasRole(i, "owner", "admin", "educator")}
+        <a href={resolve("/i/[instituteId]/questions", p)}>Question bank</a>
+      {/if}
       <a href={resolve("/i/[instituteId]/fees", p)}>Fees</a>
       {#if hasRole(i, "owner", "admin")}
         <a href={resolve("/i/[instituteId]/members", p)}>Members</a>

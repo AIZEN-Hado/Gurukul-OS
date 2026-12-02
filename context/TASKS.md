@@ -26,12 +26,16 @@ The stack changed to the owner's SvelteKit + Convex + Better Auth template on 20
 | T-011 | Bring in the owner's template, rename it GurukulOS, re-plan the docs for the new stack | none | done (2026-12-02) |
 | T-012 | CI green on GitHub for the first PR | T-011 | review (workflow in place; runs when the branch is pushed and a PR opened) |
 | T-013 | Connect a Convex dev deployment; sign in end to end | T-011 | blocked: Q-13 |
-| T-014 | Base schema: `institutes`, `memberships`, `profiles`, `auditLog`; the audit helper | T-013 | ready once T-013 is done |
-| T-015 | Tenancy and roles: the access guard and role policy | T-014 | ready once T-014 is done |
-| T-016 | App shell: home, navigation, institute switcher, profile completion, i18n, KaTeX, PWA, CSP | T-014 | ready once T-014 is done |
+| T-014 | Base schema: `institutes`, `memberships`, `profiles`, `auditLog`; the audit helper | T-013 | done (2026-12-02; built before T-013 with the stopgap `api.d.ts` script, see HANDOFF) |
+| T-015 | Tenancy and roles: the access guard and role policy | T-014 | done (2026-12-02, ADR-0013) |
+| T-016 | App shell: home, navigation, institute switcher, profile completion | T-014 | done (2026-12-02; i18n → T-021, KaTeX → T-201, PWA and CSP → T-020) |
 | T-017 | Staging deploy on Vercel + Convex | T-012, T-013 | blocked: Q-14, Q-15 |
 | T-018 | Nightly encrypted Convex exports, with a restore drill | T-017 | blocked: Q-16 |
 | T-019 | Work through `MIGRATION_TASKS.md` (SvelteKit 3 review items inherited from the template), then delete it | T-011 | ready |
+| T-020 | PWA (manifest, icons, service worker) and a Content Security Policy (`kit.csp`), tested on staging | T-017 | ready |
+| T-021 | i18n: `src/lib/i18n/` (en, hi falling back to en) and move page strings into it, as part of the design pass | T-016 | ready (pages use plain English while the UI is blank, owner 2026-12-02) |
+| T-022 | Backend tests owed for Phase 1 functions: one table-driven cross-tenant test per module, plus rules (attendance 48-hour edit, payment idempotency and over-payment, consent gate on batches, invite and guardian token expiry) | T-112 | ready (owner said routes first, 2026-12-02) |
+| T-023 | First real `npx convex dev`: confirm `_generated/api.d.ts` matches the stopgap script's output, push the schema, sign in end to end | T-013 | blocked: Q-13 |
 
 **T-011 Template in (done).**
 - Copied from `sveltekit-convex-auth-template` without its git history, `.vercel` link, `.env` files or the shop-specific `store-app` skill. Template docs are in `docs/dev/`.
@@ -89,18 +93,23 @@ The stack changed to the owner's SvelteKit + Convex + Better Auth template on 20
 
 | ID | Task | Depends | Status |
 | --- | --- | --- | --- |
-| T-101 | Institute onboarding and settings (F-02) | T-015, T-016 | ready |
-| T-102 | Member invites (educator, admin, assistant) by link, shared on WhatsApp or sent by email (F-03) | T-101 | ready |
-| T-103 | Batches CRUD and educator assignment (F-04) | T-101 | ready |
-| T-104 | Student enrolment: batch invite code or link, CSV import, minor detection (F-05) | T-103 | ready |
+| T-101 | Institute onboarding and settings (F-02) | T-015, T-016 | done (2026-12-02) |
+| T-102 | Member invites (educator, admin, assistant) by link, shared on WhatsApp or sent by email (F-03) | T-101 | done (2026-12-02; links only, email → T-115) |
+| T-103 | Batches CRUD and educator assignment (F-04) | T-101 | done (2026-12-02) |
+| T-104 | Student enrolment: batch invite code or link, CSV import, minor detection (F-05) | T-103 | done (2026-12-02; CSV import cut → T-114) |
 | T-105 | Notices and consent: compliance profiles in `src/convex/model/compliance/` (default + IN, ADR-0011), versioned notices, per-purpose consent, guardian consent flow, withdraw (F-06) | T-104 | ready |
-| T-106 | Syllabus topic tree, seeded with JEE Main and Advanced; institute can extend (F-07) | T-014 | ready |
-| T-107 | Timetable and sessions (F-08) | T-103 | ready |
-| T-108 | Attendance, mobile-first; student and parent view (F-09) | T-107 | ready |
-| T-109 | Content library: Convex storage uploads with type and size checks, PDFs, links, unlisted video links; decide how sensitive files are served (ADR-0012) (F-10) | T-103 | ready |
-| T-110 | Announcements, email via the Resend component, "share on WhatsApp" link (F-11) | T-103 | ready (Resend key needed to send for real: Q-6) |
-| T-111 | Fees: plans, invoices, manual and UPI payment recording, receipts, dues list (F-12) | T-104 | ready |
-| T-112 | Data rights: export my data, erasure workflow, grievance form, audit log viewer (F-13) | T-105 | ready |
+| T-106 | Syllabus topic tree, seeded with JEE Main and Advanced; institute can extend (F-07) | T-014 | ready (`topics` table exists; no functions or seed yet) |
+| T-107 | Timetable and sessions (F-08) | T-103 | done (2026-12-02; sessions generated 12 weeks ahead, extending them → T-117) |
+| T-108 | Attendance, mobile-first; student and parent view (F-09) | T-107 | done (2026-12-02; offline retry → T-504) |
+| T-109 | Content library: Convex storage uploads with type and size checks, PDFs, links, unlisted video links; decide how sensitive files are served (ADR-0012) (F-10) | T-103 | done (2026-12-02; batch files use `getUrl` behind the batch check; the HTTP-action decision applies to doubt photos and consent evidence, T-301 and T-116) |
+| T-110 | Announcements, email via the Resend component, "share on WhatsApp" link (F-11) | T-103 | done for posting and WhatsApp share (2026-12-02); email → T-115 |
+| T-111 | Fees: plans, invoices, manual and UPI payment recording, receipts, dues list (F-12) | T-104 | done (2026-12-02; UPI deep link, no QR image yet) |
+| T-112 | Data rights: export my data, erasure workflow, grievance form, audit log viewer (F-13) | T-105 | done except automatic erasure (2026-12-02) → T-113 |
+| T-113 | Erasure: anonymise a person's records when the owner approves (keep fees and audit for their legal period), with the profile's pre-erasure notice | T-112 | ready (needs Q-8 for retention periods) |
+| T-114 | CSV import of students with per-row errors (F-05; roadmap "cut if late") | T-104 | ready |
+| T-115 | Email through the Resend component: staff invites, guardian links, announcements (only with `communications` consent); never to `@phone.invalid` | T-110 | blocked: Q-6 |
+| T-116 | Offline consent: an admin records a signed admission form with an uploaded scan, served through an HTTP action that checks access (F-06) | T-105 | ready |
+| T-117 | A cron that keeps weekly schedules generating sessions 12 weeks ahead | T-107 | ready |
 
 Acceptance criteria for each live in `docs/product/features.md` under the F-number.
 

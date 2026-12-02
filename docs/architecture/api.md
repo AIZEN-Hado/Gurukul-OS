@@ -1,125 +1,121 @@
-# API
+# Backend functions
 
-REST over JSON, versioned under `/v1`, built with Hono + `@hono/zod-openapi`. Request and response schemas live in `packages/shared` and are reused by the web client, so there are no hand-written duplicate types.
+> This file was the REST API plan (Hono, `/v1/...`). ADR-0012 replaced the API server with Convex functions. The filename stays so links keep working.
+
+The browser talks to the backend only through public Convex functions (`query`, `mutation`, `action`) in `src/convex/<feature>/`. They are called as `api.<feature>.<file>.<name>` from Svelte with `useQuery` / `useMutation` (`convex-svelte`), or from SSR loads with `createConvexHttpClient` (see `src/routes/+layout.server.ts`).
 
 ## Conventions
 
-- **Auth:** `Authorization: Bearer <supabase-jwt>` on everything except `GET /health` and public report links (`/v1/public/reports/:token`).
-- **Tenant scope:** institute resources are under `/v1/institutes/:instituteId/...`. Middleware loads the membership, so a resource from another institute returns **404** (not 403, to avoid leaking existence).
-- **Validation:** zod on params, query and body. Unknown fields are rejected (`strict`).
-- **Errors:** RFC 9457 `application/problem+json`: `{ type, title, status, detail, instance, errors? }`. Never include stack traces or SQL in production responses.
-- **Pagination:** cursor based, `?limit=50&cursor=<opaque>` → `{ items, nextCursor }`. Max limit 200.
-- **Times:** ISO 8601 UTC in the API; the client formats in the institute timezone.
-- **Money:** `{ amountMinor: number, currency: "INR" }`.
-- **Idempotency:** `Idempotency-Key` header on payment recording, invites, homework and test submit, and doubt posting. Keys are stored for 24 hours.
-- **Rate limits:** per user and per IP. AI endpoints are stricter (see security doc). A `429` includes `Retry-After`.
-- **Async work:** jobs (signals refresh, reports, emails) run in pg-boss; endpoints return results from the latest computed data.
-- **OpenAPI:** served at `/openapi.json` in non-production.
+- **Files per feature:** `src/convex/<feature>/queries.ts`, `mutations.ts`, `actions.ts` (only if it calls an outside service). Business rules live in `src/convex/model/<feature>/`.
+- **Auth:** every public function that returns or changes private data derives the user on the server (`authComponent`). Never accept a `userId`, role or email argument for authorization.
+- **Tenant scope:** institute functions take `instituteId: v.id("institutes")` as their first argument and call the access guard (`requireMember`, T-015) before anything else. Another institute's data, or a document whose `instituteId` doesn't match, is reported as **not found**.
+- **Validation:** every function declares `args` (and `returns` where practical) with Convex validators. Check string lengths and integer money in the handler.
+- **Errors:** throw `ConvexError` with a short, user-safe message (`"Not found"`, `"Not allowed"`, or a field message). Never include internals.
+- **Pagination:** `.paginate(paginationOpts)` with `usePaginatedQuery` in the UI. Never return unbounded lists.
+- **Times:** numbers (ms since epoch, UTC) in the backend. The UI formats them in the institute's timezone.
+- **Money:** `{ amountMinor, currency }`, integers only.
+- **Idempotency:** a mutation is one transaction. For actions a user may double-submit (record payment, submit test, post doubt), the client sends a `clientRequestId` and the mutation ignores a repeat for the same user and id.
+- **Rate limits:** `@convex-dev/rate-limiter` inside the mutation (see `docs/architecture/security.md`).
+- **Async work:** `ctx.scheduler.runAfter(0, internal.<feature>.<fn>, args)` from a mutation, or a cron. Scheduled functions are `internal*` and can't be called from the browser.
+- **Live data:** queries are reactive. Don't build polling.
+- **HTTP routes** (`src/convex/http.ts`) are only for webhooks (Resend) and public links (parent reports), and the Better Auth routes the template registers.
 
-## Endpoints (v1)
+## Planned functions by area
 
-Roles: O = owner, A = admin, E = educator, As = assistant, S = student, P = parent. "own" means only the caller's own records, or their child's for P.
+Roles: O = owner, A = admin, E = educator, As = assistant, S = student, P = parent. "own" means only the caller's own records, or their child's for P. Names are a guide; settle exact names in the task.
 
-### Account
-| Method | Path | Who | Purpose |
-| --- | --- | --- | --- |
-| GET | `/v1/me` | any | Profile, memberships, minor flag, pending consents |
-| PATCH | `/v1/me` | any | Name, DOB (once, then admin-only), locale |
-| GET | `/v1/me/export` | any | Start a data export job, then download link by email or polling |
-| POST | `/v1/me/data-requests` | any | Erasure, correction, grievance, nomination |
-| POST | `/v1/institutes` | adult | Create institute |
-| POST | `/v1/invites/:token/accept` | any | Accept a staff invite |
-| POST | `/v1/batches/join` | any | Join by batch invite code `{ code }` |
-
-### Institute
-| Method | Path | Who |
+### Account and institutes
+| Function | Who | Purpose |
 | --- | --- | --- |
-| GET/PATCH | `/v1/institutes/:id` | read: members; write: O |
-| GET/POST/DELETE | `/v1/institutes/:id/members`, `/members/:memberId` | O, A |
-| POST | `/v1/institutes/:id/invites` | O, A |
-| GET | `/v1/institutes/:id/audit-log` | O |
-| GET/PATCH | `/v1/institutes/:id/data-requests[/:reqId]` | O |
+| `profiles.queries.me` | any signed-in user | Profile, memberships, minor flag, pending consents |
+| `profiles.mutations.complete` / `update` | any | DOB (once, then admin-only), locale |
+| `privacy.mutations.requestExport` | any | Schedule a data export; download link when ready |
+| `privacy.mutations.createDataRequest` | any | Erasure, correction, grievance, nomination |
+| `institutes.mutations.create` | adult | Create an institute; caller becomes owner |
+| `institutes.queries.get`, `institutes.mutations.updateSettings` | read: members; write: O |  |
+| `members.queries.list`, `members.mutations.revoke` / `changeRole` | O, A | The last owner can't be removed or demoted |
+| `invites.mutations.create` / `revoke`, `invites.mutations.accept` | create: O, A; accept: invitee | Link shareable on WhatsApp; email when the invitee has one |
+| `batches.mutations.join` | any | Join by batch invite code |
+| `audit.queries.list` | O |  |
+| `privacy.queries.listRequests`, `privacy.mutations.resolveRequest` | O |  |
 
 ### Batches, schedule, attendance
-| Method | Path | Who |
-| --- | --- | --- |
-| GET/POST | `/v1/institutes/:id/batches` | list: members (scoped); create: O, A |
-| GET/PATCH | `/v1/institutes/:id/batches/:batchId` | O, A, E (assigned) |
-| POST | `.../batches/:batchId/invite-code/rotate` | O, A |
-| GET/POST | `.../batches/:batchId/students`, `POST .../students/import` (CSV) | O, A, E (read) |
-| GET/POST/PATCH | `.../batches/:batchId/schedules` | O, A, E |
-| GET | `.../sessions?from&to&batchId` | members (scoped) |
-| PUT | `.../sessions/:sessionId/attendance` (bulk) | E, As, A |
-| GET | `.../students/:userId/attendance` | O, A, E, S own, P own |
+| Function | Who |
+| --- | --- |
+| `batches.queries.list` / `get` | members (scoped) |
+| `batches.mutations.create` / `archive` | O, A |
+| `batches.mutations.update`, `batches.mutations.rotateInviteCode` | O, A, E (assigned) for edit; O, A for rotate |
+| `enrolment.queries.listStudents`, `enrolment.actions.importCsv` | O, A, E (read) |
+| `schedule.mutations.upsertSchedule`, `schedule.queries.sessions` | write: O, A, E; read: members (scoped) |
+| `attendance.mutations.markSession` (bulk) | E, As (assigned), A |
+| `attendance.queries.forStudent` | O, A, E, S own, P own |
 
 ### Consent and guardians
-| Method | Path | Who |
-| --- | --- | --- |
-| GET | `/v1/notices?purpose&locale` | public |
-| POST | `/v1/institutes/:id/guardians/requests` | S (minor), A (sends the parent email) |
-| POST | `/v1/guardian-requests/:token/confirm` | adult parent |
-| GET/POST | `/v1/institutes/:id/consents?subjectUserId` | O, A, S own, P own |
-| POST | `.../consents/:consentId/withdraw` | grantor or subject (adult) |
+| Function | Who |
+| --- | --- |
+| `notices.queries.current` | public |
+| `guardians.mutations.requestConsent` | S (minor), A |
+| `guardians.mutations.confirm` (token) | adult parent |
+| `consents.queries.list`, `consents.mutations.grant` | O, A, S own, P own |
+| `consents.mutations.withdraw` | grantor or subject (adult) |
 
 ### Content and announcements
-| Method | Path | Who |
-| --- | --- | --- |
-| POST | `.../uploads` → `{ uploadUrl, fileKey }` (presigned PUT) | E, A, S (doubt images only) |
-| GET/POST/PATCH/DELETE | `.../content`, `.../content/:itemId` | write: E, A; read: scoped |
-| GET | `.../content/:itemId/download` → `{ url }` (presigned GET, 5 minutes) | scoped |
-| GET/POST | `.../announcements` | write: E, A; read: scoped |
+| Function | Who |
+| --- | --- |
+| `files.mutations.uploadUrl`, `files.mutations.save` (checks type and size) | E, A; S for doubt images only |
+| `content.queries.list` / `content.mutations.create` / `update` / `remove` | write: E, A; read: scoped |
+| `announcements.queries.list`, `announcements.mutations.post` | write: E, A; read: scoped |
 
 ### Fees
-| Method | Path | Who |
-| --- | --- | --- |
-| GET/POST/PATCH | `.../fee-plans` | O, A |
-| GET | `.../invoices?status&batchId&studentId` | O, A, As; S/P own |
-| POST | `.../invoices/:invoiceId/payments` (idempotent) | O, A, As |
-| GET | `.../payments/:paymentId/receipt` | O, A, As, S/P own |
+| Function | Who |
+| --- | --- |
+| `fees.mutations.upsertPlan`, `fees.queries.plans` | O, A |
+| `fees.queries.invoices` | O, A, As; S/P own |
+| `fees.mutations.recordPayment` (idempotent) | O, A, As |
+| `fees.queries.receipt` | O, A, As, S/P own |
 
 ### Assessments
-| Method | Path | Who |
-| --- | --- | --- |
-| GET | `/v1/topics?exam&subject` | any |
-| GET/POST/PATCH | `.../questions`, `POST .../questions/import` | E, A |
-| GET/POST/PATCH | `.../tests`, `POST .../tests/:testId/publish` | E, A |
-| POST | `.../tests/:testId/attempts` (start or resume) | S (enrolled) |
-| PUT | `.../attempts/:attemptId/answers/:questionId` (autosave) | S own |
-| POST | `.../attempts/:attemptId/submit` (idempotent) | S own |
-| GET | `.../tests/:testId/results` | E, A; S own after close |
-| GET | `.../batches/:batchId/analytics` | E, A |
+| Function | Who |
+| --- | --- |
+| `topics.queries.list` | any member |
+| `questions.*`, `questions.actions.import` | E, A |
+| `tests.*`, `tests.mutations.publish` | E, A |
+| `attempts.mutations.startOrResume` | S (enrolled) |
+| `attempts.mutations.saveAnswer` (autosave) | S own |
+| `attempts.mutations.submit` (idempotent) | S own |
+| `results.queries.forTest` | E, A; S own after close |
+| `analytics.queries.batch` | E, A |
 
 ### Doubts
-| Method | Path | Who |
-| --- | --- | --- |
-| GET | `.../doubts/similar?targetType&targetId&q` (existing open doubts, for "Me too") | S |
-| POST | `.../doubts` (requires target and `whatTried`) | S |
-| POST | `.../doubts/:doubtId/me-too` | S |
-| GET | `.../doubt-groups?batchId&status` (grouped and priority-sorted) | E, A |
-| POST | `.../doubt-groups/:groupKey/actions` `{ action: reply / cover_in_class / meet_in_person / link_resource / resolve, … }` | E, A |
-| GET | `.../answer-bank/suggestions?doubtId` (with match reasons) | E, A |
-| POST | `.../doubts/:doubtId/feedback` `{ outcome: got_it / still_confused }` | S own |
+| Function | Who |
+| --- | --- |
+| `doubts.queries.similar` (open doubts on the same target, for "Me too") | S |
+| `doubts.mutations.post` (requires target and `whatTried`) | S |
+| `doubts.mutations.meToo` | S |
+| `doubts.queries.groups` (grouped and priority-sorted) | E, A |
+| `doubts.mutations.groupAction` (`reply`, `cover_in_class`, `meet_in_person`, `link_resource`, `resolve`) | E, A |
+| `answerBank.queries.suggestions` (with match reasons) | E, A |
+| `doubts.mutations.feedback` (`got_it`, `still_confused`) | S own |
 
 ### Homework and signals
-| Method | Path | Who |
-| --- | --- | --- |
-| GET/POST/PATCH | `.../homework` | E, A (write); S scoped (read) |
-| POST | `.../homework-items/:itemId/hints/next` (only after an attempt) | S |
-| PUT | `.../homework-items/:itemId/submission` | S own |
-| GET | `.../homework-items/:itemId/checking` (column view) | E, A |
-| PATCH | `.../homework-submissions/:id` `{ mark, comment }` | E, A |
-| GET | `.../sessions/:sessionId/brief` (next-class brief) | E, A |
-| GET | `.../students/:userId/signals` (mastery, at-risk reasons, revision list) | E, A; S/P own (simplified) |
+| Function | Who |
+| --- | --- |
+| `homework.*` | E, A (write); S scoped (read) |
+| `homework.mutations.nextHint` (only after an attempt) | S |
+| `homework.mutations.submit` | S own |
+| `homework.queries.checking` (column view), `homework.mutations.mark` | E, A |
+| `briefs.queries.nextClass` | E, A |
+| `signals.queries.forStudent` | E, A; S/P own (simplified) |
 
 ### Optional AI (off by default)
-| Method | Path | Who |
-| --- | --- | --- |
-| POST | `.../model-suggestions/:id/decision` (Layer 2 accept or reject) | E, A |
-| POST | `.../ai/drafts` (Layer 3, educator drafting; 404 when disabled) | E, A, O |
-| GET | `.../ai/usage?month=YYYY-MM` | O |
+| Function | Who |
+| --- | --- |
+| `modelSuggestions.mutations.decide` (Layer 2 accept or reject) | E, A |
+| `ai.actions.draft` (Layer 3, educator drafting; refuses when disabled) | E, A, O |
+| `ai.queries.usage` | O |
 
 ### Public
-| Method | Path | Purpose |
-| --- | --- | --- |
-| GET | `/health` | Liveness and DB ping |
-| GET | `/v1/public/reports/:token` | Read-only parent report; token is random 32 bytes, stored hashed, 14-day expiry |
+| Route | Purpose |
+| --- | --- |
+| HTTP action `GET /reports/:token` (or a public query behind a SvelteKit page) | Read-only parent report; token is random 32 bytes, stored hashed, 14-day expiry |
+| `POST /resend-webhook` (template) | Email delivery events |

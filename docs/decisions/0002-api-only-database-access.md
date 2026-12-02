@@ -1,6 +1,6 @@
 # 0002. The browser never touches the database
 
-- Status: accepted
+- Status: superseded by 0012 (2026-12-02)
 - Date: 2026-12-01
 
 ## Context

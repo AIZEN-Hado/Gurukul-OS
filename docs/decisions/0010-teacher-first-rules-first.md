@@ -8,11 +8,11 @@
 ## Context
 - Students already have free ChatGPT and Gemini. A student-facing "Ask AI" or solver adds nothing, invites misuse (copying homework), and costs money.
 - The owner's direction: GurukulOS helps **teachers run classes**. It doesn't answer students.
-- Most "smart" features (grouping doubts, suggesting past answers, finding weak topics, spotting struggling students) are solvable with keys, SQL, Postgres text search and simple algorithms.
+- Most "smart" features (grouping doubts, suggesting past answers, finding weak topics, spotting struggling students) are solvable with keys, database queries, text search and simple algorithms (Convex since ADR-0012).
 - Trained models already exist in classlyai and can be reused for the few cases where rules aren't enough.
 
 ## Decision
-- **Layer 1, rules, SQL and algorithms:** the default and the core of the product.
+- **Layer 1, rules, queries and algorithms:** the default and the core of the product.
 - **Layer 2, our own small models** (reused classlyai grader and reranker on CPU): optional, suggestions to educators only.
 - **Layer 3, LLM API:** optional, off by default, educator-only drafting with a hard cap.
 - No student-facing AI chat, solver or answer generation.

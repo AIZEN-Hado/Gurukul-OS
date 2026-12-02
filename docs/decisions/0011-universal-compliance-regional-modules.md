@@ -26,7 +26,7 @@
   - extra screens or records
 - First module: **India (DPDP)**, in `docs/compliance/dpdp.md`.
 - Countries without a module get the core with safe defaults (minor age 18, the strictest common choice) until a module is written.
-- Adding a country means writing a module doc, adding a profile in `packages/shared/compliance/`, adding tests, and having a lawyer review it before onboarding an institute there.
+- Adding a country means writing a module doc, adding a profile in `src/convex/model/compliance/` (was `packages/shared/compliance/` before ADR-0012), adding tests, and having a lawyer review it before onboarding an institute there.
 
 ## Consequences
 - One codebase works worldwide. India's requirements become extra steps, not the whole design.

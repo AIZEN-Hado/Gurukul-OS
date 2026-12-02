@@ -3,17 +3,17 @@
 These are the end-to-end journeys that Playwright e2e tests must cover (see `docs/implementation/testing.md`). Each step names the feature (F-number) it exercises.
 
 ## U-1 Owner sets up an institute (day 1)
-1. Signs in with email OTP (F-01) and completes the profile with DOB, which must be adult.
+1. Signs in with phone OTP or email + password (F-01) and completes the profile with DOB, which must be adult.
 2. Creates the institute "Apex Classes": India, Asia/Kolkata, INR, English, JEE (F-02).
-3. Invites two educators by email (F-03).
+3. Invites two educators with invite links shared on WhatsApp (F-03).
 4. Creates batch "JEE 2028 Morning" and assigns Physics, Chemistry and Maths educators (F-04).
 5. Copies the batch invite link and pastes it into the old WhatsApp group (F-05).
 6. Sets the weekly timetable (F-08) and a fee plan of ₹60,000 in 3 instalments (F-12).
 
 ## U-2 A 16-year-old student joins
 1. Opens the invite link, signs in, enters DOB, and the system detects a minor (F-01, F-05).
-2. Enters a parent's email and sees "Waiting for your parent's consent" (F-06).
-3. The parent opens the email link, signs in as an adult, confirms the relationship, accepts `service`, chooses `communications` yes and `ai_improvement` no (F-06).
+2. Enters a parent's phone number or email and sees "Waiting for your parent's consent" (F-06).
+3. The parent opens the link, signs in as an adult, confirms the relationship, accepts `service`, chooses `communications` yes and `ai_improvement` no (F-06).
 4. The student now sees the timetable, content and tests for the batch.
 
 ## U-3 Educator's daily loop

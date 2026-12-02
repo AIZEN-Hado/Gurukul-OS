@@ -2,10 +2,12 @@
 
 Each feature has an F-number used by `context/TASKS.md`. "AC" means acceptance criteria. A feature is done only when every AC passes and has a test (unit, integration or e2e as noted in `docs/implementation/testing.md`).
 
+Stack note (ADR-0012): GurukulOS is built on the owner's SvelteKit + Convex + Better Auth template. Where an AC below names a mechanism (a query, a job, a file link), use the Convex equivalent described in `docs/architecture/`. Many users sign in by phone only and have no real email, so anything sent "by email" also needs a link that can be shared on WhatsApp.
+
 Global AC for every feature:
 - Works on a 360px-wide phone screen and on desktop.
 - Every string goes through i18n (English first; Hindi keys may fall back to English).
-- Every write is permission-checked (`docs/architecture/security.md`) and writes an `audit_log` row when it touches personal data, money, consent or roles.
+- Every write is permission-checked by the access guard (`docs/architecture/security.md`) and writes an audit log row when it touches personal data, money, consent or roles.
 - Cross-tenant access returns 404.
 - Loading, empty and error states exist.
 
@@ -14,12 +16,14 @@ Global AC for every feature:
 ## Phase 0: Foundations
 
 ### F-01 Sign in and profile
-- Email OTP sign-in; Google sign-in when configured.
-- First sign-in completes a profile: full name, date of birth (required), preferred language.
+- Sign-in comes from the owner's template (ADR-0012): **phone OTP** for Indian mobiles (`+91`) and **email + password** with email verification. Google sign-in when configured (Q-2).
+- Account pages (`/account`) come from the template: name, avatar, emails, phone number, password, delete account.
+- First sign-in completes a GurukulOS profile: full name, date of birth (required), preferred language.
 - AC:
   - A user below their institute's compliance-profile minor age (18 by default and in India) is treated as a minor. This is computed from DOB at request time and never stored as a boolean that goes stale.
   - Sign-out clears the session.
-  - Auth tokens are never stored in `localStorage` in a way readable by third-party scripts. There are no third-party scripts at all.
+  - The session is a first-party `httpOnly` cookie (template); tokens are never stored in `localStorage`. There are no third-party scripts at all.
+  - A phone-only account (placeholder `...@phone.invalid` email) is never sent email.
 
 ## Phase 1: Run an institute
 
@@ -33,7 +37,7 @@ Global AC for every feature:
   - A minor cannot create an institute.
 
 ### F-03 Members and invites
-- Owner or admin invites educators, admins and assistants by email.
+- Owner or admin invites educators, admins and assistants with an invite link, sent by email when the invitee has one, or shared on WhatsApp.
 - The invite link expires in 7 days and is single use.
 - AC:
   - Accepting the link adds a membership with the invited role.
@@ -50,7 +54,7 @@ Global AC for every feature:
 ### F-05 Student enrolment
 - Each batch has an invite code and link (rotatable).
 - Students join with the code after sign-in.
-- Admins can CSV-import students (name, email, DOB, parent email). Imported students get an email invite.
+- Admins can CSV-import students (name, email, DOB, parent email). Imported students get an invite (email if they have one, otherwise a link for the institute to share).
 - AC:
   - Students below the profile's minor age are routed to the guardian-consent flow (F-06) before they can see batch content.
   - CSV import reports per-row errors without importing half a row.
@@ -62,7 +66,7 @@ Global AC for every feature:
   - `ai_improvement`: optional; lets de-identified educator decisions and content be used to retrain our own models
   - `communications`: optional; email and report sends
 - Adults consent for themselves.
-- For minors, a parent or guardian consents (see `docs/compliance/privacy-core.md`, plus the regional module such as `dpdp.md`): the parent gets an email link, signs in or signs up as an adult, confirms the relationship, and grants or declines each purpose.
+- For minors, a parent or guardian consents (see `docs/compliance/privacy-core.md`, plus the regional module such as `dpdp.md`): the parent gets a link (by email, or shared on WhatsApp or SMS), signs in or signs up as an adult (phone OTP works), confirms the relationship, and grants or declines each purpose.
 - The institute may instead record offline consent (signed admission form) with an uploaded scan as evidence. It is marked as such.
 - Anyone can withdraw a consent from settings as easily as it was given.
 - AC:
@@ -92,15 +96,15 @@ Global AC for every feature:
 ### F-10 Content library
 - Upload PDFs and images (max 25 MB each) to private storage, or add links (YouTube unlisted, Drive, web), per batch and topic.
 - AC:
-  - Uploads use presigned URLs with server-checked type and size.
-  - Downloads use short-lived presigned GET URLs.
+  - Uploads go to Convex storage; the server checks type and size before saving and deletes files that fail.
+  - File links are only returned to people allowed to see the file (`docs/architecture/security.md`, Files).
   - Students see only content for their batches.
 
 ### F-11 Announcements
 - Post to one or more batches. Optional email to students and parents (only those with `communications` consent).
 - A "Share on WhatsApp" button opens `https://wa.me/?text=` with prefilled text (free, no API).
 - AC:
-  - Email sends run through the job queue with retry.
+  - Email sends run through the Resend component, which retries.
   - Each send is recorded.
   - No WhatsApp Business API in v1.
 
@@ -172,7 +176,7 @@ Global AC for every feature:
 
 ### F-24 Batch analytics
 - Per batch: weakest topics, most-missed questions, score trend per student and batch, attendance vs score.
-- AC: computed in SQL or in jobs; a page loads in under 1 second for a 200-student batch with 50 tests (seeded benchmark).
+- AC: computed in indexed queries or scheduled jobs; a page loads in under 1 second for a 200-student batch with 50 tests (seeded benchmark).
 
 ### F-25 Question import
 - CSV and a Markdown format (documented in-app) with LaTeX.
@@ -180,7 +184,7 @@ Global AC for every feature:
 
 ## Phase 3: Teacher tools (rules first)
 
-The design for all of these is in `docs/architecture/ai-system.md` (ADR-0010). There is **no student-facing AI**. Everything here helps educators run classes, and Layer 1 (rules and SQL) is the default.
+The design for all of these is in `docs/architecture/ai-system.md` (ADR-0010). There is **no student-facing AI**. Everything here helps educators run classes, and Layer 1 (rules and queries) is the default.
 
 ### F-30 Doubt posting
 - A student posts a doubt against a specific homework question, test question, session or topic (picked, not typed). The "what I tried" field is required. Text and/or a photo of their working.
@@ -214,7 +218,7 @@ The design for all of these is in `docs/architecture/ai-system.md` (ADR-0010). T
   - quiet strugglers
   
   Each item states its reason.
-- AC: generated by SQL in under 500 ms for a 200-student batch (seeded benchmark). Thresholds are institute settings.
+- AC: generated by indexed queries in under 500 ms for a 200-student batch (seeded benchmark). Thresholds are institute settings.
 
 ### F-33 Homework
 - Assign bank questions with a due date to one or more batches. Optional educator-written **hint ladder** per question (hint 1 → hint 2 → full solution) that unlocks in order, only after an attempt is saved.
@@ -233,7 +237,7 @@ The design for all of these is in `docs/architecture/ai-system.md` (ADR-0010). T
   - Every educator decision is stored as a label (for future model retraining, subject to `ai_improvement` consent).
 
 ### F-35 Answer bank
-- Past educator replies and solutions are suggested when handling a new doubt: the same question first, then full-text and trigram matches in the same topic.
+- Past educator replies and solutions are suggested when handling a new doubt: the same question first, then search-index matches in the same topic.
 - AC:
   - Suggestions come only from the same institute.
   - Each suggestion shows why it matched.

@@ -6,8 +6,8 @@ Task: T-___
 
 ## How it was tested
 
-- [ ] `pnpm lint && pnpm typecheck && pnpm test && pnpm build` pass locally
-- [ ] New or changed endpoints have a cross-tenant (404) test
+- [ ] `pnpm check`, `npx tsc -p src/convex --noEmit`, `pnpm test` and `pnpm build` pass locally
+- [ ] New or changed Convex functions have a cross-tenant ("not found") test
 - [ ] Screenshots attached for UI changes (phone width 360px and desktop)
 
 ## Safety checks
@@ -15,7 +15,7 @@ Task: T-___
 - [ ] No secrets, `.env` files, or real personal data in this diff
 - [ ] No student-facing AI; any model output reaches students only after educator approval
 - [ ] Personal data changes are covered by export, anonymisation and audit (see `docs/compliance/privacy-core.md` checklist)
-- [ ] New env vars added to `.env.example` and `docs/setup/owner-checklist.md`
+- [ ] New env vars added to `.env.example` and `docs/setup/owner-checklist.md` (values set with `npx convex env set`, never committed)
 
 ## Context
 

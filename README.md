@@ -8,17 +8,16 @@
 
 <br/>
 
-![Status](https://img.shields.io/badge/status-planning%20complete-f59e0b?style=for-the-badge)
-![Phase](https://img.shields.io/badge/next-phase%200%20·%20foundations-6366f1?style=for-the-badge)
+![Status](https://img.shields.io/badge/status-template%20in%20place-f59e0b?style=for-the-badge)
+![Phase](https://img.shields.io/badge/now-phase%200%20·%20foundations-6366f1?style=for-the-badge)
 ![Budget](https://img.shields.io/badge/runs%20on-under%20%2430%2Fmonth-10b981?style=for-the-badge)
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
-![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white)
-![Hono](https://img.shields.io/badge/Hono-E36002?style=flat-square&logo=hono&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=flat-square&logo=supabase&logoColor=white)
-![Postgres](https://img.shields.io/badge/Postgres-4169E1?style=flat-square&logo=postgresql&logoColor=white)
-![Cloudflare](https://img.shields.io/badge/Cloudflare-F38020?style=flat-square&logo=cloudflare&logoColor=white)
+![SvelteKit](https://img.shields.io/badge/SvelteKit-FF3E00?style=flat-square&logo=svelte&logoColor=white)
+![Convex](https://img.shields.io/badge/Convex-EE342F?style=flat-square&logoColor=white)
+![Better Auth](https://img.shields.io/badge/Better%20Auth-000000?style=flat-square&logoColor=white)
+![Tailwind](https://img.shields.io/badge/Tailwind-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
 ![Rules first](https://img.shields.io/badge/intelligence-rules%20first-8b5cf6?style=flat-square)
 ![Privacy](https://img.shields.io/badge/privacy-global%20core%20%2B%20DPDP-0ea5e9?style=flat-square)
 
@@ -114,7 +113,7 @@ flowchart LR
 
 | Layer | What powers it | Cost | Default |
 | :-- | :-- | :-- | :-: |
-| **1 · Rules and SQL** | Grouping, Postgres text search, priority scores, mastery, spaced repetition | $0 | ✅ on |
+| **1 · Rules and queries** | Grouping, Convex text search, priority scores, mastery, spaced repetition | $0 | ✅ on |
 | **2 · Our own models** | Reused short-answer grader and reranker, on CPU | $0 | optional |
 | **3 · LLM API** | Educator-only drafting, hard monthly cap | pay per use | ⛔ off |
 
@@ -140,42 +139,42 @@ AI features aren't a moat; anyone can call the same model. **The institute's own
 
 ## 🏗 Architecture
 
+Built on the owner's **SvelteKit + Convex + Better Auth** template ([ADR-0012](docs/decisions/0012-sveltekit-convex-better-auth-stack.md)).
+
 ```mermaid
 flowchart LR
   subgraph Phone["📱 PWA"]
-    WEB["React + Vite"]
+    WEB["SvelteKit · Svelte 5"]
   end
-  subgraph CF["☁️ Cloudflare"]
-    PAGES["Pages"]
-    R2[("R2 files")]
+  subgraph Vercel["▲ Vercel · Mumbai"]
+    SK["SSR + auth proxy"]
   end
-  subgraph Render["⚙️ Render · Singapore"]
-    API["Hono API"]
-    JOBS["pg-boss worker"]
+  subgraph Convex["🟠 Convex"]
+    AUTH["Better Auth<br/>phone OTP · email"]
+    FN["Functions<br/>queries · mutations · crons"]
+    DB[("Database")]
+    FILES[("Files")]
   end
-  subgraph SB["🗄️ Supabase · Mumbai"]
-    AUTH["Auth"]
-    PG[("Postgres")]
-  end
-  WEB --> PAGES
-  WEB --> AUTH
-  WEB -- "REST + JWT" --> API
-  WEB -- presigned --> R2
-  API --> PG
-  JOBS --> PG
-  JOBS -.-> LLM["🤖 Optional LLM (off)"]
-  JOBS --> MAIL["✉️ Resend"]
+  WEB --> SK
+  SK --> AUTH
+  WEB -- "live queries" --> FN
+  FN --> DB
+  FN --> FILES
+  AUTH --> SMS["📲 textbee / Fast2SMS"]
+  FN --> MAIL["✉️ Resend"]
+  FN -.-> LLM["🤖 Optional LLM (off)"]
 ```
 
 <details>
-<summary><b>📦 Monorepo layout</b></summary>
+<summary><b>📦 Repo layout</b></summary>
 
 ```
-apps/web          React PWA: phone-first, installable
-apps/api          Hono API + background worker
-packages/shared   zod schemas shared by web and API
-packages/db       Drizzle schema, SQL migrations, seed (JEE syllabus)
-packages/ai       optional: ONNX model runner, LLM adapter (off by default)
+src/convex        backend: schema, functions per feature, model/ for rules
+src/routes        pages (sign-in, account and admin come from the template)
+src/lib           UI kit (Bits UI + our palette) and feature components
+tests/e2e         Playwright flows against the dev deployment
+docs/             product, architecture, compliance, decisions; docs/dev = template docs
+context/          the agents' shared memory
 ml/               offline retraining (Phase 4)
 ```
 </details>
@@ -185,15 +184,15 @@ ml/               offline retraining (Phase 4)
 
 | Item | Monthly |
 | :-- | --: |
-| Supabase (free) | $0 |
-| Render (free → starter) | $0 → $7 |
-| Cloudflare Pages + R2 | $0 |
+| Convex (free plan) | $0 |
+| Vercel (Hobby while non-commercial) | $0 |
 | Resend email | $0 |
+| textbee SMS (your own Android phone) | SIM plan |
 | Domain | ~$1 |
 | LLM API (optional, off) | $0 |
-| **Total** | **≈ $1 – $8** |
+| **Total** | **≈ $1 – $5** |
 
-Full breakdown: [`docs/architecture/tech-stack.md`](docs/architecture/tech-stack.md)
+A paid pilot likely needs Vercel Pro and, later, Convex's paid plan. Full breakdown: [`docs/architecture/tech-stack.md`](docs/architecture/tech-stack.md)
 </details>
 
 ---
@@ -202,7 +201,7 @@ Full breakdown: [`docs/architecture/tech-stack.md`](docs/architecture/tech-stack
 
 | | Phase | Delivers | Status |
 | :-: | :-- | :-- | :-: |
-| 🧱 | **0 · Foundations** | Monorepo, CI, auth, multi-tenancy, deploy, backups | ⏳ next |
+| 🧱 | **0 · Foundations** | Template in, auth, profile, multi-tenancy, deploy, backups | ⏳ in progress |
 | 🏫 | **1 · Run an institute** | Batches, enrolment, consent, timetable, attendance, content, fees | ○ |
 | 📝 | **2 · Assessments** | Question bank, JEE tests, grading, analytics | ○ |
 | 🧑‍🏫 | **3 · Teacher tools** | Doubt inbox, answer bank, homework checking, signals, next-class brief | ○ |

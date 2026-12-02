@@ -8,7 +8,7 @@
 - A solo founder can't maintain web, Android and iOS codebases, and app-store review slows iteration.
 
 ## Decision
-- One React PWA: installable, phone-first layouts, a service worker for asset caching (offline features in Phase 5).
+- One PWA (since ADR-0012, the SvelteKit app, with SvelteKit's service worker support): installable, phone-first layouts, a service worker for asset caching (offline features in Phase 5).
 - Web push notifications may be added later.
 
 ## Consequences

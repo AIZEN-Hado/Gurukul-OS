@@ -8,14 +8,14 @@ Use this every time you open a new session after the first one, including after 
 Continue building GurukulOS in this repository.
 Run `git pull`, then read AGENTS.md and follow its session protocol. Read context/STATE.md, context/HANDOFF.md and context/TASKS.md, and continue from the "Exact next step" in HANDOFF.
 If HANDOFF names a branch, check it out first. If the previous session was cut off mid-task, verify what actually exists (run the tests) before continuing. Don't trust HANDOFF blindly.
-Work through tasks in order. Test everything you change. Before you stop, update STATE, HANDOFF, LOG and TASKS, then commit and push.
+Work through tasks in order. Test everything you change. Before you stop, update STATE, HANDOFF, LOG and TASKS, then commit. Ask me before pushing.
 At the end, tell me in plain words what works now and what you need from me.
 ```
 
 ## Owner finished some setup
 
 ```text
-I finished these items from docs/setup/owner-checklist.md: <e.g. Q-1 Supabase, Q-5 Anthropic>. The values are in my local .env (and in Render/Cloudflare where noted). Don't ask me to paste them here.
+I finished these items from docs/setup/owner-checklist.md: <e.g. Q-13 Convex, Q-6 Resend>. The values are set as Convex env vars (and in Vercel where noted). Don't ask me to paste them here.
 Mark them resolved in context/OPEN_QUESTIONS.md, unblock the related tasks in context/TASKS.md, verify the connection works (without printing secrets), then continue with the next task.
 ```
 

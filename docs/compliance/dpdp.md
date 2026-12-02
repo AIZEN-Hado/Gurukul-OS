@@ -23,7 +23,7 @@ Reported maximum penalties are severe (in the hundreds of crores of rupees for s
 | Processing | Data fiduciary (decides why and how) | Data processor |
 | --- | --- | --- |
 | Running classes, tests, attendance, fees for an institute | The **institute** | **GurukulOS** (acts on the institute's instructions under a written agreement) |
-| Product analytics, security logs, AI improvement and model training | **GurukulOS** (decides its own purpose) | Supabase, Cloudflare, Render, Anthropic, Resend (sub-processors) |
+| Product analytics, security logs, AI improvement and model training | **GurukulOS** (decides its own purpose) | Convex, Vercel, Resend, the SMS / WhatsApp OTP provider, Anthropic if Layer 3 is on (sub-processors) |
 
 Consequences:
 - GurukulOS needs a **data processing agreement** with each institute (Q-10).
@@ -98,7 +98,7 @@ What we build:
 **Anonymisation job:**
 1. Replace name and email with placeholders or a hash.
 2. Null phone, DOB and parent links.
-3. Delete files and doubt images from R2.
+3. Delete files and doubt images from Convex storage.
 4. Scrub free-text fields authored by the user (doubts) or delete them.
 5. Exclude the user's rows from label exports (`model_suggestions`, homework marks).
 6. Write the audit entry `user.anonymise`.
@@ -107,7 +107,7 @@ Test it end to end.
 
 ## Security safeguards (minimum, from the Rules)
 
-- Encryption in transit (TLS) and at rest (managed by Supabase and R2); field encryption for per-institute secrets.
+- Encryption in transit (TLS) and at rest (managed by Convex and Vercel); field encryption for per-institute secrets.
 - Access control: the role matrix, least-privilege DB roles, and two-factor on every admin console (owner checklist).
 - Logging and monitoring of access: `audit_log` plus platform logs, **retained at least 1 year**.
 - Backups and continuity: nightly encrypted backups and a restore drill.
@@ -131,8 +131,8 @@ Keep a breach runbook with contacts at `docs/compliance/breach-runbook.md` (T-50
 
 ## Cross-border transfer
 
-- The database is in Mumbai.
-- Some sub-processors (Anthropic, Render Singapore, Resend) process data outside India. DPDP allows transfers except to countries the government restricts, so check the restricted list when it is published.
+- The site is served from Vercel's Mumbai region. The database is wherever the Convex deployment's region is; confirm this is acceptable before real data goes in (Q-15).
+- Some sub-processors (Convex, Resend, Anthropic if enabled) may process data outside India. DPDP allows transfers except to countries the government restricts, so check the restricted list when it is published.
 - Disclose sub-processor locations in the notice.
 - Minimise what goes out: the AI scrubber, and no student identities in prompts.
 

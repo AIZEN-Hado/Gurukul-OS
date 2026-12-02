@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from "$app/state";
+  import { resolve } from "$app/paths";
   import { useConvexClient, useQuery } from "convex-svelte";
   import { api } from "#convex/_generated/api.js";
   import type { Id } from "#convex/_generated/dataModel.js";
@@ -42,6 +43,12 @@
       {#if b.startDate}· {b.startDate} to {b.endDate ?? "…"}{/if}
       {#if b.archived}· archived (read-only){/if}
     </p>
+    {#if b.canAssist}
+      <p>
+        <a href={resolve("/i/[instituteId]/batches/[batchId]/inbox", { instituteId: inst.id, batchId })}>Doubt inbox</a> ·
+        <a href={resolve("/i/[instituteId]/batches/[batchId]/brief", { instituteId: inst.id, batchId })}>Next-class brief</a>
+      </p>
+    {/if}
     {#if b.canManage}
       <p>
         <button onclick={() => run(() => client.mutation(api.batches.mutations.rotateCode, { batchId }))}>New join code</button>

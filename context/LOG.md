@@ -50,3 +50,8 @@ Format:
 - Did: Owner asked to build the app without keys or signup, UI blank, routes first. Built Phase 1 backend and pages and most of Phase 2 (ADR-0013 for institute tables). api.d.ts is script-generated until the first `npx convex dev`.
 - Tasks: T-014, T-015, T-016, T-101 to T-112 (partly), T-202, T-203 done; T-201, T-204 partial; T-022, T-024 (tests) and T-113 to T-117, T-020, T-021 added.
 - Next: owner runs `npx convex dev` (Q-13); then T-023 and the tests; then Phase 3.
+
+## 2026-12-02 · claude · feat/sveltekit-convex-stack
+- Did: Phase 3 rules-first teacher tools: doubts with Me too, grouped inbox with priority reasons, answer bank, homework with hint ladders and column-view checking, next-class brief with at-risk reasons. Plain pages.
+- Tasks: T-301 to T-308 done or partly done; T-312 (photos), T-313 (tests) added.
+- Next: owner runs `npx convex dev` (Q-13), then T-023, the test tasks, T-106 syllabus seed, T-309 parent reports.

@@ -74,3 +74,16 @@ export const column = query({
     };
   },
 });
+
+/** The questions of a homework, for staff picking one to check. */
+export const items = query({
+  args: { instituteId: v.id("institutes"), homeworkId: v.id("homework") },
+  handler: async (ctx, { instituteId, homeworkId }) => {
+    const hw = await getInInstitute(ctx, "homework", homeworkId, instituteId);
+    let allowed = false;
+    for (const b of hw.batchIds) allowed ||= await requireBatch(ctx, b, "assist").then(() => true, () => false);
+    if (!allowed) throw new ConvexError("Not found");
+    const rows = await ctx.db.query("homeworkItems").withIndex("by_homework", (q) => q.eq("homeworkId", homeworkId)).take(50);
+    return { title: hw.title, items: rows.map((i) => ({ _id: i._id, position: i.position, stemMd: i.question.stemMd })) };
+  },
+});

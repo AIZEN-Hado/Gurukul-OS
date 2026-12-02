@@ -131,15 +131,17 @@ Design: `docs/architecture/ai-system.md`, ADR-0010. No student-facing AI. Layer 
 
 | ID | Task | Depends | Status |
 | --- | --- | --- | --- |
-| T-301 | Doubt posting against a target, "what I tried", "Me too", photo with EXIF strip (F-30) | T-201, T-109 | ready |
-| T-302 | Doubt inbox: grouping, priority score, group actions, "Got it" / "Still confused" loop (F-31) | T-301 | ready |
-| T-303 | Convex search indexes on doubts and replies; duplicate-doubt suggestion (F-30, F-35) | T-301 | ready |
-| T-304 | Answer bank: store replies by target, suggest on new doubts with match reasons (F-35) | T-302, T-303 | ready |
-| T-305 | Homework: assignment, due dates, hint ladders, submissions (F-33) | T-201 | ready |
-| T-306 | Homework checking: auto-grade objective answers, column-view queue, labels saved (F-34) | T-305 | ready |
-| T-307 | Student signals: topic mastery, question difficulty, at-risk rules with reasons, spaced-repetition revision list (F-36) | T-204, T-306 | ready |
-| T-308 | Next-class brief (F-32) | T-302, T-307 | ready |
+| T-301 | Doubt posting against a target, "what I tried", "Me too", photo with EXIF strip (F-30) | T-201, T-109 | done except photos (2026-12-02) → T-312 |
+| T-302 | Doubt inbox: grouping, priority score, group actions, "Got it" / "Still confused" loop (F-31) | T-301 | done (2026-12-02; voice notes and "link a resource" not built; weights are defaults, not settings yet) |
+| T-303 | Convex search indexes on doubts and replies; duplicate-doubt suggestion (F-30, F-35) | T-301 | done (2026-12-02) |
+| T-304 | Answer bank: store replies by target, suggest on new doubts with match reasons (F-35) | T-302, T-303 | done (2026-12-02) |
+| T-305 | Homework: assignment, due dates, hint ladders, submissions (F-33) | T-201 | done except photo submissions (2026-12-02) → T-312 |
+| T-306 | Homework checking: auto-grade objective answers, column-view queue, labels saved (F-34) | T-305 | done (2026-12-02; keyboard shortcuts not yet) |
+| T-307 | Student signals: topic mastery, question difficulty, at-risk rules with reasons, spaced-repetition revision list (F-36) | T-204, T-306 | partly done (2026-12-02): at-risk with reasons, quiet strugglers. Topic mastery and the revision list need topics (T-106) |
+| T-308 | Next-class brief (F-32) | T-302, T-307 | done (2026-12-02; per batch, not per session; topic accuracy trend needs T-106) |
 | T-309 | Template-based parent reports and expiring share links (F-37) | T-108, T-204, T-306 | ready |
+| T-312 | Photos in doubts and homework: upload with type and size checks, EXIF stripped, served through an access-checked HTTP action | T-301 | ready |
+| T-313 | Phase 3 tests: priority score and grouping fixtures, hint ladder order, doubt daily limit, at-risk rules | T-308 | ready |
 | T-310 | Optional Layer 2: port classlyai grader and reranker as ONNX on CPU, behind a setting; ADR on where it runs (Convex Node action or a small service) (F-38) | T-306 | ready (copy artifacts from `AIZEN-Hado/classlyai` `ml/`; check that repo's AGENTS.md before touching models) |
 | T-311 | Optional Layer 3: provider adapter, scrubber, cap, educator-only drafting, off by default (F-39) | T-201 | ready (live calls need Q-5) |
 

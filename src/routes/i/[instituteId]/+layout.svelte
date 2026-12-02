@@ -42,6 +42,10 @@
       <a href={resolve("/i/[instituteId]/sessions", p)}>Timetable</a>
       <a href={resolve("/i/[instituteId]/announcements", p)}>Announcements</a>
       <a href={resolve("/i/[instituteId]/tests", p)}>Tests</a>
+      <a href={resolve("/i/[instituteId]/homework", p)}>Homework</a>
+      {#if hasRole(i, "student")}
+        <a href={resolve("/i/[instituteId]/doubts", p)}>My doubts</a>
+      {/if}
       {#if hasRole(i, "owner", "admin", "educator")}
         <a href={resolve("/i/[instituteId]/questions", p)}>Question bank</a>
       {/if}

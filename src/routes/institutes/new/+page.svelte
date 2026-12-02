@@ -1,0 +1,80 @@
+<script lang="ts">
+  import { goto } from "$app/navigation";
+  import { resolve } from "$app/paths";
+  import { useConvexClient } from "convex-svelte";
+  import { api } from "#convex/_generated/api.js";
+  import { useRequireSignIn } from "#lib/auth/requireSignIn.svelte.js";
+  import { errorMessage } from "#lib/gurukul/errors.js";
+
+  useRequireSignIn();
+  const client = useConvexClient();
+
+  let name = $state("");
+  let country = $state("IN");
+  let timezone = $state("Asia/Kolkata");
+  let currency = $state("INR");
+  let defaultLocale = $state<"en" | "hi">("en");
+  let examFocus = $state<"jee" | "neet" | "boards" | "other">("jee");
+  let error = $state("");
+
+  const create = async (e: SubmitEvent) => {
+    e.preventDefault();
+    error = "";
+    try {
+      const instituteId = await client.mutation(api.institutes.mutations.create, {
+        name,
+        country,
+        timezone,
+        currency,
+        defaultLocale,
+        examFocus,
+      });
+      await goto(resolve("/i/[instituteId]", { instituteId }));
+    } catch (err) {
+      error = errorMessage(err);
+    }
+  };
+</script>
+
+<svelte:head><title>New institute | GurukulOS</title></svelte:head>
+
+<section class="new-institute">
+  <h1>Create an institute</h1>
+  <form onsubmit={create}>
+    <label>Name <input bind:value={name} required minlength="2" maxlength="100" /></label>
+    <label>Country (2 letters) <input bind:value={country} required maxlength="2" /></label>
+    <label>Timezone <input bind:value={timezone} required /></label>
+    <label>Currency (3 letters) <input bind:value={currency} required maxlength="3" /></label>
+    <label>
+      Default language
+      <select bind:value={defaultLocale}>
+        <option value="en">English</option>
+        <option value="hi">Hindi</option>
+      </select>
+    </label>
+    <label>
+      Exam focus
+      <select bind:value={examFocus}>
+        <option value="jee">JEE</option>
+        <option value="neet">NEET</option>
+        <option value="boards">Boards</option>
+        <option value="other">Other</option>
+      </select>
+    </label>
+    <small>The country can't be changed later: it decides the privacy rules your institute follows.</small>
+    {#if error}<p role="alert">{error}</p>{/if}
+    <button type="submit">Create</button>
+  </form>
+</section>
+
+<style lang="postcss">
+  @reference 'src/app.css';
+
+  section.new-institute {
+    @apply flex flex-col gap-3 p-4;
+
+    form {
+      @apply flex max-w-md flex-col gap-2;
+    }
+  }
+</style>

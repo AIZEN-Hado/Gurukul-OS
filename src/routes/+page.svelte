@@ -16,7 +16,8 @@
       The operating system for independent educators. Run your whole institute from one phone.
     </p>
     <div class="actions">
-      <Button variant="primary" href={resolve("/account")}>Your account</Button>
+      <Button variant="primary" href={resolve("/home")}>Open GurukulOS</Button>
+      <Button href={resolve("/account")}>Your account</Button>
     </div>
   </Card>
 </div>
@@ -24,16 +25,17 @@
 <style lang="postcss">
   @reference 'src/app.css';
 
-  .page {
+  div.page {
     @apply mx-auto flex w-full max-w-xl flex-col gap-3 p-4;
-  }
-  .heading {
-    @apply text-2xl font-extrabold;
-  }
-  .lead {
-    @apply mt-2 text-text-muted;
-  }
-  .actions {
-    @apply mt-4 flex gap-2;
+
+    h1.heading {
+      @apply text-2xl font-extrabold;
+    }
+    p.lead {
+      @apply mt-2 text-text-muted;
+    }
+    div.actions {
+      @apply mt-4 flex gap-2;
+    }
   }
 </style>

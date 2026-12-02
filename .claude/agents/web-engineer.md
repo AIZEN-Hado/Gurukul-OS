@@ -20,7 +20,7 @@ Use functions from `#convex/_generated/api` and types from `#convex/_generated/d
 Rules:
 - Phone-first: everything works at 360px wide on a cheap Android phone, and on desktop.
 - Every screen has loading, empty and error states.
-- Build from `src/lib/ui` and `src/lib/primitives/ui`. Colours only from `src/themes/palette.css`. Styling in `<style lang="postcss">` with `@reference 'src/app.css';` and `@apply`; no long class lists in markup. Light only.
+- **No visual design yet (owner, 2026-12-02):** pages are plain semantic HTML. Any CSS follows AGENTS.md section 5: one `<style lang="postcss">` with `@reference 'src/app.css';`, one root selector written as element + class, everything nested inside it, short layout-only `@apply` lines, no class named after a utility.
 - All user-facing strings go through `src/lib/i18n/`.
 - No third-party analytics, trackers or scripts. The browser never calls an AI provider.
 - Educator screens are fast to use: few taps, keyboard shortcuts where they help (attendance, homework checking, doubt inbox).

@@ -1,0 +1,96 @@
+// Shared validators for GurukulOS tables and function args. Reuse these instead of re-declaring
+// literal unions, so the schema and the functions can't drift apart.
+import { v, type Infer } from "convex/values";
+
+export const memberRole = v.union(
+  v.literal("owner"),
+  v.literal("admin"),
+  v.literal("educator"),
+  v.literal("assistant"),
+  v.literal("student"),
+  v.literal("parent"),
+);
+export type MemberRole = Infer<typeof memberRole>;
+
+/** Roles a staff invite can give. Ownership isn't handed out by invite. */
+export const staffRole = v.union(
+  v.literal("admin"),
+  v.literal("educator"),
+  v.literal("assistant"),
+);
+export type StaffRole = Infer<typeof staffRole>;
+
+export const membershipStatus = v.union(v.literal("active"), v.literal("revoked"));
+
+export const examFocus = v.union(
+  v.literal("jee"),
+  v.literal("neet"),
+  v.literal("boards"),
+  v.literal("other"),
+);
+
+export const locale = v.union(v.literal("en"), v.literal("hi"));
+export type Locale = Infer<typeof locale>;
+
+export const auditMetadata = v.record(
+  v.string(),
+  v.union(v.string(), v.number(), v.boolean(), v.null()),
+);
+
+export const consentPurpose = v.union(
+  v.literal("service"),
+  v.literal("ai_improvement"),
+  v.literal("communications"),
+);
+export type ConsentPurpose = Infer<typeof consentPurpose>;
+
+export const enrollmentStatus = v.union(
+  v.literal("pending_consent"),
+  v.literal("active"),
+  v.literal("left"),
+);
+
+export const sessionMode = v.union(v.literal("offline"), v.literal("online"));
+
+export const attendanceStatus = v.union(
+  v.literal("present"),
+  v.literal("absent"),
+  v.literal("late"),
+  v.literal("excused"),
+);
+
+export const contentKind = v.union(
+  v.literal("file"),
+  v.literal("link"),
+  v.literal("video_link"),
+  v.literal("note"),
+);
+
+export const paymentMethod = v.union(
+  v.literal("cash"),
+  v.literal("upi"),
+  v.literal("bank"),
+  v.literal("other"),
+);
+
+export const invoiceStatus = v.union(
+  v.literal("due"),
+  v.literal("partial"),
+  v.literal("paid"),
+  v.literal("waived"),
+);
+
+export const dataRequestType = v.union(
+  v.literal("access"),
+  v.literal("correction"),
+  v.literal("erasure"),
+  v.literal("grievance"),
+  v.literal("nomination"),
+);
+
+export const dataRequestStatus = v.union(
+  v.literal("open"),
+  v.literal("in_progress"),
+  v.literal("done"),
+  v.literal("rejected"),
+);

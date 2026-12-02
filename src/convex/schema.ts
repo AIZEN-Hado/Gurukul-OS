@@ -1,28 +1,310 @@
-import { defineSchema, defineTable } from 'convex/server';
-import { v } from 'convex/values';
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
+import {
+  attendanceStatus,
+  auditMetadata,
+  consentPurpose,
+  contentKind,
+  dataRequestStatus,
+  dataRequestType,
+  enrollmentStatus,
+  examFocus,
+  invoiceStatus,
+  locale,
+  memberRole,
+  membershipStatus,
+  paymentMethod,
+  sessionMode,
+  staffRole,
+} from "./model/validators";
 
 export const otpChannelId = v.union(
-	v.literal('textbee'),
-	v.literal('whatsapp'),
-	v.literal('fast2sms'),
-	v.literal('console')
+  v.literal("textbee"),
+  v.literal("whatsapp"),
+  v.literal("fast2sms"),
+  v.literal("console"),
 );
 
 export const otpDeliveryStatus = v.union(
-	v.literal('sent'), // the provider accepted it (not proof of delivery)
-	v.literal('failed'),
-	v.literal('rate_limited')
+  v.literal("sent"), // the provider accepted it (not proof of delivery)
+  v.literal("failed"),
+  v.literal("rate_limited"),
 );
 
 const schema = defineSchema({
-	// See convex/otp/deliveries.ts
-	otpDeliveries: defineTable({
-		phoneNumber: v.string(), // E.164
-		channel: v.optional(otpChannelId), // unset when rate limited before any channel was tried
-		status: otpDeliveryStatus,
-		providerMessageId: v.optional(v.string()),
-		error: v.optional(v.string())
-	}).index('by_phoneNumber', ['phoneNumber'])
+  // See convex/otp/deliveries.ts (template)
+  otpDeliveries: defineTable({
+    phoneNumber: v.string(), // E.164
+    channel: v.optional(otpChannelId), // unset when rate limited before any channel was tried
+    status: otpDeliveryStatus,
+    providerMessageId: v.optional(v.string()),
+    error: v.optional(v.string()),
+  }).index("by_phoneNumber", ["phoneNumber"]),
+
+  // ---------- Identity and tenancy (docs/architecture/data-model.md, ADR-0013) ----------
+
+  /** What GurukulOS needs about a person that Better Auth doesn't store. */
+  profiles: defineTable({
+    userId: v.string(), // Better Auth user _id
+    dateOfBirth: v.string(), // YYYY-MM-DD; minor status is computed from it, never stored
+    preferredLocale: locale,
+  }).index("by_userId", ["userId"]),
+
+  institutes: defineTable({
+    name: v.string(),
+    country: v.string(), // ISO 3166-1 alpha-2; selects the compliance profile (ADR-0011)
+    timezone: v.string(), // IANA
+    currency: v.string(), // ISO 4217
+    defaultLocale: locale,
+    examFocus,
+    upiId: v.optional(v.string()),
+  }),
+
+  /** One row per role a person has in an institute. */
+  memberships: defineTable({
+    instituteId: v.id("institutes"),
+    userId: v.string(),
+    role: memberRole,
+    status: membershipStatus,
+  })
+    .index("by_institute_user", ["instituteId", "userId"])
+    .index("by_institute_role", ["instituteId", "role"])
+    .index("by_user", ["userId"]),
+
+  /** Insert-only: written by model/audit.ts and nothing else. */
+  auditLog: defineTable({
+    instituteId: v.optional(v.id("institutes")),
+    actorUserId: v.string(),
+    action: v.string(), // e.g. "payment.create"
+    entityType: v.string(),
+    entityId: v.string(),
+    metadata: v.optional(auditMetadata), // no secrets, minimal personal data
+  }).index("by_institute", ["instituteId"]),
+
+  /** Staff invite links. The token is shown once; only its SHA-256 hash is stored. */
+  invites: defineTable({
+    instituteId: v.id("institutes"),
+    role: staffRole,
+    label: v.string(), // who it is for, as the inviter wrote it
+    tokenHash: v.string(),
+    expiresAt: v.number(),
+    createdBy: v.string(),
+    acceptedBy: v.optional(v.string()),
+    revoked: v.boolean(),
+  })
+    .index("by_tokenHash", ["tokenHash"])
+    .index("by_institute", ["instituteId"]),
+
+  // ---------- Teaching ----------
+
+  batches: defineTable({
+    instituteId: v.id("institutes"),
+    name: v.string(),
+    exam: v.string(),
+    subjects: v.array(v.string()),
+    startDate: v.optional(v.string()), // YYYY-MM-DD
+    endDate: v.optional(v.string()),
+    capacity: v.optional(v.number()),
+    inviteCode: v.string(),
+    archived: v.boolean(),
+  })
+    .index("by_institute", ["instituteId", "archived"])
+    .index("by_inviteCode", ["inviteCode"]),
+
+  /** Educators and assistants assigned to a batch. */
+  batchStaff: defineTable({
+    instituteId: v.id("institutes"),
+    batchId: v.id("batches"),
+    userId: v.string(),
+    subject: v.optional(v.string()),
+  })
+    .index("by_batch", ["batchId"])
+    .index("by_institute_user", ["instituteId", "userId"]),
+
+  enrollments: defineTable({
+    instituteId: v.id("institutes"),
+    batchId: v.id("batches"),
+    studentUserId: v.string(),
+    status: enrollmentStatus,
+  })
+    .index("by_batch", ["batchId", "status"])
+    .index("by_institute_student", ["instituteId", "studentUserId"]),
+
+  topics: defineTable({
+    instituteId: v.optional(v.id("institutes")), // absent = global seed, read-only
+    exam: v.string(),
+    subject: v.string(),
+    parentId: v.optional(v.id("topics")),
+    name: v.string(),
+    sort: v.number(),
+  }).index("by_exam_subject", ["instituteId", "exam", "subject"]),
+
+  /** A weekly slot. Sessions are generated from it; edits apply to future sessions only. */
+  schedules: defineTable({
+    instituteId: v.id("institutes"),
+    batchId: v.id("batches"),
+    weekday: v.number(), // 0 = Sunday, in the institute's timezone
+    startTime: v.string(), // HH:MM, in the institute's timezone
+    durationMin: v.number(),
+    subject: v.string(),
+    educatorUserId: v.optional(v.string()),
+    mode: sessionMode,
+    location: v.string(), // room, or meeting link when online
+  }).index("by_batch", ["batchId"]),
+
+  sessions: defineTable({
+    instituteId: v.id("institutes"),
+    batchId: v.id("batches"),
+    scheduleId: v.optional(v.id("schedules")),
+    startsAt: v.number(),
+    durationMin: v.number(),
+    subject: v.string(),
+    topicId: v.optional(v.id("topics")),
+    educatorUserId: v.optional(v.string()),
+    mode: sessionMode,
+    location: v.string(),
+    cancelled: v.boolean(),
+  })
+    .index("by_batch_start", ["batchId", "startsAt"])
+    .index("by_institute_start", ["instituteId", "startsAt"])
+    .index("by_schedule_start", ["scheduleId", "startsAt"]),
+
+  attendance: defineTable({
+    instituteId: v.id("institutes"),
+    sessionId: v.id("sessions"),
+    batchId: v.id("batches"),
+    studentUserId: v.string(),
+    status: attendanceStatus,
+    markedBy: v.string(),
+    markedAt: v.number(),
+  })
+    .index("by_session", ["sessionId", "studentUserId"])
+    .index("by_student", ["instituteId", "studentUserId"]),
+
+  contentItems: defineTable({
+    instituteId: v.id("institutes"),
+    batchId: v.id("batches"),
+    topicId: v.optional(v.id("topics")),
+    kind: contentKind,
+    title: v.string(),
+    fileId: v.optional(v.id("_storage")),
+    url: v.optional(v.string()),
+    bodyMd: v.optional(v.string()),
+    createdBy: v.string(),
+  }).index("by_batch", ["batchId"]),
+
+  announcements: defineTable({
+    instituteId: v.id("institutes"),
+    batchIds: v.array(v.id("batches")),
+    title: v.string(),
+    bodyMd: v.string(),
+    createdBy: v.string(),
+  }).index("by_institute", ["instituteId"]),
+
+  // ---------- Consent and guardians (F-06, ADR-0011) ----------
+
+  /** One row per decision. A later row for the same subject and purpose replaces it. */
+  consents: defineTable({
+    instituteId: v.id("institutes"),
+    subjectUserId: v.string(),
+    grantedByUserId: v.string(),
+    purpose: consentPurpose,
+    noticeVersion: v.string(),
+    method: v.union(
+      v.literal("self"),
+      v.literal("parent_online"),
+      v.literal("parent_offline_form"),
+    ),
+    granted: v.boolean(),
+    withdrawnAt: v.optional(v.number()),
+  })
+    .index("by_subject", ["instituteId", "subjectUserId", "purpose"])
+    .index("by_institute", ["instituteId"])
+    .index("by_user", ["subjectUserId"]),
+
+  /** A link a minor shares with a parent. The token is stored hashed. */
+  guardianRequests: defineTable({
+    instituteId: v.id("institutes"),
+    studentUserId: v.string(),
+    tokenHash: v.string(),
+    expiresAt: v.number(),
+    acceptedBy: v.optional(v.string()),
+  })
+    .index("by_tokenHash", ["tokenHash"])
+    .index("by_student", ["instituteId", "studentUserId"]),
+
+  guardianships: defineTable({
+    instituteId: v.id("institutes"),
+    parentUserId: v.string(),
+    studentUserId: v.string(),
+    relationship: v.string(),
+    method: v.union(v.literal("link_adult_account"), v.literal("offline_form")),
+  })
+    .index("by_parent", ["parentUserId"])
+    .index("by_institute_parent", ["instituteId", "parentUserId"])
+    .index("by_institute_student", ["instituteId", "studentUserId"]),
+
+  // ---------- Fees (F-12, ADR-0007: GurukulOS never receives the money) ----------
+
+  feePlans: defineTable({
+    instituteId: v.id("institutes"),
+    batchId: v.id("batches"),
+    name: v.string(),
+    currency: v.string(),
+    instalments: v.array(v.object({ dueDate: v.string(), amountMinor: v.number() })),
+  }).index("by_batch", ["batchId"]),
+
+  invoices: defineTable({
+    instituteId: v.id("institutes"),
+    feePlanId: v.id("feePlans"),
+    batchId: v.id("batches"),
+    studentUserId: v.string(),
+    instalmentNo: v.number(),
+    amountMinor: v.number(),
+    paidMinor: v.number(),
+    currency: v.string(),
+    dueDate: v.string(),
+    status: invoiceStatus,
+  })
+    .index("by_institute_status", ["instituteId", "status", "dueDate"])
+    .index("by_student", ["instituteId", "studentUserId"])
+    .index("by_plan_student", ["feePlanId", "studentUserId"]),
+
+  payments: defineTable({
+    instituteId: v.id("institutes"),
+    invoiceId: v.id("invoices"),
+    studentUserId: v.string(),
+    amountMinor: v.number(),
+    currency: v.string(),
+    method: paymentMethod,
+    reference: v.optional(v.string()),
+    recordedBy: v.string(),
+    receiptNo: v.number(),
+    clientRequestId: v.string(),
+  })
+    .index("by_invoice", ["invoiceId"])
+    .index("by_request", ["instituteId", "clientRequestId"]),
+
+  /** Per-institute counters, e.g. receipt numbers. */
+  counters: defineTable({
+    instituteId: v.id("institutes"),
+    name: v.string(),
+    value: v.number(),
+  }).index("by_name", ["instituteId", "name"]),
+
+  // ---------- Data rights (F-13) ----------
+
+  dataRequests: defineTable({
+    instituteId: v.optional(v.id("institutes")),
+    userId: v.string(),
+    type: dataRequestType,
+    details: v.string(),
+    status: dataRequestStatus,
+    resolutionNote: v.optional(v.string()),
+    resolvedAt: v.optional(v.number()),
+  })
+    .index("by_user", ["userId"])
+    .index("by_institute_status", ["instituteId", "status"]),
 });
 
 export default schema;

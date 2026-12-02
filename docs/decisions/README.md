@@ -16,6 +16,7 @@ One file per decision: `NNNN-short-title.md`. Read the relevant ADRs before chan
 | [0010](0010-teacher-first-rules-first.md) | Teacher-first, rules-first; no student-facing AI; models and LLM optional | accepted |
 | [0011](0011-universal-compliance-regional-modules.md) | Universal privacy core + regional modules (India DPDP first) | accepted |
 | [0012](0012-sveltekit-convex-better-auth-stack.md) | Owner's template: SvelteKit + Convex + Better Auth, on Vercel | accepted |
+| [0013](0013-institutes-own-tables.md) | Institutes, memberships and invites are GurukulOS tables, not Better Auth organizations | accepted |
 
 ## Template
 

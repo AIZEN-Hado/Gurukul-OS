@@ -147,6 +147,16 @@ New Convex files only appear in `api.*` types after `npx convex dev` (or `npx co
 
 ## 5. Code conventions (from the template)
 
+**UI for now (owner, 2026-12-02): no visual design yet.** GurukulOS pages are plain semantic HTML that works (forms, lists, links), with no look of their own. Only the template's sign-in, account and admin pages keep their styling. When a page needs CSS, write it the way the owner's webapp does:
+
+- one `<style lang="postcss">` per component, starting with `@reference 'src/app.css';`
+- **one root selector written as element + class** (`section.batches`, `form.join`), with every other rule nested inside it
+- short `@apply` lines, layout only for now (flex, grid, gap, padding, width)
+- never name a class after a Tailwind utility (`title`, `grid`, `panel`, `block`, `rail`): Tailwind would apply the utility to it
+- elements a Bits UI component renders go in a `:global { ... }` block
+
+The palette and kit rules below apply when the design pass starts.
+
 - **Formatting is 2 spaces and double quotes** (`.prettierrc`). Some template files still use tabs and single quotes; keep a file's existing style for small edits and never reformat files you aren't changing. New and rewritten files use the `.prettierrc` style.
 - **The UI uses the template palette and Bits UI.** Colours come from `src/themes/palette.css` only: layers `background` (darkest) < `midground` < `foreground` (lightest), plus `text`, `text-muted`, `primary`, `secondary`, `on-secondary`, `danger`, `warning`, `success`, `info`, `border`. Never reorder the layers. Light only: there is no dark mode. Build screens from `src/lib/ui` and the Bits wrappers in `src/lib/primitives/ui`. Borders and hard shadows are never black: use the `edge`, `edge-flat` and `edge-press` utilities in `src/app.css` and set `--fill` to the element's own background.
 - **Skeleton's class and colour names are gone** (`btn`, `preset-*`, `surface-*-*`, `h1`-`h6`, `badge`, `card`, `input`, ...). Use `src/lib/ui` components first. For elements that can't be one (triggers, links, native controls) `src/app.css` has `button`, `tone-*`, `tag`, `panel`, `control`, `field-label`, `data-table`, `bone`.

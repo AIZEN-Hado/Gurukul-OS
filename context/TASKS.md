@@ -9,92 +9,96 @@ Phases 0 to 3 are detailed. Expand later phases into smaller tasks when you reac
 
 ## Phase 0: Foundations
 
+The stack changed to the owner's SvelteKit + Convex + Better Auth template on 2026-12-02 (ADR-0012). T-001 to T-010 were planned for the old stack and are dropped; T-011 onward replace them.
+
 | ID | Task | Depends | Status |
 | --- | --- | --- | --- |
-| T-001 | Scaffold the monorepo | none | ready |
-| T-002 | CI on GitHub Actions | T-001 | ready |
-| T-003 | Typed env loading | T-001 | ready |
-| T-004 | DB package and base schema | T-001, T-003 | ready |
-| T-005 | API skeleton | T-001, T-003 | ready |
-| T-006 | Authentication | T-004, T-005 | ready (needs a Supabase project to run end to end; can use local Supabase CLI) |
-| T-007 | Tenancy and roles | T-006 | ready |
-| T-008 | Web shell | T-001 | ready |
-| T-009 | Deploy pipeline | T-002, T-006, T-008 | blocked: Q-1, Q-3, Q-4 |
-| T-010 | Nightly encrypted backups | T-009 | blocked: Q-4 |
+| T-001 | Scaffold the monorepo | none | dropped (ADR-0012: one SvelteKit app from the owner's template; see T-011) |
+| T-002 | CI on GitHub Actions | T-001 | dropped (the template's CI; see T-012) |
+| T-003 | Typed env loading | T-001 | dropped (Convex env vars + the template's `src/env.ts`) |
+| T-004 | DB package and base schema | T-001, T-003 | dropped (see T-014) |
+| T-005 | API skeleton | T-001, T-003 | dropped (Convex functions; no API server) |
+| T-006 | Authentication | T-004, T-005 | dropped (the template's Better Auth; see T-013) |
+| T-007 | Tenancy and roles | T-006 | dropped (see T-015) |
+| T-008 | Web shell | T-001 | dropped (see T-016) |
+| T-009 | Deploy pipeline | T-002, T-006, T-008 | dropped (see T-017) |
+| T-010 | Nightly encrypted backups | T-009 | dropped (see T-018) |
+| T-011 | Bring in the owner's template, rename it GurukulOS, re-plan the docs for the new stack | none | done (2026-12-02) |
+| T-012 | CI green on GitHub for the first PR | T-011 | review (workflow in place; runs when the branch is pushed and a PR opened) |
+| T-013 | Connect a Convex dev deployment; sign in end to end | T-011 | blocked: Q-13 |
+| T-014 | Base schema: `institutes`, `memberships`, `profiles`, `auditLog`; the audit helper | T-013 | ready once T-013 is done |
+| T-015 | Tenancy and roles: the access guard and role policy | T-014 | ready once T-014 is done |
+| T-016 | App shell: home, navigation, institute switcher, profile completion, i18n, KaTeX, PWA, CSP | T-014 | ready once T-014 is done |
+| T-017 | Staging deploy on Vercel + Convex | T-012, T-013 | blocked: Q-14, Q-15 |
+| T-018 | Nightly encrypted Convex exports, with a restore drill | T-017 | blocked: Q-16 |
+| T-019 | Work through `MIGRATION_TASKS.md` (SvelteKit 3 review items inherited from the template), then delete it | T-011 | ready |
 
-**T-001 Scaffold the monorepo.**
-- pnpm workspaces: `apps/web`, `apps/api`, `packages/shared`, `packages/db`, `packages/ai`.
-- TypeScript strict everywhere, ESLint (flat config) + Prettier, Vitest.
-- Root scripts: `dev`, `build`, `test`, `lint`, `typecheck`, `format`. Add `.nvmrc` (Node 24) and `packageManager` in root `package.json`.
-- Docs: `docs/architecture/overview.md`, `docs/architecture/tech-stack.md`, `docs/implementation/conventions.md`.
+**T-011 Template in (done).**
+- Copied from `sveltekit-convex-auth-template` without its git history, `.vercel` link, `.env` files or the shop-specific `store-app` skill. Template docs are in `docs/dev/`.
+- Renamed with the template's `customize.py`: package `gurukul-os`, `brandName: 'GurukulOS'`, OTP SMS text, DLT sender id example `GURUKU`.
+- Sign-in flags left at the template defaults: `password`, `phoneOTP`, `sendEmails`. `organizations` and `admin` are off.
+- Docs re-planned: ADR-0012, AGENTS.md, architecture, implementation, setup, prompts, subagents.
+
+**T-012 CI.** The template's `.github/workflows/ci.yml` runs `pnpm check`, the Convex type-check, `pnpm test` and `pnpm build` on every PR and push to `main`.
+- AC: the first PR shows a green check. Then the owner protects `main` and requires the **CI** check (owner checklist Step 8).
+
+**T-013 Convex dev deployment and sign-in.**
+- The owner runs `npx convex dev --once --configure new --project gurukul-os` (it needs a login prompt) and sets the dev env vars from `docs/setup/local-development.md`.
 - AC:
-  - On a clean clone, `pnpm install && pnpm lint && pnpm typecheck && pnpm test && pnpm build` passes.
-  - Versions are recorded in `context/STATE.md`.
-  - AGENTS.md section 4 is accurate.
+  - `.env.local` exists (never committed) and `npx convex dev` runs clean.
+  - Phone sign-in works with the console channel (code read from `npx convex logs`).
+  - Email + password sign-up sends a verification email (to the Resend account's own address until a domain is verified).
+  - `npx convex dev` regenerates `src/convex/_generated/` without changes other than new deployment-specific files; commit any change.
+- Docs: `docs/setup/local-development.md`, `docs/dev/02-getting-started.md`.
 
-**T-002 CI.** Workflow runs on every PR and push to `main`: install (with cache), lint, typecheck, test, build. Add `.github/pull_request_template.md` if missing.
-- AC:
-  - A PR shows a green check.
-  - A deliberately failing test turns it red (then revert).
+**T-014 Base schema.**
+- Tables (Convex style, see `docs/architecture/data-model.md`):
+  - `institutes`: name, slug, country, timezone, currency, defaultLocale, examFocus, settings
+  - `memberships`: instituteId, userId (Better Auth user id), role (`owner`, `admin`, `educator`, `assistant`, `student`, `parent`), status (`active`, `invited`, `revoked`). Indexes `by_institute_user`, `by_user`.
+  - `profiles`: userId (unique index), dateOfBirth (`YYYY-MM-DD`), preferredLocale
+  - `auditLog`: instituteId (optional), actorUserId, action, entityType, entityId, metadata. Index `by_institute`.
+- `src/convex/model/audit.ts`: the only function that inserts audit rows. No function updates or deletes them.
+- A dev-only seed (internal mutation) that creates a demo institute; idempotent.
+- AC: `npx convex dev` accepts the schema; the seed runs twice without duplicates.
 
-**T-003 Env loading.**
-- `packages/shared/env` exports zod schemas for server and web env. The API fails fast with a clear message listing missing variables.
-- A test asserts that every key in the schemas appears in `.env.example`, and the reverse.
-- Docs: `docs/setup/owner-checklist.md`.
+**T-015 Tenancy and roles.**
+- `src/convex/model/access.ts`: `requireMember(ctx, instituteId, roles)` derives the user (`authComponent`), loads the active membership, checks the role policy from `docs/architecture/security.md`, and throws a "not found" `ConvexError` for non-members.
+- The role policy is one typed table with unit tests that enumerate it.
+- A `convex-test` seed helper that creates institutes A and B with every role, and documents how tests act as a Better Auth user (record it in `docs/implementation/testing.md`).
+- **Decision to record in an ADR:** institutes as GurukulOS's own `institutes` + `memberships` tables (recommended) or as Better Auth organizations. Reasons against organizations: the template's `onCreate` trigger gives every new user, students and minors included, a "Personal Organization", which clashes with "a minor can't create an institute"; organization invitations are email-only, while many users sign in by phone; and six roles with batch scoping and guardian links don't map cleanly onto organization roles.
+- AC: cross-tenant tests for every public function exist and pass; another institute's data reads as "not found".
 
-**T-004 DB package.**
-- Drizzle config, schema in Postgres schema `app` (not `public`).
-- Tables: `institutes`, `users`, `memberships`, `audit_log`. Enable RLS on every table with no policies (deny by default).
-- Scripts: `db:generate`, `db:migrate`, `db:seed`. The seed creates a demo institute.
-- Docs: `docs/architecture/data-model.md`.
-- AC: migrations apply to a fresh database, and the seed is idempotent.
-
-**T-005 API skeleton.**
-- Hono on `@hono/node-server`, `GET /health` with a DB ping.
-- Request ID, pino logging with PII redaction, problem+json errors (RFC 9457), CORS limited to `APP_URL`, security headers.
-- zod-openapi route definitions with the spec served at `/openapi.json` (not in prod UI).
-- Docs: `docs/architecture/api.md`, `docs/architecture/security.md`.
-
-**T-006 Authentication.**
-- Web: Supabase Auth with email OTP and Google.
-- API: verify Supabase JWT via the project JWKS, upsert `users` on first call, `GET /v1/me`.
-- DOB is collected at profile completion (needed for minor detection).
-- Docs: `docs/architecture/security.md`, F-01.
-- AC: integration tests cover bad, expired and wrong-issuer tokens.
-
-**T-007 Tenancy and roles.**
-- Middleware resolves `:instituteId` and the membership, and enforces the role policy matrix from `docs/architecture/security.md`.
-- Repository helpers require `instituteId`.
-- AC: cross-tenant tests for every route exist and pass. Requesting another institute's resource returns 404.
-
-**T-008 Web shell.**
-- React Router, TanStack Query, typed API client from `packages/shared`, Tailwind.
-- Layout for desktop and phone; auth guard; institute switcher.
-- i18n scaffolding (en, hi), a KaTeX math component, PWA manifest and icons (placeholder).
+**T-016 App shell.**
+- Home page for signed-out visitors (what GurukulOS is, sign in) and signed-in users (their institutes, or "create an institute").
+- Phone-first layout and navigation built from `src/lib/ui`; institute switcher; routes under `src/routes/i/[instituteId]/`.
+- Profile completion (F-01): full name, date of birth (required), preferred language. Minor status computed from DOB, never stored.
+- `src/lib/i18n/` with `en` and `hi` (Hindi falls back to English); no hard-coded strings in new components.
+- A KaTeX `Math` component (`trust: false`, `maxExpand` limit).
+- PWA: web manifest and icons (placeholders, Q-12) in `static/`, `src/service-worker.ts` for asset caching.
+- Content Security Policy through `kit.csp` (`docs/architecture/security.md`).
 - No third-party analytics.
-- AC: Lighthouse PWA installable; works at 360px width.
+- AC: works at 360px width; installable as a PWA on Android; a minor's profile shows as a minor.
 
-**T-009 Deploy.**
-- API to Render (Singapore), web to Cloudflare Pages.
-- Migrations run as a manual GitHub Action (`workflow_dispatch`) against prod.
-- Docs: `docs/implementation/deployment.md`.
+**T-017 Staging deploy.** Follow `docs/dev/08-environments-and-deployment.md` ("One-time setup (staging)") and `docs/implementation/deployment.md`. The owner creates the Vercel project and deploy key; the agent gives exact settings. AC: sign-in works on the staging URL and the Staging badge shows.
 
-**T-010 Backups.** A nightly GitHub Action runs `pg_dump` on prod, encrypts with `age` (public key in secrets), uploads to the private R2 bucket, and keeps 30 days. Include a documented restore drill.
+**T-018 Backups.** A nightly job exports production with `npx convex export`, encrypts with `age` (public key only), stores it where Q-16 decides, and keeps 30 days. Include a restore drill into a dev deployment, documented in `docs/implementation/deployment.md`.
+
+**T-019 SvelteKit 3 migration items.** `MIGRATION_TASKS.md` lists files the template's SvelteKit 3 migration flagged (`invalidateAll` → `refreshAll`, `goto` destinations, `json()` → `Response.json()`, external redirects). Review each, make the smallest change, run the checks, then delete the file. If the owner fixes these in the template first, copy the fixes instead.
 
 ## Phase 1: Run an institute (F-02 to F-12)
 
 | ID | Task | Depends | Status |
 | --- | --- | --- | --- |
-| T-101 | Institute onboarding and settings (F-02) | T-007 | ready |
-| T-102 | Member invites (educator, admin, assistant) by email link (F-03) | T-101 | ready |
+| T-101 | Institute onboarding and settings (F-02) | T-015, T-016 | ready |
+| T-102 | Member invites (educator, admin, assistant) by link, shared on WhatsApp or sent by email (F-03) | T-101 | ready |
 | T-103 | Batches CRUD and educator assignment (F-04) | T-101 | ready |
 | T-104 | Student enrolment: batch invite code or link, CSV import, minor detection (F-05) | T-103 | ready |
-| T-105 | Notices and consent: compliance profiles in `packages/shared/compliance/` (default + IN, ADR-0011), versioned notices, per-purpose consent, guardian consent flow, withdraw (F-06) | T-104 | ready |
-| T-106 | Syllabus topic tree, seeded with JEE Main and Advanced; institute can extend (F-07) | T-004 | ready |
+| T-105 | Notices and consent: compliance profiles in `src/convex/model/compliance/` (default + IN, ADR-0011), versioned notices, per-purpose consent, guardian consent flow, withdraw (F-06) | T-104 | ready |
+| T-106 | Syllabus topic tree, seeded with JEE Main and Advanced; institute can extend (F-07) | T-014 | ready |
 | T-107 | Timetable and sessions (F-08) | T-103 | ready |
 | T-108 | Attendance, mobile-first; student and parent view (F-09) | T-107 | ready |
-| T-109 | Content library: R2 presigned upload, PDFs, links, unlisted video links (F-10) | T-103 | blocked: Q-4 for real R2 (build against a local S3 mock first) |
-| T-110 | Announcements, email via Resend, "share on WhatsApp" link (F-11) | T-103 | ready (Resend key needed to send for real: Q-6) |
+| T-109 | Content library: Convex storage uploads with type and size checks, PDFs, links, unlisted video links; decide how sensitive files are served (ADR-0012) (F-10) | T-103 | ready |
+| T-110 | Announcements, email via the Resend component, "share on WhatsApp" link (F-11) | T-103 | ready (Resend key needed to send for real: Q-6) |
 | T-111 | Fees: plans, invoices, manual and UPI payment recording, receipts, dues list (F-12) | T-104 | ready |
 | T-112 | Data rights: export my data, erasure workflow, grievance form, audit log viewer (F-13) | T-105 | ready |
 
@@ -113,20 +117,20 @@ Acceptance criteria for each live in `docs/product/features.md` under the F-numb
 
 ## Phase 3: Teacher tools, rules first (F-30 to F-39)
 
-Design: `docs/architecture/ai-system.md`, ADR-0010. No student-facing AI. Layer 1 (rules, SQL, Postgres text search) is the default.
+Design: `docs/architecture/ai-system.md`, ADR-0010. No student-facing AI. Layer 1 (rules, indexed queries, Convex search) is the default.
 
 | ID | Task | Depends | Status |
 | --- | --- | --- | --- |
 | T-301 | Doubt posting against a target, "what I tried", "Me too", photo with EXIF strip (F-30) | T-201, T-109 | ready |
 | T-302 | Doubt inbox: grouping, priority score, group actions, "Got it" / "Still confused" loop (F-31) | T-301 | ready |
-| T-303 | Enable `pg_trgm` + full-text search; duplicate-doubt suggestion (F-30, F-35) | T-301 | ready |
+| T-303 | Convex search indexes on doubts and replies; duplicate-doubt suggestion (F-30, F-35) | T-301 | ready |
 | T-304 | Answer bank: store replies by target, suggest on new doubts with match reasons (F-35) | T-302, T-303 | ready |
 | T-305 | Homework: assignment, due dates, hint ladders, submissions (F-33) | T-201 | ready |
 | T-306 | Homework checking: auto-grade objective answers, column-view queue, labels saved (F-34) | T-305 | ready |
 | T-307 | Student signals: topic mastery, question difficulty, at-risk rules with reasons, spaced-repetition revision list (F-36) | T-204, T-306 | ready |
 | T-308 | Next-class brief (F-32) | T-302, T-307 | ready |
 | T-309 | Template-based parent reports and expiring share links (F-37) | T-108, T-204, T-306 | ready |
-| T-310 | Optional Layer 2: port classlyai grader and reranker as ONNX on CPU, behind a setting (F-38) | T-306 | ready (copy artifacts from `AIZEN-Hado/classlyai` `ml/`; check that repo's AGENTS.md before touching models) |
+| T-310 | Optional Layer 2: port classlyai grader and reranker as ONNX on CPU, behind a setting; ADR on where it runs (Convex Node action or a small service) (F-38) | T-306 | ready (copy artifacts from `AIZEN-Hado/classlyai` `ml/`; check that repo's AGENTS.md before touching models) |
 | T-311 | Optional Layer 3: provider adapter, scrubber, cap, educator-only drafting, off by default (F-39) | T-201 | ready (live calls need Q-5) |
 
 ## Phase 4: Measure, then decide (expand later)
@@ -135,7 +139,7 @@ Design: `docs/architecture/ai-system.md`, ADR-0010. No student-facing AI. Layer 
 | --- | --- | --- |
 | T-401 | Metrics: doubt resolution time, "Still confused" rate, answer-bank reuse rate, suggestion accept rate, signal precision (did flagged students actually struggle?) | ready |
 | T-402 | Tune rule thresholds and weights from real data; record changes in an ADR | ready |
-| T-403 | De-identified label export (educator grading decisions with `ai_improvement` consent) to private R2 | ready |
+| T-403 | De-identified label export (educator grading decisions with `ai_improvement` consent) to private storage | ready |
 | T-404 | Retrain the classlyai grader on real labels (Runpod; check balance first); frozen held-out set | ready (needs at least several hundred labels) |
 | T-405 | Model registry, shadow mode, manual promotion (ADR-0006) | ready |
 | T-406 | OCR for handwritten homework photos (open-source, CPU), only if checking load proves it's needed | ready |

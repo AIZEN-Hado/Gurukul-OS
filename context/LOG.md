@@ -40,3 +40,8 @@ Format:
 - Did: Added the Claude Code agent team (.claude/agents: db-engineer, api-engineer, web-engineer on Sonnet high; qa-reviewer on Haiku xhigh) and docs/prompts/claude-team.md for the Opus-high lead.
 - Tasks: none.
 - Next: T-001.
+
+## 2026-12-02 · claude · feat/sveltekit-convex-stack
+- Did: Owner switched the stack to their SvelteKit + Convex + Better Auth template (ADR-0012, supersedes 0001/0002/0003/0009). Copied the template in and renamed it GurukulOS; template docs in docs/dev/. Rewrote AGENTS.md, architecture, implementation, setup, prompts and subagents for the new stack. Checks pass locally (Convex tsc, pnpm check, 31 tests, build).
+- Tasks: T-001–T-010 → dropped; T-011 → done; T-012 → review; T-013 → blocked: Q-13; T-014–T-019 added.
+- Next: owner runs the first `npx convex dev` (Q-13) and pushes the branch for CI; then T-013, T-014, T-015.

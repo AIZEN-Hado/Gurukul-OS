@@ -8,7 +8,7 @@ Quality means clear and small, not clever and big. If 100 lines do the job, don'
 - **No abstraction until it's needed twice.** No base classes, factories, generic repositories, DI containers or wrapper layers "just in case". Three similar lines beat a premature helper.
 - **Prefer plain functions and plain data.** Classes only when they clearly hold state.
 - **Small units:** functions do one thing and are usually under about 40 lines; files are usually under about 300 lines. Split by feature, not by technical layer.
-- **Use the platform:** SQL, Postgres features, the standard library and existing dependencies before writing your own or adding a package.
+- **Use the platform:** Convex indexes, search indexes, the scheduler and the template's components, the standard library and existing dependencies before writing your own or adding a package.
 - **Delete before you add.** Remove dead code, unused exports and commented-out code in the code you touch.
 - **Names over comments.** Comment *why*, never *what*.
 - **Before committing, re-read your diff and ask "can this be smaller?"** If yes, make it smaller.
@@ -16,23 +16,23 @@ Quality means clear and small, not clever and big. If 100 lines do the job, don'
 
 ## Code
 
-- TypeScript `strict: true`, `noUncheckedIndexedAccess: true`. No `any` without a comment explaining why.
+- TypeScript `strict: true`. No `any` without a comment explaining why.
 - ESM everywhere. Node 24.
-- Formatting: Prettier defaults (2 spaces, double quotes, trailing commas). ESLint flat config with `typescript-eslint` recommended, `react-hooks`, and `import` ordering. Lint must pass with zero warnings in CI.
+- **Formatting:** `.prettierrc` (2 spaces, double quotes, trailing commas) for new and rewritten files. Some template files use tabs and single quotes; keep a file's existing style for small edits and never reformat files you aren't changing.
 - **Names:**
-  - files `kebab-case.ts`
-  - React components `PascalCase.tsx`
-  - DB columns `snake_case`
-  - TypeScript `camelCase`
-  
-  Drizzle maps between them.
-- Keep business rules pure and in services. Route handlers do: parse → authorise → call service → respond.
-- **Errors:** throw typed `AppError(status, code, detail)`; the error middleware converts it to problem+json. Never swallow errors silently.
-- **Dates:** store UTC (`timestamptz`); convert in the UI with the institute timezone (`Intl` / `date-fns-tz`).
+  - Svelte components `PascalCase.svelte`
+  - other files `camelCase.ts`, as in the template (`auth.constants.ts`, `requireSignIn.svelte.ts`)
+  - Convex tables and fields `camelCase` (`batchEducators`, `instituteId`); indexes `by_<fields>`
+  - routes are lowercase folders under `src/routes/`
+- **Svelte 5 runes** (`$state`, `$derived`, `$props`, `$effect`). Data comes from `useQuery` / `useMutation` (`convex-svelte`); don't copy query results into stores.
+- **UI:** build from `src/lib/ui` and `src/lib/primitives/ui`; colours only from `src/themes/palette.css`; component styling in `<style lang="postcss">` with `@reference 'src/app.css';` and `@apply`, not long class lists in markup. AGENTS.md section 5 has the full rules.
+- **Convex functions are thin:** declare `args`, call the access guard, call a rule from `src/convex/model/<area>/`, write, return. Business rules are plain functions with unit tests next to them.
+- **Errors:** throw `ConvexError` with a user-safe message. Never swallow errors silently.
+- **Dates:** store UTC milliseconds (or `YYYY-MM-DD` for plain dates); format in the UI with the institute timezone through `Intl`.
 - **Money:** integer minor units and a currency. Format with `Intl.NumberFormat`.
-- **i18n:** no hard-coded user-facing strings in components. Keys look like `batches.create.title`.
-- **Accessibility:** semantic HTML, labels on inputs, keyboard reachable, colour contrast AA.
-- **Dependencies:** prefer well-maintained, small libraries. Adding one that affects architecture (state management, ORM, UI kit) needs an ADR. Check the licence (MIT, Apache-2.0, BSD, ISC are fine).
+- **i18n:** no hard-coded user-facing strings in components. Use `src/lib/i18n/` keys like `batches.create.title`.
+- **Accessibility:** semantic HTML, labels on inputs, keyboard reachable, colour contrast AA. Bits UI primitives handle focus and ARIA for dialogs, menus and selects.
+- **Dependencies:** prefer what the template already has. Adding one that affects architecture (state management, UI kit, i18n library, a Convex component) needs an ADR. Check the licence (MIT, Apache-2.0, BSD, ISC are fine).
 
 ## Git
 
@@ -52,11 +52,12 @@ Quality means clear and small, not clever and big. If 100 lines do the job, don'
 - **No AI attribution.** Commits are authored as the owner (`AIZEN-Hado`). Don't add `Co-Authored-By`, `Claude-Session`, "Generated with …" or similar AI trailers to commits or PR descriptions.
 - Never force-push `main`. Never commit `.env`, dumps, real student data or keys.
 
-## Migrations
+## Schema changes
 
-- Change the Drizzle schema → `pnpm db:generate` → review the SQL → commit both.
-- Migrations are forward-only. To undo, write a new migration.
-- Destructive changes (dropping a column or table) take two steps across releases: stop using it, then drop it.
+- Edit `src/convex/schema.ts`. `npx convex dev` pushes it to your dev deployment and refuses a change that existing data doesn't fit.
+- On a deployment with real data, change shape in steps: **widen** (add the new field as optional), **migrate** existing documents with `@convex-dev/migrations` (`src/convex/migrations.ts`), then **narrow** (make it required, remove the old field) in a later release.
+- Removing a table or field takes two releases: stop using it, then remove it.
+- Take a backup (`npx convex export`) before migrating a deployment that holds real data.
 
 ## ADRs
 

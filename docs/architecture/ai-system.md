@@ -12,7 +12,7 @@
 
 | Layer | What | Cost | Default |
 | --- | --- | --- | --- |
-| **1. Rules, SQL, algorithms** | Grouping, matching, ranking, scoring, scheduling with plain backend logic and Postgres | ~$0 | **On. This is the product.** |
+| **1. Rules, queries, algorithms** | Grouping, matching, ranking, scoring, scheduling with plain backend logic, indexed Convex queries and search indexes | ~$0 | **On. This is the product.** |
 | **2. Our own small models** | Reused classlyai models (short-answer grader, reranker) running on CPU (ONNX) | ~$0 | Off until enabled per institute; suggestions only |
 | **3. LLM API** | Optional drafting help **for educators only** (e.g. a first draft of a solution or a parent note) | Pay per use, hard cap | **Off.** Institute opt-in |
 
@@ -25,21 +25,21 @@ Rules:
 
 ### Doubt inbox (F-30, F-31)
 - A student posts a doubt **against something specific**: a homework question, test question, session or topic (picked, not typed). They must fill in "what I tried", which makes them think and filters out lazy doubts.
-- **Grouping:** `GROUP BY (target_type, target_id)`. Doubts with no specific target group by `topic_id`.
+- **Grouping:** by `(targetType, targetId)` through the `by_target` index. Doubts with no specific target group by `topicId`.
 - **"Me too":** before posting, the student sees existing open doubts on the same target. Joining one adds a row in `doubt_supporters`, not a new doubt.
-- **Duplicate wording:** Postgres `pg_trgm` similarity plus full-text search (`tsvector`) on doubts with the same topic. Above a threshold (start at 0.45, tune with data), suggest "looks like this existing doubt".
+- **Duplicate wording:** a Convex search index on doubt text, filtered by institute and topic. Show the top 3 open matches as "looks like this existing doubt" (there is no similarity score to threshold; tune how many to show with data).
 - **Priority score** for sorting groups:
   `score = 3 × students_in_group + hours_waiting + 5 × any_student_at_risk + 2 × linked_to_upcoming_test`
-  Computed in SQL. Weights are institute settings.
+  Computed in a query from stored counters (`supporterCount`, timestamps, flags). Weights are institute settings.
 - **Educator actions per group:** reply (text, photo or voice note) to all; mark "cover in next class"; ask the student(s) to meet in person; link an existing resource or past answer; mark resolved. The student then marks "Got it" or "Still confused". Still confused sends the doubt back with a one-on-one flag.
 
 ### Answer bank reuse (F-35)
 - Every educator reply is stored with its target (question, topic).
-- When a new doubt has the same `question_id`, suggest past replies first. Otherwise run full-text search plus `pg_trgm` over past replies in the same topic.
+- When a new doubt has the same `question_id`, suggest past replies first. Otherwise run a search-index query over past replies in the same topic.
 - Ranking: exact target match > same topic and text similarity > recency.
 
 ### Next-class brief (F-32)
-Generated before each session from SQL:
+Generated before each session from indexed queries (or precomputed by a scheduled job if a page gets slow):
 - the top 3 doubt groups for this batch and subject, plus anything marked "cover in next class"
 - topics whose accuracy dropped in the last two tests (compare with the batch's previous average)
 - homework questions with the lowest correct rate
@@ -66,7 +66,7 @@ Generated before each session from SQL:
 ## Layer 2: reusing classlyai models (optional)
 
 - The source is `AIZEN-Hado/classlyai`, folder `ml/`: a short-answer grader (cross-encoder) and a tutor reranker, MiniLM-class, about 23 MB each.
-- Copy the ONNX artifacts (not training data) into the model store (R2 `models/`) and load them with `onnxruntime-node` inside the API worker.
+- Copy the ONNX artifacts (not training data) into Convex file storage and load them with `onnxruntime-node`. Whether that runs inside a Convex Node action (`"use node"`) or needs a small separate CPU service is decided at T-310, with an ADR.
 - **Short-answer grader:** compares a typed answer with the educator's model answer.
   - Only a **"likely correct" suggestion** is shown, and only at a score of 0.90 or more. It never removes credit or auto-grades.
   - It was trained on two rubric points with synthetic labels, and a negated answer scored 0.70 in testing. **Treat it as a suggestion only** until it is retrained on real educator labels.

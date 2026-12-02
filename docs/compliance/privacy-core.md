@@ -4,7 +4,7 @@
 
 ## Compliance profile
 
-Code never checks `country === "IN"` directly. It asks the institute's **compliance profile**, resolved from `institutes.country` in `packages/shared/compliance/`:
+Code never checks `country === "IN"` directly. It asks the institute's **compliance profile**, resolved from `institutes.country` in `src/convex/model/compliance/`:
 
 ```ts
 type ComplianceProfile = {
@@ -36,7 +36,7 @@ Tests cover each profile. A new profile needs a module doc plus lawyer sign-off.
    - `communications`: optional
    
    Never bundle purposes. Withdrawal is one tap. Every consent record stores the notice version.
-2. **Minors:** below the profile's `minorAgeThreshold`, a guardian consents before the student can use anything. The flow is the same everywhere: a guardian email link, an adult account, and a confirmed relationship. An offline signed form can be recorded instead. Regions may require stronger verification.
+2. **Minors:** below the profile's `minorAgeThreshold`, a guardian consents before the student can use anything. The flow is the same everywhere: a guardian link (email, or shared on WhatsApp or SMS), an adult account, and a confirmed relationship. An offline signed form can be recorded instead. Regions may require stronger verification.
 3. **No trackers or ads:** no third-party analytics, ad pixels or data selling. Learning analytics exist only for the institute's teaching.
 4. **Minimise:** collect only what a feature needs. Nothing personal goes to external AI (Layer 3 is off by default; if it's on, scrub first).
 5. **Rights:** access/export, correction, erasure (anonymisation), grievance, and a named contact.

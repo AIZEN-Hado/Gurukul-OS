@@ -2,24 +2,35 @@
 .env
 .env.*
 !.env.example
+!.env.test
 *.key
 *.pem
 *.age
 *.dump
 
 # Dependencies and builds
-node_modules/
-dist/
-build/
-.vite/
+node_modules
+.output
+.vercel
+.netlify
+.wrangler
+/.svelte-kit
+/build
 coverage/
 *.tsbuildinfo
-.turbo/
 
-# Test artifacts
-playwright-report/
-test-results/
-blob-report/
+# Tests
+/tests/e2e/.auth
+/test-results
+/playwright-report
+/blob-report
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Convex exports and backups
+*.zip
 
 # Python / ML
 ml/.venv/
@@ -30,16 +41,10 @@ __pycache__/
 *.pt
 *.safetensors
 
-# Supabase local
-supabase/.temp/
-supabase/.branches/
-
 # OS / editors
 .DS_Store
 Thumbs.db
 .idea/
-.vscode/*
-!.vscode/extensions.json
 
 # Local agent state (keep shared memory in context/, not here)
 .claude/settings.local.json

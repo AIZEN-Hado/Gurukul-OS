@@ -1,0 +1,91 @@
+<script lang="ts">
+  import { goto } from "$app/navigation";
+  import { resolve } from "$app/paths";
+  import { useConvexClient, useQuery } from "convex-svelte";
+  import { api } from "#convex/_generated/api.js";
+  import { errorMessage } from "#lib/gurukul/errors.js";
+  import { hasRole, useInstitute } from "#lib/gurukul/institute.svelte.js";
+
+  const inst = useInstitute();
+  const client = useConvexClient();
+  let showArchived = $state(false);
+  const batches = useQuery(api.batches.queries.list, () =>
+    inst.data ? { instituteId: inst.id, includeArchived: showArchived } : "skip",
+  );
+  const canCreate = $derived(hasRole(inst.data, "owner", "admin"));
+
+  let name = $state("");
+  let exam = $state("JEE Main");
+  let subjects = $state("Physics, Chemistry, Mathematics");
+  let error = $state("");
+
+  const create = async (e: SubmitEvent) => {
+    e.preventDefault();
+    error = "";
+    try {
+      const batchId = await client.mutation(api.batches.mutations.create, {
+        instituteId: inst.id,
+        name,
+        exam,
+        subjects: subjects.split(","),
+      });
+      await goto(resolve("/i/[instituteId]/batches/[batchId]", { instituteId: inst.id, batchId }));
+    } catch (err) {
+      error = errorMessage(err);
+    }
+  };
+</script>
+
+<svelte:head><title>Batches | GurukulOS</title></svelte:head>
+
+<section class="batches">
+  <h1>Batches</h1>
+  {#if canCreate}
+    <label><input type="checkbox" bind:checked={showArchived} /> Show archived</label>
+  {/if}
+
+  {#if batches.isLoading}
+    <p>Loading…</p>
+  {:else if batches.error}
+    <p role="alert">{errorMessage(batches.error)}</p>
+  {:else}
+    <ul>
+      {#each batches.data ?? [] as b (b._id)}
+        <li>
+          {#if b.waitingForConsent}
+            {b.name} (waiting for parent consent)
+          {:else}
+            <a href={resolve("/i/[instituteId]/batches/[batchId]", { instituteId: inst.id, batchId: b._id })}>{b.name}</a>
+          {/if}
+          · {b.exam} · {b.subjects.join(", ")}
+          {#if b.archived}(archived){/if}
+        </li>
+      {:else}
+        <li>No batches yet.</li>
+      {/each}
+    </ul>
+  {/if}
+
+  {#if canCreate}
+    <h2>New batch</h2>
+    <form onsubmit={create}>
+      <label>Name <input bind:value={name} required maxlength="100" placeholder="JEE 2028 Morning" /></label>
+      <label>Exam <input bind:value={exam} required maxlength="50" /></label>
+      <label>Subjects (comma separated) <input bind:value={subjects} /></label>
+      {#if error}<p role="alert">{error}</p>{/if}
+      <button type="submit">Create</button>
+    </form>
+  {/if}
+</section>
+
+<style lang="postcss">
+  @reference 'src/app.css';
+
+  section.batches {
+    @apply flex flex-col gap-3;
+
+    form {
+      @apply flex max-w-md flex-col gap-2;
+    }
+  }
+</style>

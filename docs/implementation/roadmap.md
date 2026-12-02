@@ -4,7 +4,7 @@ Each phase has a goal, scope, an exit test, and the owner actions it needs. Deta
 
 | Phase | Goal | Target | Exit test |
 | --- | --- | --- | --- |
-| 0 Foundations | A deployable, tested skeleton with auth and tenancy | Weeks 1–2 | CI green; `/health` and login work in production; cross-tenant tests pass |
+| 0 Foundations | A deployable, tested skeleton with auth and tenancy, on the owner's template (ADR-0012) | Weeks 1–2 | CI green; sign-in works on staging; cross-tenant tests pass |
 | 1 Run an institute | The pilot institute runs batches, timetable, attendance, content, announcements and fees in-app | Weeks 3–6 | One real batch uses attendance and fees for 2 weeks; consent captured for every student |
 | 2 Assessments | Weekly tests in-app with JEE marking and topic analytics | Weeks 7–9 | Every pilot batch runs at least one in-app test a week; grading verified against manual marking for 3 tests |
 | 3 Teacher tools | Doubt inbox, answer bank, homework checking, signals, next-class brief, reports | Weeks 10–14 | Doubts resolved faster than on WhatsApp; at least 30% of doubts handled via grouping or reuse; educators use the brief weekly |
@@ -12,9 +12,9 @@ Each phase has a goal, scope, an exit test, and the owner actions it needs. Deta
 | 5 Scale and launch | 3 to 5 institutes, paid plan, DPDP-ready | Before 2027-05-13 | DPDP readiness review passed; second institute onboarded without the founder's hands-on help |
 
 ## Phase 0: Foundations
-- **Scope:** T-001 to T-010.
-- **Owner needs:** Q-1 (Supabase), Q-3 (Render, Cloudflare), Q-4 (R2). T-001 to T-008 don't need them.
-- **Out of scope:** any product feature beyond login.
+- **Scope:** T-011 to T-019 (T-001 to T-010 were dropped when the stack changed; ADR-0012). The template already gives sign-in, account pages, email verification, phone OTP, CI and the deploy pipeline.
+- **Owner needs:** Q-13 (Convex dev deployment) before any backend work; Q-14 (Vercel, budget) and Q-15 (data location) before staging; Q-16 (backup destination) for T-018.
+- **Out of scope:** any product feature beyond sign-in, profile, institutes and roles.
 
 ## Phase 1: Run an institute
 - **Scope:** T-101 to T-112.
@@ -42,7 +42,7 @@ Each phase has a goal, scope, an exit test, and the owner actions it needs. Deta
 
 ## Phase 5: Scale and launch
 - Self-serve onboarding, institute billing, online fees through the institute's own Razorpay, Hindi, offline PWA, security and DPDP review, public legal pages.
-- Upgrade Supabase to Pro and Render to a paid plan once paying institutes exist.
+- Move to Vercel Pro and, if usage needs it, Convex's paid plan once paying institutes exist (Q-14).
 
 ## What we deliberately do not build (until proven needed)
-- Video hosting, live classes, native apps, open student chatbot, marketplace, WhatsApp Business API, SMS OTP.
+- Video hosting, live classes, native apps, open student chatbot, marketplace, WhatsApp Business API for announcements. (Phone OTP sign-in is in: it comes with the template.)

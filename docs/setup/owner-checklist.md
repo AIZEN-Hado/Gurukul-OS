@@ -1,123 +1,102 @@
 # Owner checklist: everything you (the human) must set up
 
-Agents can build Phase 0 tasks T-001 to T-008 without any of this. You need these items before deploying (T-009) and before real students join. Do them in this order.
+Agents can't create accounts or log in for you. Do these in order. When an item is done, tell any agent "Q-n is done", and it will update `context/OPEN_QUESTIONS.md`.
 
 **Golden rules**
 - Never paste a key into a chat with an agent, a GitHub issue, or any file in this repo. **This repo is public.**
 - Keys go in exactly three places:
-  1. your laptop's `.env` file (git-ignored)
-  2. the Render / Cloudflare dashboards
-  3. GitHub → Settings → Secrets
-- Turn on two-factor authentication for every account below. DPDP requires access controls, and these accounts hold children's data.
+  1. **Convex env vars**, set with `npx convex env set NAME value` (server secrets)
+  2. the **Vercel** project settings (deploy key and public URLs)
+  3. **GitHub** → Settings → Secrets (only if a workflow needs one)
+- Turn on two-factor authentication for every account below. These accounts will hold children's data.
 - Use one password manager entry per service.
-
-When an item is done, tell any agent "Q-n is done", and it will update `context/OPEN_QUESTIONS.md`.
 
 ---
 
-## Step 0: Your laptop (about 20 minutes)
+## Step 0: Your laptop (about 15 minutes)
 
 Install:
 1. **Git**
-2. **Node.js 24 LTS:** use `nvm` or `fnm`, then `nvm install 24`.
-3. **pnpm:** `corepack enable`, then `corepack prepare pnpm@latest --activate`.
-4. **Docker Desktop:** optional, for running Supabase locally.
-5. **Supabase CLI:** optional, `npm i -g supabase` or see supabase.com/docs/guides/local-development.
-6. **age:** for backup encryption keys. On Windows, `winget install FiloSottile.age`; on Mac, `brew install age`.
-7. Your agent: Claude Code and/or Codex CLI.
+2. **Node.js 24 LTS:** `nvm install 24` (or `fnm`).
+3. **pnpm:** `corepack enable`. The version is pinned in `package.json`.
+4. **age** (for backup encryption keys, Step 7): `brew install age`, `winget install FiloSottile.age`, or your Linux package manager.
+5. Your agent: Claude Code and/or Codex CLI.
 
 Then:
-```
+```sh
 git clone https://github.com/AIZEN-Hado/Gurukul-OS.git
 cd Gurukul-OS
-cp .env.example .env      # fill values as you complete the steps below
+pnpm install
 ```
 
-## Step 1: Supabase (Q-1, about 15 minutes, free)
+## Step 1: Convex (Q-13, about 10 minutes, free)
 
-1. supabase.com → New project **`gurukul-dev`**. Region: **South Asia (Mumbai)**. Generate a strong DB password and save it in your password manager.
-2. Repeat for **`gurukul-prod`**.
-3. For each project, copy these values:
+1. convex.dev → sign up (GitHub login is fine).
+2. In the repo folder, run this yourself (it asks you to log in and pick a team):
+   ```sh
+   npx convex dev --once --configure new --project gurukul-os
+   ```
+   It creates the project and your dev deployment and writes `.env.local` (git-ignored).
+3. Set the dev env vars listed in `docs/setup/local-development.md` (auth secret, allowed host, console OTP channel).
+4. Tell the agent "Q-13 is done".
 
-| Where in Supabase | `.env` variable |
-| --- | --- |
-| Project Settings → API → Project URL | `SUPABASE_URL` and `VITE_SUPABASE_URL` |
-| Project Settings → API Keys → **Publishable** key (older projects: `anon`) | `SUPABASE_PUBLISHABLE_KEY` and `VITE_SUPABASE_PUBLISHABLE_KEY` |
-| Project Settings → API Keys → **Secret** key (older: `service_role`). **Server only, never in the web app** | `SUPABASE_SECRET_KEY` |
-| Connect → **Transaction pooler** string (port 6543), with your DB password filled in | `DATABASE_URL` |
-| Connect → **Session pooler** string (port 5432). Use this rather than "Direct" because GitHub Actions and many networks are IPv4-only | `DIRECT_DATABASE_URL` |
+## Step 2: Email with Resend (Q-6, about 10 minutes, free)
 
-4. Auth → URL Configuration:
-   - Site URL `http://localhost:5173` for dev; your production app URL for prod.
-   - Add the same values to the redirect allow-list.
-5. Auth → Providers → Email: enable email OTP (magic link / one-time code).
-6. Put the **dev** values in your laptop `.env`. The **prod** values go into Render in Step 4.
+1. resend.com → sign up → API Keys → create a key.
+2. Set it on Convex yourself: `npx convex env set RESEND_API_KEY re_...`
+3. Until you have a domain, the sender is `GurukulOS <onboarding@resend.dev>` and mail only reaches your own Resend login address.
+4. Later, with a domain: Resend → Domains → add it → add the DNS records → wait for "Verified", then `npx convex env set EMAIL_SEND_FROM "GurukulOS <no-reply@yourdomain>"`. Details: `docs/dev/07-email-verification.md`.
 
-## Step 2: Google login (Q-2, optional, about 15 minutes, free)
+## Step 3: SMS for phone sign-in (Q-17, when anyone besides you tests)
 
-1. console.cloud.google.com → create a project, then APIs & Services → OAuth consent screen (External).
-2. Credentials → Create OAuth client ID → Web application. Authorized redirect URI: `https://<your-project>.supabase.co/auth/v1/callback` (one for each Supabase project).
-3. Paste the Client ID and Secret into Supabase → Auth → Providers → Google. Nothing goes in `.env`.
+In development, codes print to the Convex logs. For real users you need a channel:
+1. **textbee** (quickest): an Android phone with a SIM sends the SMS. Install the app, get the API key and device id, and set them on Convex. Steps: `docs/dev/06-phone-otp.md`.
+2. **Fast2SMS with DLT** (for scale): DLT registration of the sender id `GURUKU` and the message template. This takes days; start it early if the pilot is large.
 
-## Step 3: LLM API (Q-5, OPTIONAL, skip for now)
+## Step 4: Vercel (Q-14, about 15 minutes)
+
+1. vercel.com → sign up with GitHub → allow access to the `Gurukul-OS` repo.
+2. Don't create the project yet. When the agent reaches T-017, follow `docs/dev/08-environments-and-deployment.md` ("One-time setup (staging)").
+3. Note: Vercel's free Hobby plan is for non-commercial use. Decide before the paid pilot whether to move to Pro (Q-14).
+
+## Step 5: Google sign-in (Q-2, optional, about 15 minutes, free)
+
+1. console.cloud.google.com → create a project → APIs & Services → OAuth consent screen (External).
+2. Credentials → Create OAuth client ID → Web application. Authorized redirect URIs:
+   - `http://localhost:5173/api/auth/callback/google`
+   - `https://<your-site>/api/auth/callback/google`
+3. Set them on Convex yourself: `npx convex env set GOOGLE_CLIENT_ID ...` and `GOOGLE_CLIENT_SECRET ...`.
+4. Tell the agent; it turns on `providers.google` in `src/convex/auth.constants.ts`.
+
+## Step 6: LLM API (Q-5, OPTIONAL, skip for now)
 
 GurukulOS doesn't need an LLM to work (ADR-0010). Do this only if you later turn on optional educator drafting.
 
 Your Claude.ai subscription does **not** include API usage. The API is billed separately.
 
 1. platform.claude.com (Claude Console) → sign in → Billing → add $5 credit.
-2. **Settings → Limits → set a monthly spend limit** (start with $5 to $10). This is the hard safety net.
-3. API Keys → create a key named `gurukul-dev`. Later, create a separate `gurukul-prod` key.
-4. Fill in `.env`:
-   - `ANTHROPIC_API_KEY`
-   - `AI_PROVIDER=anthropic` (leave it as `fake` until you want real calls)
-5. Don't use Gemini for this product (ADR-0004).
+2. **Settings → Limits → set a monthly spend limit** (start with $5 to $10).
+3. API Keys → create a key named `gurukul-dev`, and set it on Convex yourself: `npx convex env set ANTHROPIC_API_KEY ...`
+4. Don't use Gemini for this product (ADR-0004).
 
-## Step 4: Render (Q-3, about 10 minutes, free → about $7 a month)
+## Step 7: Backup key (Q-16, about 5 minutes)
 
-1. render.com → sign up with GitHub → allow access to the `Gurukul-OS` repo.
-2. Don't create the service yet. The agent doing T-009 will give you exact settings: a Web Service in the Singapore region, with build and start commands from `docs/implementation/deployment.md`.
-3. When asked, add all server variables from `.env.example` (prod values) under Environment.
-
-## Step 5: Cloudflare (Q-3, Q-4, about 20 minutes, free)
-
-1. dash.cloudflare.com → sign up.
-2. **R2:**
-   1. Enable R2. It may ask for a card; the free tier covers 10 GB.
-   2. Create buckets **`gurukul-files`** and **`gurukul-backups`**. Keep both private (no public access).
-   3. R2 → Manage API tokens → Create token with Object Read & Write, scoped to those two buckets.
-   4. Copy the values to `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`.
-   5. Bucket `gurukul-files` → Settings → CORS: allow `PUT` and `GET` from `http://localhost:5173` and your app domain.
-3. **Pages:** connect GitHub later during T-009. The agent will give you the build settings.
-
-## Step 6: Domain and email (Q-6, about $10 to $15 a year)
-
-1. Buy a domain (e.g. at Cloudflare Registrar, at cost) such as `gurukulos.in` or `.com`. Check that the name is free as a trademark too.
-2. resend.com → sign up → Domains → add your domain → add the DNS records it shows (in Cloudflare DNS) → wait for "Verified".
-3. API Keys → create a key. Put it in `RESEND_API_KEY`, and set `EMAIL_FROM` to `GurukulOS <no-reply@yourdomain>`.
-
-## Step 7: Secrets you generate yourself (about 5 minutes)
-
-```
-openssl rand -base64 32        # → ENCRYPTION_KEY (keep it safe; losing it loses encrypted institute secrets)
+```sh
 age-keygen -o gurukul-backup.key
-# The "public key: age1..." line → BACKUP_AGE_PUBLIC_KEY
+# The "public key: age1..." line is BACKUP_AGE_PUBLIC_KEY.
 # Store gurukul-backup.key OFFLINE (password manager attachment or USB). It is the only way to read backups.
 ```
+
+Also decide where the encrypted nightly exports are kept (Q-16).
 
 ## Step 8: GitHub settings (about 10 minutes)
 
 1. Repo → Settings → Code security: enable **Secret scanning** and **Push protection**.
-2. Repo → Settings → Secrets and variables → Actions → add:
-   - `DIRECT_DATABASE_URL` (prod)
-   - `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`
-   - `BACKUP_AGE_PUBLIC_KEY`
-3. After CI exists (T-002): Settings → Branches → protect `main` (require a PR and passing checks).
-4. Decide on public vs private, and a license (Q-11).
+2. Settings → Branches → protect `main` (require a PR and the **CI** check).
+3. Decide on public vs private, and a license (Q-11).
 
 ## Step 9: Optional services
 
-- **Sentry** (free): create a project, copy the DSN to `SENTRY_DSN` (API) and `VITE_SENTRY_DSN` (web).
 - **Runpod** (Phase 4 only): check your balance before any training job.
 - **Razorpay** (Phase 5 only): needs business KYC (Q-7). Test keys can be made earlier at dashboard.razorpay.com.
 
@@ -125,18 +104,22 @@ age-keygen -o gurukul-backup.key
 
 - [ ] **Q-10** Written pilot agreement with your coaching institute (free pilot; the institute is fiduciary and GurukulOS is processor; optional training opt-in; data deletion at the end; contact person).
 - [ ] **Q-8** Lawyer review: privacy notice (English and Hindi), terms, DPA, parent-consent method, training consent. Name a grievance contact (email address).
+- [ ] **Q-15** Confirm where data may be stored (Convex regions) with the lawyer and the institute.
 - [ ] **Q-7** Talk to a CA about a legal entity (needed for Razorpay live and for invoices).
 - [ ] Tell the institute's students and parents what AI is used for, and that teachers review everything.
 
 ## Quick reference: where each variable lives
 
-| Variable | Laptop `.env` | Render | Cloudflare Pages | GitHub Actions |
-| --- | --- | --- | --- | --- |
-| `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `DATABASE_URL` | dev | prod | no | no |
-| `DIRECT_DATABASE_URL` | dev | prod | no | prod |
-| `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_API_URL` | dev | no | prod | no |
-| `ANTHROPIC_API_KEY` (optional) | dev key | prod key | **never** | no |
-| `R2_*` | yes | yes | no | yes (backups) |
-| `RESEND_API_KEY`, `EMAIL_FROM` | optional | yes | no | no |
-| `ENCRYPTION_KEY` | dev value | prod value (different) | no | no |
-| `BACKUP_AGE_PUBLIC_KEY` | no | no | no | yes |
+| Variable | Where | Notes |
+| --- | --- | --- |
+| `CONVEX_DEPLOYMENT`, `PUBLIC_CONVEX_URL`, `PUBLIC_CONVEX_SITE_URL` | `.env.local` (written by `npx convex dev`) | not secret |
+| `PUBLIC_APP_ENV` | Vercel, staging only | shows the Staging badge |
+| `CONVEX_DEPLOY_KEY` | Vercel | from the Convex dashboard; secret |
+| `BETTER_AUTH_SECRET` | Convex (dev and prod, different values) | `openssl rand -base64 32` |
+| `BETTER_AUTH_ALLOWED_HOSTS`, `BETTER_AUTH_FALLBACK_URL` | Convex | the site's host and URL |
+| `OTP_CHANNELS`, `OTP_ALLOW_CONSOLE` (dev only), `TEXTBEE_*`, `FAST2SMS_*`, `WHATSAPP_*` | Convex | `docs/dev/06-phone-otp.md` |
+| `RESEND_API_KEY`, `EMAIL_SEND_FROM`, `BRAND_LOGO_URL` (optional) | Convex | `docs/dev/07-email-verification.md` |
+| `ADMIN_USER_IDS` | Convex | your user id, for the operator admin dashboard |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (optional) | Convex | Step 5 |
+| `ANTHROPIC_API_KEY` (optional, Layer 3) | Convex | **never** in a `PUBLIC_*` variable |
+| `BACKUP_AGE_PUBLIC_KEY` | wherever the backup job runs (Q-16) | public key only |

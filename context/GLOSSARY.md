@@ -23,7 +23,7 @@
 | **Hint ladder** | Educator-written hints for a homework question (hint 1 → hint 2 → full solution), unlocked in order after an attempt. |
 | **Next-class brief** | Pre-class summary: top doubt groups, falling topics, low-scoring homework, quiet strugglers. |
 | **Signal** | A rule-based flag with a stated reason (weak topic, at risk). |
-| **Layer 1 / 2 / 3** | Rules and SQL (default) / our own small models (optional) / LLM API (optional, off). ADR-0010. |
+| **Layer 1 / 2 / 3** | Rules and indexed queries (default) / our own small models (optional) / LLM API (optional, off). ADR-0010. |
 | **Label** | An educator decision (grade given, suggestion accepted or rejected) usable to retrain our own models, with consent. |
 | **Compliance profile** | Per-country privacy settings (minor age, notice languages, breach deadline) resolved from `institutes.country`. ADR-0011. |
 | **Training-eligible** | A label that may enter a retraining dataset. Requires consent, de-identification, and the institute's agreement. |

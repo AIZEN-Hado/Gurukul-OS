@@ -1,6 +1,6 @@
 # 0001. TypeScript pnpm monorepo: React + Vite, Hono, Drizzle
 
-- Status: accepted
+- Status: superseded by 0012 (2026-12-02)
 - Date: 2026-12-01
 - Deciders: owner, claude
 

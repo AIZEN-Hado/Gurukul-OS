@@ -7,17 +7,17 @@ Step-by-step instructions for accounts and keys: `docs/setup/owner-checklist.md`
 
 ---
 
-**Q-1 · open · Supabase projects.** Create two projects in region **Mumbai (ap-south-1)**: `gurukul-dev` and `gurukul-prod`. Put their keys in your local `.env` (dev) and in Render (prod). Blocks: T-006 end to end, T-009.
+**Q-1 · dropped 2026-12-02 · Supabase projects.** Not needed: the stack moved to Convex (ADR-0012). See Q-13.
 
-**Q-2 · open · Google OAuth for login (optional, recommended).** Create an OAuth client in Google Cloud and add it in Supabase → Auth → Providers. Without it, login is email OTP only. Blocks: nothing hard.
+**Q-2 · open · Google sign-in (optional).** Create an OAuth client in Google Cloud and set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on Convex yourself (owner checklist Step 5). Without it, sign-in is phone OTP and email + password. Blocks: nothing.
 
-**Q-3 · open · Render and Cloudflare accounts.** Render (API) and Cloudflare (Pages for the web app, R2 for files). Connect GitHub to both. Blocks: T-009.
+**Q-3 · dropped 2026-12-02 · Render and Cloudflare accounts.** Not needed: the site runs on Vercel and the backend on Convex (ADR-0012). See Q-14.
 
-**Q-4 · open · Cloudflare R2.** Create buckets `gurukul-files` and `gurukul-backups` and an API token with read/write on both. Blocks: T-009, T-010, real uploads in T-109.
+**Q-4 · dropped 2026-12-02 · Cloudflare R2.** Not needed: files live in Convex storage (ADR-0012). Where backups go is Q-16.
 
-**Q-5 · open, optional · LLM API key.** Only needed if you ever turn on optional Layer 3 (educator drafting, off by default, ADR-0010). If so, create an Anthropic key in the Claude Console (platform.claude.com) and set a monthly spend limit. Your Claude subscription does not cover API usage. Blocks: T-311 live calls only.
+**Q-5 · open, optional · LLM API key.** Only needed if you ever turn on optional Layer 3 (educator drafting, off by default, ADR-0010). If so, create an Anthropic key in the Claude Console (platform.claude.com), set a monthly spend limit, and set the key on Convex yourself (`npx convex env set ANTHROPIC_API_KEY ...`). Your Claude subscription does not cover API usage. Blocks: T-311 live calls only.
 
-**Q-6 · open · Domain and email.** Buy a domain, then verify it in Resend for sending email. Blocks: real email in T-102, T-110.
+**Q-6 · open · Domain and email.** Create a Resend account and set `RESEND_API_KEY` on Convex yourself (owner checklist Step 2). Later, buy a domain and verify it in Resend so mail reaches everyone, not just you. Blocks: email sign-up in T-013 (key only); real email in T-102, T-110 (domain).
 
 **Q-7 · open · Legal entity and Razorpay.** Razorpay live mode needs business KYC. Decide the entity type (proprietorship, LLP or Pvt Ltd) with a CA. Online fee collection uses each institute's own Razorpay account; GurukulOS never holds fees. Blocks: T-502 only. v1 records cash and UPI payments manually.
 
@@ -43,3 +43,13 @@ Blocks: going live.
 **Q-11 · open · Repository visibility and license.** The repo is public, so anyone can read the plans and code. Decide whether to keep it public (choose a license, e.g. AGPL-3.0 or MIT) or make it private. Blocks: nothing technical.
 
 **Q-12 · open · Brand.** Logo, colours and app icon. Placeholders are fine until launch. Blocks: nothing.
+
+**Q-13 · open · Convex account and dev deployment.** Sign up at convex.dev, then in the repo folder run `npx convex dev --once --configure new --project gurukul-os` yourself (it asks you to log in, so an agent can't run it). Then set the dev env vars in `docs/setup/local-development.md`. Blocks: T-013, and through it all backend work (T-014 onward), because new Convex functions only get their types once a deployment exists.
+
+**Q-14 · open · Vercel and the budget.** Create a Vercel account linked to GitHub (owner checklist Step 4). Vercel's free Hobby plan is for non-commercial use, so a paid pilot likely needs Vercel Pro, and later Convex's paid plan; together that may pass the $30 a month target in AGENTS.md rule 11. Check current prices and decide the budget before the paid pilot. Blocks: T-017.
+
+**Q-15 · open · Where student data may be stored.** The old plan kept the database in Mumbai. Convex stores data in the regions it offers, which may not include India (check the Convex dashboard or docs when creating the production project). Confirm with the lawyer (Q-8) and the pilot institute (Q-10) that this is acceptable under DPDP and your agreement before real student data goes in. The site itself is served from Vercel's Mumbai region. Blocks: T-017 with real data; going live.
+
+**Q-16 · open · Where encrypted backups are kept.** The nightly `npx convex export` (T-018) is encrypted with your `age` public key before it leaves the job. Decide where the encrypted files are kept for 30 days: for example a private storage bucket you own, or GitHub Actions artifacts (these are visible to anyone who can see the repo's Actions, so only encrypted files may go there). Convex's paid plan also has dashboard backups. Blocks: T-018.
+
+**Q-17 · open · SMS for phone sign-in.** In development the codes print to the Convex logs. Before anyone else tests, set up textbee (an Android phone with a SIM sends the SMS); for scale, register the sender id `GURUKU` and the message template on DLT for Fast2SMS. Steps: `docs/dev/06-phone-otp.md`. Blocks: T-017 once others test; going live.

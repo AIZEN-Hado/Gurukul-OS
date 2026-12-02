@@ -1,108 +1,102 @@
 # Architecture overview
 
+GurukulOS is one SvelteKit app with a Convex backend, built from the owner's template (ADR-0012). The template's own developer docs are in `docs/dev/`; read `docs/dev/03-auth.md` and `docs/dev/04-building-features.md` before your first feature.
+
 ## System diagram
 
 ```mermaid
 flowchart LR
-  subgraph Client["Browser / phone (PWA)"]
-    WEB[apps/web<br/>React + Vite]
+  subgraph Phone["Browser / phone (PWA)"]
+    UI["SvelteKit pages<br/>Svelte 5 + Bits UI"]
   end
 
-  subgraph CF["Cloudflare"]
-    PAGES[Pages<br/>static hosting]
-    R2[(R2<br/>private files + backups)]
+  subgraph Vercel["Vercel (bom1, Mumbai)"]
+    SK["SvelteKit server<br/>SSR + /api/auth proxy"]
   end
 
-  subgraph Render["Render (Singapore)"]
-    API[apps/api<br/>Hono on Node 24]
-    WORKER[Job worker<br/>pg-boss, same process in v1]
+  subgraph Convex["Convex cloud"]
+    BA["Better Auth<br/>phone OTP, email + password"]
+    FN["Queries, mutations, actions<br/>src/convex/&lt;feature&gt;"]
+    DB[("Database<br/>schema.ts")]
+    ST[("File storage")]
+    SCH["Scheduler + crons"]
   end
 
-  subgraph Supabase["Supabase (Mumbai)"]
-    AUTH[Auth<br/>email OTP, Google]
-    PG[(Postgres<br/>schema app + pgboss)]
-  end
+  SMS["textbee / WhatsApp / Fast2SMS<br/>OTP delivery"]
+  RESEND["Resend<br/>email"]
+  LLM["Optional LLM<br/>off by default"]
 
-  ANTH[Optional LLM<br/>off by default]
-  RESEND[Resend<br/>email]
-
-  WEB -- static assets --> PAGES
-  WEB -- sign in --> AUTH
-  WEB -- "REST /v1 + JWT" --> API
-  WEB -- presigned PUT/GET --> R2
-  API -- verify JWT via JWKS --> AUTH
-  API -- SQL (Drizzle) --> PG
-  API -- enqueue --> PG
-  WORKER -- poll jobs --> PG
-  WORKER -. optional .-> ANTH
-  API -- presign --> R2
-  WORKER -- send --> RESEND
-  GHA[GitHub Actions<br/>CI, migrations, nightly backup] -- pg_dump, encrypted --> R2
+  UI -- "pages, SSR" --> SK
+  UI -- "/api/auth/*" --> SK
+  SK -- "proxy, first-party cookie" --> BA
+  UI -- "WebSocket + JWT<br/>live queries, mutations" --> FN
+  UI -- "upload URL" --> ST
+  FN --> DB
+  FN --> ST
+  FN --> SCH
+  SCH --> FN
+  BA --> SMS
+  FN --> RESEND
+  FN -. optional .-> LLM
+  GHA["GitHub Actions<br/>CI on every PR"]
 ```
 
 ## Request lifecycle
 
-1. The web app signs the user in with Supabase Auth and gets a JWT.
-2. Every API call sends `Authorization: Bearer <jwt>`. The API verifies it against the Supabase JWKS (cached), loads the user, and for `/v1/institutes/:instituteId/...` loads the membership and checks the role policy.
-3. Handlers validate input with zod schemas from `packages/shared`, call repository functions in `packages/db` (which always take `instituteId`), and return JSON. Errors are `application/problem+json`.
-4. Slow or external work goes to the job queue (pg-boss tables in the same Postgres):
+1. A visitor opens a page. `src/hooks.server.ts` lets public routes through and sends signed-out visitors on private routes to `/signin`. This check is for UX only.
+2. Sign-in runs through `/api/auth/*`, which SvelteKit proxies to Better Auth inside Convex, so the session cookie is first-party. Better Auth mints a JWT that Convex trusts (`src/convex/auth.config.ts`).
+3. The page calls Convex functions over a WebSocket with that JWT. `useQuery` results are **live**: when another user marks attendance or answers a doubt, every open screen updates.
+4. Every public function that touches institute data first calls the access guard (`src/convex/model/access.ts`, T-015). The guard derives the user from the session, loads the membership for the requested `instituteId`, checks the role policy (`docs/architecture/security.md`), and reports another institute's data as not found. **This is the security boundary.**
+5. Slow or external work is scheduled with `ctx.scheduler.runAfter` or runs on a cron:
    - signal refresh (mastery, at-risk, revision lists)
    - parent reports
-   - emails
+   - emails (through the Resend component, which retries)
    - analytics rollups
    - dataset snapshots
-5. The worker processes jobs with retries and writes results (for example, refreshed `topic_mastery` rows). The web app polls or refetches.
+6. Scheduled functions write their results (for example refreshed `topicMastery` rows), and live queries show them without a refetch.
 
 ## Why these boundaries
 
-- **The browser never talks to the database directly.** The Supabase Data API is not used for app tables:
-  - tables live in schema `app`, which is not exposed
-  - RLS is enabled with no policies
-  - the API is the only path
-  
-  Authorization logic therefore lives in one place, in TypeScript, under test (ADR-0002).
-- **Smart features are rules and SQL first** (ADR-0010). Optional models run server-side. The browser never calls an AI provider.
-- **One database, one queue.** pg-boss uses Postgres, so there's no Redis to pay for or operate (ADR-0003).
-- **The worker runs in the API process in v1** (a separate `pnpm worker` entry point exists, so it can be split into its own Render service later without code changes).
+- **The browser never reads tables directly.** It can only call our public functions, so authorization lives in one place, in TypeScript, under test (the intent of the old ADR-0002, kept in ADR-0012).
+- **Business rules are plain functions** in `src/convex/model/<area>/` (grading, marking schemes, fee maths, consent checks, priority scores). Queries and mutations stay thin: validate args, call the guard, call the rule, write. Rules are unit-tested without a database.
+- **Smart features are rules and queries first** (ADR-0010). Optional models run server-side. The browser never calls an AI provider.
+- **No extra services.** Convex's scheduler, crons, storage, search and the rate limiter component replace a queue, a bucket and a cache.
 
 ## Repository layout
 
 ```
-apps/
-  web/                 React PWA
-    src/routes/        route modules (React Router)
-    src/features/      feature folders: batches/, attendance/, tests/, review/ …
-    src/components/    shared UI (incl. Math.tsx for KaTeX)
-    src/lib/           api client, auth, i18n, query client
-    src/locales/       en.json, hi.json
-  api/
-    src/index.ts       server entry
-    src/worker.ts      job worker entry
-    src/app.ts         Hono app factory (used by tests via app.request)
-    src/middleware/    auth, tenancy, rbac, errors, logging, rate-limit
-    src/routes/        one file per resource, mounted under /v1
-    src/jobs/          job handlers: signals.*, reports.*, email.*, labels.*
-    src/services/      business logic (pure where possible)
-packages/
-  shared/              zod schemas (request/response), enums, env schemas, types
-  db/
-    src/schema/        Drizzle table definitions (schema "app")
-    src/repos/         repository functions, all take instituteId
-    migrations/        generated SQL (committed)
-    seed/              demo institute, JEE syllabus
-  ai/
-    src/providers/     anthropic.ts, openai.ts, fake.ts (tests)
-    src/onnx/          Layer 2: optional CPU model runner (classlyai grader, reranker)
-    src/llm/           Layer 3: optional provider adapter (off by default)
-    src/scrub.ts       PII scrubber (Layer 3)
-    src/budget.ts      spend cap (Layer 3)
-ml/                    Python, offline retraining (Phase 4); not deployed
-    src/rules/         Layer 1: doubt grouping, priority, matching, signals, spaced repetition
+src/
+  convex/                     backend (Convex functions dir, see convex.json)
+    schema.ts                 all app tables
+    convex.config.ts          components: betterAuth, resend, migrations, rateLimiter
+    auth.ts auth.config.ts auth.constants.ts   Better Auth (template)
+    otp/ email.ts             phone OTP delivery and email senders (template)
+    users/ admin/ organizations/ betterAuth/   template functions
+    model/                    shared server logic, no Convex function exports
+      access.ts               the access guard and role policy (T-015)
+      audit.ts                the only writer of the audit log (T-014)
+      compliance/             compliance profiles: default, IN (T-105)
+      <area>/                 pure business rules per area, with *.test.ts beside them
+    institutes/ batches/ attendance/ tests/ doubts/ homework/ fees/ …   one folder per feature
+    crons.ts                  scheduled jobs
+    http.ts                   HTTP routes: Better Auth, Resend webhook, public report links
+    _generated/               generated by `npx convex dev`; never edit
+  lib/
+    ui/ primitives/           shared UI kit (template)
+    auth/ users/ admin/ organizations/   template UI
+    i18n/                     en + hi dictionaries (T-016)
+    <feature>/                feature components
+  routes/
+    (auth)/                   sign-in, reset password (template)
+    account/ admin/           template pages
+    i/[instituteId]/…         institute pages (planned in T-016)
+  themes/palette.css          colours
+tests/e2e/                    Playwright, against the dev deployment
+ml/                           Python, offline retraining (Phase 4); not deployed
 ```
 
-## Module dependency rules
+## Module rules
 
-- `apps/*` may import `packages/*`. Packages never import apps.
-- `packages/shared` imports nothing internal.
-- `packages/db` imports `shared`. `packages/ai` imports `shared` (not `db`; the API passes data in and persists results).
-- Business rules (grading, marking schemes, fee maths, consent checks) are pure functions in `apps/api/src/services` or `packages/shared`, unit-tested without a database.
+- Feature code goes in its own folders. Don't edit the template's folders unless the change is needed for every feature; the template code came from a jsrepo registry and a re-pull can overwrite it.
+- `src/convex/model/` never exports Convex functions; feature folders do.
+- Pages import types from `#convex/_generated/dataModel` and functions from `#convex/_generated/api`; never redefine backend types in the UI.

@@ -1,6 +1,6 @@
 # 0003. pg-boss on Postgres for background jobs
 
-- Status: accepted
+- Status: superseded by 0012 (2026-12-02)
 - Date: 2026-12-01
 
 ## Context

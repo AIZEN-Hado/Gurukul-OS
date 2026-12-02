@@ -6,7 +6,8 @@ _Overwrite this file at the end of every session. Keep the headings._
 
 - Date: 2026-12-02
 - Agent: claude (Claude Code, owner's laptop)
-- Branch: `feat/sveltekit-convex-stack` (local only, not pushed)
+- Branch: `feat/sveltekit-convex-stack`, pushed to the owner's fork
+- Remotes: `origin` = `metalfingerdev/Gurukul-OS` (the fork, where work is pushed), `upstream` = `AIZEN-Hado/Gurukul-OS` (the original)
 
 ## What I did
 
@@ -17,12 +18,12 @@ _Overwrite this file at the end of every session. Keep the headings._
 
 ## Where I stopped
 
-All checks pass locally (see STATE). The branch is committed but not pushed. No Convex deployment exists yet, so nothing has run against a real backend.
+All checks pass locally (see STATE). The branch is pushed to the fork. No Convex deployment exists yet, so nothing has run against a real backend.
 
 ## Exact next step
 
 1. **Owner:** Q-13. In the repo folder run `npx convex dev --once --configure new --project gurukul-os` yourself (it asks you to log in), then set the dev env vars from `docs/setup/local-development.md`.
-2. **Owner:** push this branch and open a PR so CI runs (T-012). Merge when green.
+2. **Owner:** decide where this branch is merged: into the fork's `main`, or as a PR to `upstream` (`AIZEN-Hado/Gurukul-OS`). CI runs on the PR (T-012). `gh` defaults to `upstream` for PRs since the fork was made.
 3. **Next agent:** T-013 (sign in end to end on the dev deployment), then T-014 (base schema), T-015 (access guard; write the ADR on institutes vs Better Auth organizations first), T-016 (app shell). T-019 can be done any time.
 
 ## Commands to verify

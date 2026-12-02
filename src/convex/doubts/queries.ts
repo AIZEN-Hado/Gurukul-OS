@@ -19,7 +19,10 @@ export const targets = query({
     }
     const sessions = await ctx.db.query("sessions").withIndex("by_batch_start", (q) => q.eq("batchId", batchId).gt("startsAt", from)).take(30);
     for (const s of sessions) out.push({ targetType: "session", targetId: s._id, label: `Class: ${s.subject} (${new Date(s.startsAt).toISOString().slice(0, 10)})` });
-    const topics = await ctx.db.query("topics").withIndex("by_exam_subject", (q) => q.eq("instituteId", undefined)).take(200);
+    const topics = [
+      ...(await ctx.db.query("topics").withIndex("by_exam_subject", (q) => q.eq("instituteId", undefined)).take(300)),
+      ...(await ctx.db.query("topics").withIndex("by_exam_subject", (q) => q.eq("instituteId", batch.instituteId)).take(300)),
+    ].filter((t) => batch.subjects.includes(t.subject));
     for (const t of topics) out.push({ targetType: "topic", targetId: t._id, label: `Topic: ${t.name}` });
     return out;
   },
@@ -83,7 +86,9 @@ export const inbox = query({
       open.push(...(await ctx.db.query("doubts").withIndex("by_batch_status", (q) => q.eq("batchId", batchId).eq("status", status)).take(300)));
     }
     const names = await namesOf(ctx, open.map((d) => d.studentUserId));
-    return groupDoubts(open)
+    const urls = new Map<string, string | null>();
+    for (const d of open) if (d.imageId) urls.set(d.imageId, await ctx.storage.getUrl(d.imageId));
+    const groups = groupDoubts(open)
       .map((g) => ({ ...g, ...priority(g, now) }))
       .sort((a, b) => b.score - a.score)
       .map((g) => ({
@@ -93,7 +98,8 @@ export const inbox = query({
         students: g.students,
         score: g.score,
         reasons: g.reasons,
-        doubts: g.doubts.map((d) => ({ _id: d._id, by: names.get(d.studentUserId)!, bodyMd: d.bodyMd, whatTriedMd: d.whatTriedMd, stillConfused: d.stillConfused })),
+        doubts: g.doubts.map((d) => ({ _id: d._id, by: names.get(d.studentUserId)!, bodyMd: d.bodyMd, whatTriedMd: d.whatTriedMd, stillConfused: d.stillConfused, imageUrl: d.imageId ? urls.get(d.imageId) : null })),
       }));
+    return groups;
   },
 });

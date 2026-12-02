@@ -4,11 +4,9 @@ import type { Doc } from "../_generated/dataModel";
 import { getInInstitute, text } from "../model/access";
 import { requireBatch } from "../model/batches";
 import { isIsoDate } from "../model/compliance";
-import { addDays, isTime, localDay, zonedToUtc } from "../model/time";
+import { generateSessions } from "../model/schedule";
+import { isTime, zonedToUtc } from "../model/time";
 import { sessionMode } from "../model/validators";
-
-/** How far ahead weekly slots are turned into sessions. */
-const WEEKS_AHEAD = 12;
 
 const slot = {
   durationMin: v.number(),
@@ -47,26 +45,7 @@ export const addWeekly = mutation({
     };
     const scheduleId = await ctx.db.insert("schedules", schedule);
 
-    const now = Date.now();
-    const today = localDay(now, institute.timezone).date;
-    for (let i = 0; i < WEEKS_AHEAD * 7; i++) {
-      const date = addDays(today, i);
-      if (new Date(`${date}T00:00:00Z`).getUTCDay() !== args.weekday) continue;
-      const startsAt = zonedToUtc(date, args.startTime, institute.timezone);
-      if (startsAt <= now) continue;
-      await ctx.db.insert("sessions", {
-        instituteId: batch.instituteId,
-        batchId: batch._id,
-        scheduleId,
-        startsAt,
-        durationMin: args.durationMin,
-        subject: checked.subject,
-        educatorUserId: args.educatorUserId,
-        mode: args.mode,
-        location: checked.location,
-        cancelled: false,
-      });
-    }
+    await generateSessions(ctx, (await ctx.db.get("schedules", scheduleId))!, institute.timezone, 0, Date.now());
     return scheduleId;
   },
 });

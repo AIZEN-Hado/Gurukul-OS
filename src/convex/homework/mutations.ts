@@ -4,6 +4,7 @@ import type { Id } from "../_generated/dataModel";
 import { getInInstitute, text } from "../model/access";
 import { requireBatch } from "../model/batches";
 import { grade } from "../model/grading";
+import { checkPhoto } from "../model/photos";
 import { response } from "../model/validators";
 
 const ONE_MARK = { correct: 1, wrong: 0, partial: false };
@@ -43,7 +44,7 @@ export const create = mutation({
         instituteId: instituteId!,
         homeworkId,
         position,
-        question: { type: q.type, stemMd: q.stemMd, options: q.options, answer: q.answer, solutionMd: q.solutionMd },
+        question: { type: q.type, stemMd: q.stemMd, options: q.options, answer: q.answer, solutionMd: q.solutionMd, topicId: q.topicId },
         hints: hints.map((h) => text(h, "Hint", 2000)),
       });
     }
@@ -68,8 +69,8 @@ const studentItem = async (ctx: MutationCtx, instituteId: Id<"institutes">, home
 
 /** Saves an answer (typed, numeric or options). Objective answers are checked at once. */
 export const submit = mutation({
-  args: { instituteId: v.id("institutes"), homeworkItemId: v.id("homeworkItems"), response },
-  handler: async (ctx, { instituteId, homeworkItemId, response }) => {
+  args: { instituteId: v.id("institutes"), homeworkItemId: v.id("homeworkItems"), response, imageId: v.optional(v.id("_storage")) },
+  handler: async (ctx, { instituteId, homeworkItemId, response, imageId }) => {
     const { item, hw, userId } = await studentItem(ctx, instituteId, homeworkItemId);
     const result = grade(item.question.type, item.question.answer, response, ONE_MARK);
     const existing = await ctx.db
@@ -79,6 +80,7 @@ export const submit = mutation({
     const now = Date.now();
     const fields = {
       response: { optionIds: response.optionIds?.slice(0, 8), value: response.value, text: response.text?.slice(0, 5000) },
+      imageId: (await checkPhoto(ctx, imageId)) ?? existing?.imageId,
       submittedAt: now,
       isLate: now > hw.dueAt,
       autoCorrect: result ? result.correct === true : undefined,

@@ -63,13 +63,15 @@ export const column = query({
     const subs = await ctx.db.query("homeworkSubmissions").withIndex("by_item", (q) => q.eq("homeworkItemId", homeworkItemId)).take(500);
     const names = await namesOf(ctx, subs.map((s) => s.studentUserId));
     const items = await ctx.db.query("homeworkItems").withIndex("by_homework", (q) => q.eq("homeworkId", hw._id)).take(50);
+    const urls = new Map<string, string | null>();
+    for (const s of subs) if (s.imageId) urls.set(s.imageId, await ctx.storage.getUrl(s.imageId));
     return {
       homeworkTitle: hw.title,
       itemIds: items.map((i) => i._id),
       question: item.question,
       position: item.position,
       submissions: subs
-        .map((s) => ({ _id: s._id, name: names.get(s.studentUserId)!, response: s.response, isLate: s.isLate, hintsUsed: s.hintsUsed, autoCorrect: s.autoCorrect, educatorMark: s.educatorMark, educatorComment: s.educatorComment }))
+        .map((s) => ({ _id: s._id, name: names.get(s.studentUserId)!, response: s.response, imageUrl: s.imageId ? urls.get(s.imageId) : null, isLate: s.isLate, hintsUsed: s.hintsUsed, autoCorrect: s.autoCorrect, educatorMark: s.educatorMark, educatorComment: s.educatorComment }))
         .sort((a, b) => a.name.localeCompare(b.name)),
     };
   },

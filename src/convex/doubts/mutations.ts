@@ -4,6 +4,7 @@ import type { Id } from "../_generated/dataModel";
 import { getInInstitute, text } from "../model/access";
 import { requireBatch } from "../model/batches";
 import { DAILY_LIMIT, doubtsOfGroup, OPEN_STATUSES, resolveTarget } from "../model/doubts";
+import { checkPhoto } from "../model/photos";
 import { DAY_MS } from "../model/tokens";
 import { doubtTargetType } from "../model/validators";
 
@@ -15,6 +16,7 @@ export const post = mutation({
     targetId: v.string(),
     bodyMd: v.string(),
     whatTriedMd: v.string(),
+    imageId: v.optional(v.id("_storage")),
   },
   handler: async (ctx, args) => {
     const { batch, userId, roles } = await requireBatch(ctx, args.batchId, "read");
@@ -36,6 +38,7 @@ export const post = mutation({
       targetLabel,
       bodyMd: text(args.bodyMd, "Doubt", 3000, 5),
       whatTriedMd: text(args.whatTriedMd, "What you tried", 3000, 5),
+      imageId: await checkPhoto(ctx, args.imageId),
       status: "open",
       supporterCount: 1,
       stillConfused: false,

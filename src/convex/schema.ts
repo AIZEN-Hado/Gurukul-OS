@@ -402,6 +402,7 @@ const schema = defineSchema({
     targetLabel: v.string(), // what the student picked, for the inbox
     bodyMd: v.string(),
     whatTriedMd: v.string(),
+    imageId: v.optional(v.id("_storage")), // a photo of the working, EXIF stripped
     status: doubtStatus,
     supporterCount: v.number(), // the asker plus everyone who said "Me too"
     stillConfused: v.boolean(),
@@ -469,6 +470,7 @@ const schema = defineSchema({
       options: v.optional(v.array(questionOption)),
       answer: answerKey,
       solutionMd: v.optional(v.string()),
+      topicId: v.optional(v.id("topics")),
     }),
     hints: v.array(v.string()), // the hint ladder: unlocked in order, only after an attempt is saved
   }).index("by_homework", ["homeworkId", "position"]),
@@ -479,6 +481,7 @@ const schema = defineSchema({
     homeworkItemId: v.id("homeworkItems"),
     studentUserId: v.string(),
     response,
+    imageId: v.optional(v.id("_storage")),
     submittedAt: v.number(),
     isLate: v.boolean(),
     hintsUsed: v.number(),
@@ -488,6 +491,18 @@ const schema = defineSchema({
     checkedBy: v.optional(v.string()),
   })
     .index("by_item", ["homeworkItemId", "studentUserId"])
+    .index("by_student", ["instituteId", "studentUserId"]),
+
+  /** Read-only weekly report links for parents (F-37). Token stored hashed, 14-day expiry. */
+  reportLinks: defineTable({
+    instituteId: v.id("institutes"),
+    studentUserId: v.string(),
+    tokenHash: v.string(),
+    expiresAt: v.number(),
+    note: v.optional(v.string()), // the educator's optional note
+    createdBy: v.string(),
+  })
+    .index("by_tokenHash", ["tokenHash"])
     .index("by_student", ["instituteId", "studentUserId"]),
 });
 

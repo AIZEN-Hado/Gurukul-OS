@@ -16,7 +16,7 @@
 
   let name = $state("");
   let exam = $state("JEE Main");
-  let subjects = $state("Physics, Chemistry, Maths");
+  let subjects = $state("Physics, Chemistry, Mathematics");
   let error = $state("");
 
   const create = async (e: SubmitEvent) => {

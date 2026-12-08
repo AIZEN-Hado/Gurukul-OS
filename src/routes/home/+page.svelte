@@ -9,6 +9,10 @@
   const auth = useRequireSignIn();
   const me = useQuery(api.profiles.queries.me, () => (auth.isAuthenticated ? {} : "skip"));
 
+  $effect(() => {
+    if (me.data && !me.data.profile) void goto(resolve("/profile"), { replaceState: true });
+  });
+
   let code = $state("");
   const join = (e: SubmitEvent) => {
     e.preventDefault();

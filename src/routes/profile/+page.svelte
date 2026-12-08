@@ -5,6 +5,8 @@
   import { api } from "#convex/_generated/api.js";
   import { useRequireSignIn } from "#lib/auth/requireSignIn.svelte.js";
   import { errorMessage } from "#lib/gurukul/errors.js";
+  import Button from "#lib/ui/Button.svelte";
+  import Field from "#lib/ui/Field.svelte";
 
   const auth = useRequireSignIn();
   const client = useConvexClient();
@@ -18,7 +20,8 @@
 
   $effect(() => {
     if (loaded || !me.data) return;
-    name = me.data.name ?? "";
+    // a new phone sign-up is "named" by its number until they type a name
+    name = /^\+?\d+$/.test(me.data.name ?? "") ? "" : (me.data.name ?? "");
     dateOfBirth = me.data.profile?.dateOfBirth ?? "";
     preferredLocale = me.data.profile?.preferredLocale ?? "en";
     loaded = true;
@@ -39,28 +42,30 @@
 <svelte:head><title>Profile | GurukulOS</title></svelte:head>
 
 <section class="profile">
-  <h1>Your profile</h1>
+  <h1>{me.data?.profile ? "Your profile" : "A few details first"}</h1>
   {#if me.isLoading}
     <p>Loading…</p>
   {:else}
     <form onsubmit={save}>
-      <label>Full name <input bind:value={name} required minlength="2" maxlength="100" /></label>
-      <label>
-        Date of birth
+      <Field label="Full name">
+        <input bind:value={name} required minlength="2" maxlength="100" autocomplete="name" />
+      </Field>
+      <Field
+        label="Date of birth"
+        hint={me.data?.profile
+          ? "Only your institute can correct this."
+          : "Under 18s need a parent's consent. Check it: you can't change it here later."}
+      >
         <input type="date" bind:value={dateOfBirth} required disabled={!!me.data?.profile} />
-      </label>
-      {#if me.data?.profile}
-        <small>Your date of birth can only be corrected by your institute.</small>
-      {/if}
-      <label>
-        Language
+      </Field>
+      <Field label="Language">
         <select bind:value={preferredLocale}>
           <option value="en">English</option>
           <option value="hi">हिन्दी (Hindi)</option>
         </select>
-      </label>
+      </Field>
       {#if error}<p role="alert">{error}</p>{/if}
-      <button type="submit">Save</button>
+      <Button type="submit" variant="primary" block>Save</Button>
     </form>
   {/if}
 </section>
@@ -69,10 +74,13 @@
   @reference 'src/app.css';
 
   section.profile {
-    @apply flex flex-col gap-3 p-4;
+    @apply mx-auto flex w-full max-w-md flex-col gap-3 p-4;
 
+    h1 {
+      @apply text-xl font-bold;
+    }
     form {
-      @apply flex max-w-md flex-col gap-2;
+      @apply flex flex-col gap-3;
     }
   }
 </style>

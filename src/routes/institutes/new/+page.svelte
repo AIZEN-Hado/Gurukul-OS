@@ -1,13 +1,17 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
   import { resolve } from "$app/paths";
-  import { useConvexClient } from "convex-svelte";
+  import { useConvexClient, useQuery } from "convex-svelte";
   import { api } from "#convex/_generated/api.js";
   import { useRequireSignIn } from "#lib/auth/requireSignIn.svelte.js";
   import { errorMessage } from "#lib/gurukul/errors.js";
 
-  useRequireSignIn();
+  const auth = useRequireSignIn();
   const client = useConvexClient();
+  const me = useQuery(api.profiles.queries.me, () => (auth.isAuthenticated ? {} : "skip"));
+  $effect(() => {
+    if (me.data && !me.data.profile) void goto(resolve("/profile"), { replaceState: true });
+  });
 
   let name = $state("");
   let country = $state("IN");

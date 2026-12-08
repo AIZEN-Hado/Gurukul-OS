@@ -61,15 +61,32 @@ export const results = query({
       }))
       .sort((a, b) => a.rank - b.rank);
 
+    const tqs = await ctx.db.query("testQuestions").withIndex("by_test", (q) => q.eq("testId", testId)).take(300);
+    const stats = new Map(tqs.map((tq) => [tq._id, { correct: 0, wrong: 0 }]));
     const pending = [];
     for (const a of attempts) {
       const answers = await ctx.db.query("attemptAnswers").withIndex("by_attempt", (q) => q.eq("attemptId", a._id)).take(300);
+      for (const ans of answers) {
+        const stat = stats.get(ans.testQuestionId);
+        if (stat && ans.isCorrect === true) stat.correct++;
+        else if (stat && ans.isCorrect === false) stat.wrong++;
+      }
       for (const ans of answers.filter((x) => !x.graded && x.response.text?.trim())) {
         const tq = (await ctx.db.get("testQuestions", ans.testQuestionId))!;
         pending.push({ attemptAnswerId: ans._id, studentName: names.get(a.studentUserId)!, stemMd: tq.snapshot!.stemMd, rubric: tq.snapshot!.answer.rubric, text: ans.response.text!, max: tq.marks.correct });
       }
     }
-    return { rows, pending };
+    const questions = tqs
+      .filter((tq) => tq.snapshot)
+      .map((tq) => ({
+        testQuestionId: tq._id,
+        stemMd: tq.snapshot!.stemMd,
+        type: tq.snapshot!.type,
+        answer: tq.snapshot!.answer,
+        ...stats.get(tq._id)!,
+        skipped: attempts.length - stats.get(tq._id)!.correct - stats.get(tq._id)!.wrong,
+      }));
+    return { rows, pending, questions };
   },
 });
 

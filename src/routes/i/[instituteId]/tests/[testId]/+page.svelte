@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MathText from "#lib/gurukul/MathText.svelte";
   import { page } from "$app/state";
   import { resolve } from "$app/paths";
   import { useConvexClient, useQuery } from "convex-svelte";
@@ -25,6 +26,16 @@
   let section = $state("Section 1");
   let message = $state("");
   let given = $state<Record<string, string>>({});
+  let keys = $state<Record<string, string>>({});
+
+  // "a, c" for options, a number otherwise
+  const fixKey = (testQuestionId: Id<"testQuestions">, type: string, old: { tolerance?: number }) => {
+    const raw = (keys[testQuestionId] ?? "").trim();
+    const answer = type.startsWith("mcq")
+      ? { optionIds: raw.toLowerCase().split(/[\s,;]+/).filter(Boolean) }
+      : { value: Number(raw), tolerance: old.tolerance };
+    if (raw) void run(() => client.mutation(api.attempts.mutations.fixKey, { instituteId: inst.id, testQuestionId, answer }));
+  };
 
   const run = async (fn: () => Promise<unknown>) => {
     message = "";
@@ -92,12 +103,32 @@
       </tbody>
     </table>
 
+    {#if results.data?.rows.length}
+      <h2>By question</h2>
+      <ol>
+        {#each results.data.questions as q (q.testQuestionId)}
+          <li>
+            <MathText text={q.stemMd} />
+            <p>{q.correct} right · {q.wrong} wrong · {q.skipped} skipped or unmarked</p>
+            {#if q.type !== "short_answer"}
+              <details>
+                <summary>Correct the answer key</summary>
+                <p>Now: {q.answer.optionIds?.join(", ") ?? q.answer.value}. Everyone is re-marked.</p>
+                <label>New answer <input bind:value={keys[q.testQuestionId]} /></label>
+                <button onclick={() => fixKey(q.testQuestionId, q.type, q.answer)}>Re-mark</button>
+              </details>
+            {/if}
+          </li>
+        {/each}
+      </ol>
+    {/if}
+
     {#if results.data?.pending.length}
       <h2>Short answers to mark</h2>
       {#each results.data.pending as p (p.attemptAnswerId)}
         <article>
-          <p><strong>{p.stemMd.slice(0, 120)}</strong></p>
-          <p>Looking for: {p.rubric}</p>
+          <p><strong><MathText text={p.stemMd} /></strong></p>
+          <p>Looking for: <MathText text={p.rubric ?? ""} /></p>
           <p>{p.studentName}: {p.text}</p>
           <label>Marks (up to {p.max}) <input type="number" step="any" bind:value={given[p.attemptAnswerId]} /></label>
           <button onclick={() => run(() => client.mutation(api.attempts.mutations.gradeShortAnswer, { instituteId: inst.id, attemptAnswerId: p.attemptAnswerId, marks: Number(given[p.attemptAnswerId]) }))}>Save marks</button>
@@ -114,7 +145,7 @@
       {#if mine.data.questions[0]?.result}
         <ol>
           {#each mine.data.questions as q (q.testQuestionId)}
-            <li>{q.stemMd.slice(0, 100)}: {q.result?.marks ?? "waiting for marking"} marks{q.result?.solutionMd ? ` · ${q.result.solutionMd}` : ""}</li>
+            <li><MathText text={q.stemMd} />: {q.result?.marks ?? "waiting for marking"} marks{#if q.result?.solutionMd} · <MathText text={q.result.solutionMd} />{/if}</li>
           {/each}
         </ol>
       {/if}

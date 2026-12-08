@@ -60,3 +60,7 @@ Format:
 - Did: Remaining buildable work: syllabus seed and topics, topic mastery, parent reports with public links, photos, timetable cron, owner metrics. Opened PR #1 on AIZEN-Hado/Gurukul-OS.
 - Tasks: T-106, T-309, T-312, T-117 done; T-307, T-401 mostly done.
 - Next: Q-13 Convex deployment, T-023, the test tasks (T-022, T-024, T-313). Phase 4 retraining and most of Phase 5 wait on data and owner decisions.
+
+## 2026-12-08 · claude
+
+First run on a real Convex deployment (project `gurukul-os`, team `guccigang`): schema and functions deployed unchanged, main flows passed. Added KaTeX, key correction, per-question results, CSV question import, erasure, web manifest, narrow-screen fix. Vercel waits on the owner's login (Q-18).

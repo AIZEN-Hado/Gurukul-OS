@@ -44,7 +44,7 @@ Blocks: going live.
 
 **Q-12 · open · Brand.** Logo, colours and app icon. Placeholders are fine until launch. Blocks: nothing.
 
-**Q-13 · open · Convex account and dev deployment.** Sign up at convex.dev, then in the repo folder run `npx convex dev --once --configure new --project gurukul-os` yourself (it asks you to log in, so an agent can't run it). Then set the dev env vars in `docs/setup/local-development.md`. Blocks: T-013, and through it all backend work (T-014 onward), because new Convex functions only get their types once a deployment exists.
+**Q-13 · resolved 2026-12-08: the laptop was already logged in; project `gurukul-os` created in team `guccigang` · Convex account and dev deployment.** Sign up at convex.dev, then in the repo folder run `npx convex dev --once --configure new --project gurukul-os` yourself (it asks you to log in, so an agent can't run it). Then set the dev env vars in `docs/setup/local-development.md`. Blocks: T-013, and through it all backend work (T-014 onward), because new Convex functions only get their types once a deployment exists.
 
 **Q-14 · open · Vercel and the budget.** Create a Vercel account linked to GitHub (owner checklist Step 4). Vercel's free Hobby plan is for non-commercial use, so a paid pilot likely needs Vercel Pro, and later Convex's paid plan; together that may pass the $30 a month target in AGENTS.md rule 11. Check current prices and decide the budget before the paid pilot. Blocks: T-017.
 
@@ -53,3 +53,5 @@ Blocks: going live.
 **Q-16 · open · Where encrypted backups are kept.** The nightly `npx convex export` (T-018) is encrypted with your `age` public key before it leaves the job. Decide where the encrypted files are kept for 30 days: for example a private storage bucket you own, or GitHub Actions artifacts (these are visible to anyone who can see the repo's Actions, so only encrypted files may go there). Convex's paid plan also has dashboard backups. Blocks: T-018.
 
 **Q-17 · open · SMS for phone sign-in.** In development the codes print to the Convex logs. Before anyone else tests, set up textbee (an Android phone with a SIM sends the SMS); for scale, register the sender id `GURUKU` and the message template on DLT for Fast2SMS. Steps: `docs/dev/06-phone-otp.md`. Blocks: T-017 once others test; going live.
+
+**Q-18 · open · Vercel login.** In the repo folder run `npx vercel login` and finish it in the browser, then tell any agent. The agent can then create the Vercel project, make the Convex deploy key, set the settings and deploy. Blocks: T-017.

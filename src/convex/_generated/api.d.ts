@@ -94,6 +94,7 @@ import type * as otp_send from "../otp/send.js";
 import type * as otp_truecaller from "../otp/truecaller.js";
 import type * as otp_types from "../otp/types.js";
 import type * as photos_mutations from "../photos/mutations.js";
+import type * as privacy_internal from "../privacy/internal.js";
 import type * as privacy_mutations from "../privacy/mutations.js";
 import type * as privacy_queries from "../privacy/queries.js";
 import type * as profiles_mutations from "../profiles/mutations.js";
@@ -209,6 +210,7 @@ declare const fullApi: ApiFromModules<{
   "otp/truecaller": typeof otp_truecaller;
   "otp/types": typeof otp_types;
   "photos/mutations": typeof photos_mutations;
+  "privacy/internal": typeof privacy_internal;
   "privacy/mutations": typeof privacy_mutations;
   "privacy/queries": typeof privacy_queries;
   "profiles/mutations": typeof profiles_mutations;

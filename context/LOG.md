@@ -70,3 +70,5 @@ PR #2 merged. The production deploy was denied by the permission check; Convex p
 Planned the visual design with the owner and built T-025, the calm style (ADR-0014). PR open, awaiting approval of the look.
 
 Owner approved: merged PR #3 and deployed staging to https://gurukul-os.vercel.app (Convex production `reminiscent-rooster-651`).
+
+Owner set up textbee on staging; a 401 was traced to the API key and fixed. Console codes are off.

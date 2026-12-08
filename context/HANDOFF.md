@@ -19,7 +19,7 @@ Staging is live. Checked: home, sign-in page in a browser without errors, and th
 
 ## Exact next step
 
-1. Owner signs in at https://gurukul-os.vercel.app/signin. The code is in the Convex logs: `npx convex logs --prod`.
+1. Staging sign-in now sends real SMS through textbee (set by the owner 2026-12-08; an earlier 401 was a wrong API key). Confirm with the owner that a full sign-in worked.
 2. Design: T-026 (shell and navigation: staff tabs Today, Batches, Homework, Tests; student Today, Homework, Tests, Doubts; parent Today, Progress, Fees, Announcements; the rest in "More") and T-027, then show screenshots.
 
 ## How to deploy again
@@ -41,7 +41,7 @@ pnpm check && npx tsc -p src/convex --noEmit && pnpm test && pnpm build
 ## Gotchas
 
 - The repo is **public**. Never commit `.env.local` or any key.
-- **Staging prints sign-in codes to logs** (`OTP_ALLOW_CONSOLE`). Remove before anyone but the owner tests (Q-20).
+- Phone sign-in failures show in `npx convex logs --prod` as `[otp] no channel delivered`.
 - If a plain push to GitHub fails on this laptop: `GIT_SSH_COMMAND="ssh -B wlo1" git push ssh://git@ssh.github.com:443/<owner>/Gurukul-OS.git <branch>`.
 - There is no system Chromium; `nix shell nixpkgs#chromium` gives one.
 - Don't build any student-facing AI (ADR-0010). No AI trailers in commits or PRs.

@@ -27,6 +27,21 @@
 		--tw-ring-color: var(--color-primary);
 		border-color: var(--color-primary);
 	}
+	/* Elements with no class of their own (pages not designed yet) must still look pressable */
+	a:not([class]) {
+		color: var(--color-primary);
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+	button:not([class]) {
+		min-height: 2.75rem;
+		align-self: flex-start;
+		padding-inline: 1rem;
+		border: 1px solid var(--color-border);
+		border-radius: 0.5rem;
+		background-color: var(--color-foreground);
+		font-weight: 600;
+	}
 	body {
 		background-color: var(--color-midground);
 		color: var(--color-text);

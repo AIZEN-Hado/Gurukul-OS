@@ -17,6 +17,7 @@ One file per decision: `NNNN-short-title.md`. Read the relevant ADRs before chan
 | [0011](0011-universal-compliance-regional-modules.md) | Universal privacy core + regional modules (India DPDP first) | accepted |
 | [0012](0012-sveltekit-convex-better-auth-stack.md) | Owner's template: SvelteKit + Convex + Better Auth, on Vercel | accepted |
 | [0013](0013-institutes-own-tables.md) | Institutes, memberships and invites are GurukulOS tables, not Better Auth organizations | accepted |
+| [0014](0014-calm-visual-style.md) | One calm visual style everywhere: 1px borders, no hard shadows | accepted |
 
 ## Template
 

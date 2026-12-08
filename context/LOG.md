@@ -66,3 +66,5 @@ Format:
 First run on a real Convex deployment (project `gurukul-os`, team `guccigang`): schema and functions deployed unchanged, main flows passed. Added KaTeX, key correction, per-question results, CSV question import, erasure, web manifest, narrow-screen fix. Vercel waits on the owner's login (Q-18).
 
 PR #2 merged. The production deploy was denied by the permission check; Convex production is untouched (Q-19).
+
+Planned the visual design with the owner and built T-025, the calm style (ADR-0014). PR open, awaiting approval of the look.

@@ -347,7 +347,7 @@
 				</Avatar.Fallback>
 			</Avatar.Root>
 			<div class="flex min-w-0 flex-1 flex-col gap-1">
-				<h2 class="text-xl font-extrabold truncate">{organization.name}</h2>
+				<h2 class="text-xl font-bold truncate">{organization.name}</h2>
 				<p class="text-text-muted truncate text-sm">{organization.slug}</p>
 				<div class="text-text-muted flex items-center gap-1 text-xs">
 					<span class="shrink-0">Organization ID</span>
@@ -365,7 +365,7 @@
 
 		<!-- Profile -->
 		<section class="panel border-border-muted flex flex-col gap-4 border p-4">
-			<h3 class="font-extrabold">Profile</h3>
+			<h3 class="font-bold">Profile</h3>
 			<div class="flex items-center gap-4">
 				<ImageCropper.Root bind:src={cropSrc} accept="image/*" onCropped={handleCropped}>
 					<!-- Unusable while a logo uploads, so uploads don't overlap -->
@@ -481,7 +481,7 @@
 		<!-- Members -->
 		<section class="panel border-border-muted flex flex-col gap-3 border p-4">
 			<div class="flex items-center justify-between gap-3">
-				<h3 class="font-extrabold">Members</h3>
+				<h3 class="font-bold">Members</h3>
 				<button type="button" class="button button-sm tone-raised gap-2" onclick={openAdd}>
 					<PlusIcon class="size-4" aria-hidden="true" />
 					Add member

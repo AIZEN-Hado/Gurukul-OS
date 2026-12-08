@@ -311,7 +311,7 @@
 		<div class="flex w-full">
 			<Tabs.Content value="general" class="w-ful flex h-full flex-col">
 				<div class="h-full">
-					<h6 class=" font-extrabold pb-6 text-left">General settings</h6>
+					<h6 class=" font-bold pb-6 text-left">General settings</h6>
 					<GeneralSettings {initialData} />
 				</div>
 				<div>
@@ -322,11 +322,11 @@
 
 			{#if isOwnerOrAdmin}
 				<Tabs.Content value="members">
-					<h6 class="font-extrabold pb-6 text-left">Members</h6>
+					<h6 class="font-bold pb-6 text-left">Members</h6>
 					<MembersAndInvitations {initialData} />
 				</Tabs.Content>
 				<Tabs.Content value="billing">
-					<h6 class="font-extrabold pb-6 text-left">Billing</h6>
+					<h6 class="font-bold pb-6 text-left">Billing</h6>
 				</Tabs.Content>
 			{/if}
 		</div>
@@ -343,7 +343,7 @@
 				class="bg-midground sm:bg-border-muted relative h-full w-1/2 p-2"
 				class:hidden={closingFromContent}
 			>
-				<div class="text-lg font-extrabold px-3 pt-3 pb-8">Organization settings</div>
+				<div class="text-lg font-bold px-3 pt-3 pb-8">Organization settings</div>
 				<!-- Close button (close entire modal) shown on list view for ideal fade-out -->
 				<button
 					class="ring-offset-background focus:ring-border hover:bg-border-muted rounded-lg absolute top-5 right-4 z-10 p-2 opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
@@ -392,16 +392,16 @@
 
 				{#if activeMobileTab === 'general'}
 					<div class="h-full">
-						<h6 class="font-extrabold pb-12 pl-10">General settings</h6>
+						<h6 class="font-bold pb-12 pl-10">General settings</h6>
 						<GeneralSettings {initialData} />
 					</div>
 					<DeleteOrganization {onSuccessfulDelete} {initialData} />
 					<LeaveOrganization {initialData} />
 				{:else if activeMobileTab === 'members'}
-					<h6 class="font-extrabold pb-6 pl-10">Members</h6>
+					<h6 class="font-bold pb-6 pl-10">Members</h6>
 					<MembersAndInvitations {initialData} />
 				{:else if activeMobileTab === 'billing'}
-					<h6 class="font-extrabold pb-6 pl-10">Billing</h6>
+					<h6 class="font-bold pb-6 pl-10">Billing</h6>
 				{/if}
 			</div>
 		</div>

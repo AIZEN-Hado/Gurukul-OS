@@ -272,7 +272,7 @@
 	}
 	.picture :global(.photo) {
 		--fill: var(--color-secondary);
-		@apply edge-flat relative grid size-20 place-items-center overflow-hidden rounded-full bg-secondary text-3xl font-extrabold text-on-secondary;
+		@apply edge-flat relative grid size-20 place-items-center overflow-hidden rounded-full bg-secondary text-3xl font-bold text-on-secondary;
 	}
 	.picture :global(.fit) {
 		@apply size-full object-cover;

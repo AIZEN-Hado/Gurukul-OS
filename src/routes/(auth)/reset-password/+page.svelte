@@ -103,7 +103,7 @@
 <div class="flex h-screen w-full flex-col items-center justify-center">
 	<div class="flex h-full w-full max-w-md flex-col p-8">
 		<div class="mb-4">
-			<h1 class="w-full text-left text-lg leading-8 font-extrabold">
+			<h1 class="w-full text-left text-lg leading-8 font-bold">
 				{resetState === 'valid-token' ? 'Reset your password' : 'Invalid or Expired Link'}
 			</h1>
 			{#if resetState === 'valid-token'}

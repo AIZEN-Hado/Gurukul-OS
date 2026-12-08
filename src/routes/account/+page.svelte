@@ -94,7 +94,7 @@
     @apply mx-auto flex w-full max-w-xl flex-col gap-3 p-4;
   }
   .title {
-    @apply text-2xl font-extrabold;
+    @apply text-2xl font-bold;
   }
   .who {
     --fill: var(--color-foreground);
@@ -103,7 +103,7 @@
   .who :global(.photo),
   .photo {
     --fill: var(--color-secondary);
-    @apply edge-flat relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary text-xl font-extrabold text-on-secondary;
+    @apply edge-flat relative grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-secondary text-xl font-bold text-on-secondary;
   }
   .who :global(.fit) {
     @apply size-full object-cover;

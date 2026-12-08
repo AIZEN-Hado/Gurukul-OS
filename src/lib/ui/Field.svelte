@@ -41,7 +41,7 @@
     @apply flex flex-col gap-1;
   }
   .caption {
-    @apply text-sm font-bold;
+    @apply text-sm font-semibold;
   }
   .hint {
     @apply text-xs text-text-muted;
@@ -53,7 +53,7 @@
   .field :global(select),
   .field :global(textarea) {
     --fill: var(--color-foreground);
-    @apply edge-flat min-h-11 w-full rounded-lg bg-foreground px-3 py-2 text-text;
+    @apply edge-flat min-h-11 w-full rounded-lg border-border bg-foreground px-3 py-2 text-text;
   }
   .field :global(textarea) {
     @apply min-h-20;

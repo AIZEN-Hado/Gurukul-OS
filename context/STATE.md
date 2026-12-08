@@ -14,6 +14,10 @@ _Last updated: 2026-12-08 by claude (first real backend run, gaps closed, deploy
 - Planning docs updated for the new stack: ADR-0012 (supersedes 0001, 0002, 0003, 0009), AGENTS.md, architecture, implementation, setup, prompts, subagents (`backend-engineer`, `web-engineer`, `qa-reviewer`).
 - `MIGRATION_TASKS.md`: SvelteKit 3 review items inherited from the template (T-019).
 
+## Visual design
+
+In progress (ADR-0014). T-025 (calm style) is on `design/foundation`, awaiting approval. GurukulOS pages are still plain.
+
 ## What works
 
 Checked on 2026-12-08:

@@ -147,24 +147,22 @@ New Convex files only appear in `api.*` types after `npx convex dev` (or `npx co
 
 ## 5. Code conventions (from the template)
 
-**UI for now (owner, 2026-12-02): no visual design yet.** GurukulOS pages are plain semantic HTML that works (forms, lists, links), with no look of their own. Only the template's sign-in, account and admin pages keep their styling. When a page needs CSS, write it the way the owner's webapp does:
+**UI (owner, 2026-12-08): one calm style everywhere (ADR-0014).** 1px borders, no hard shadows, soft shadow only on floating layers, system font, headings bold or semibold. Write component CSS the way the owner's webapp does:
 
 - one `<style lang="postcss">` per component, starting with `@reference 'src/app.css';`
 - **one root selector written as element + class** (`section.batches`, `form.join`), with every other rule nested inside it
-- short `@apply` lines, layout only for now (flex, grid, gap, padding, width)
+- short `@apply` lines
 - never name a class after a Tailwind utility (`title`, `grid`, `panel`, `block`, `rail`): Tailwind would apply the utility to it
 - elements a Bits UI component renders go in a `:global { ... }` block
 
-The palette and kit rules below apply when the design pass starts.
-
 - **Formatting is 2 spaces and double quotes** (`.prettierrc`). Some template files still use tabs and single quotes; keep a file's existing style for small edits and never reformat files you aren't changing. New and rewritten files use the `.prettierrc` style.
-- **The UI uses the template palette and Bits UI.** Colours come from `src/themes/palette.css` only: layers `background` (darkest) < `midground` < `foreground` (lightest), plus `text`, `text-muted`, `primary`, `secondary`, `on-secondary`, `danger`, `warning`, `success`, `info`, `border`. Never reorder the layers. Light only: there is no dark mode. Build screens from `src/lib/ui` and the Bits wrappers in `src/lib/primitives/ui`. Borders and hard shadows are never black: use the `edge`, `edge-flat` and `edge-press` utilities in `src/app.css` and set `--fill` to the element's own background.
+- **The UI uses the template palette and Bits UI.** Colours come from `src/themes/palette.css` only: layers `background` (darkest) < `midground` < `foreground` (lightest), plus `text`, `text-muted`, `primary`, `secondary`, `on-secondary`, `danger`, `warning`, `success`, `info`, `border`. Never reorder the layers. Light only: there is no dark mode. Build screens from `src/lib/ui` and the Bits wrappers in `src/lib/primitives/ui`. Borders are never black and there are no hard shadows: use the `edge`, `edge-flat` and `edge-press` utilities in `src/app.css` and set `--fill` to the element's own background.
 - **Skeleton's class and colour names are gone** (`btn`, `preset-*`, `surface-*-*`, `h1`-`h6`, `badge`, `card`, `input`, ...). Use `src/lib/ui` components first. For elements that can't be one (triggers, links, native controls) `src/app.css` has `button`, `tone-*`, `tag`, `panel`, `control`, `field-label`, `data-table`, `bone`.
 - **No long Tailwind class lists inline.** Give the element a short semantic class and put the Tailwind in the component's `<style lang="postcss">` block with `@reference 'src/app.css';` and `@apply`. One or two layout utilities in markup are fine.
 - **Routes are private by default.** Add a route to `isPublic` in `src/hooks.server.ts` only if it is meant for signed-out visitors. A private page opened by client-side navigation also calls `useRequireSignIn()` (`src/lib/auth/requireSignIn.svelte.ts`). Route checks are UX; the Convex function check is security.
 - **Bounded reads through indexes.** `.withIndex(...)` and `.take(n)` or `.paginate()`, never `.filter` scans or `.collect()` on tables that grow.
 - **Phone first.** Every screen works at 360px wide on a cheap Android phone over slow 4G, and on desktop. Loading, empty and error states everywhere.
-- **All user-facing text goes through i18n** (`src/lib/i18n/`, from T-016) so Hindi can be added.
+- **All user-facing text will go through i18n** (`src/lib/i18n/`, T-021, not built yet) so Hindi can be added.
 - **India specifics.** Phone sign-in is `+91` OTP. In dev use the `console` channel (`OTP_ALLOW_CONSOLE=true`, never in production): the code appears in `npx convex logs`. Phone-only users have a placeholder `...@phone.invalid` email; never mail it (`src/convex/email.ts` skips them). Until a domain is verified in Resend, mail only reaches the Resend account owner.
 
 ## 6. Skills

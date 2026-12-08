@@ -60,9 +60,9 @@
     @apply flex min-h-dvh flex-col bg-midground text-text;
   }
   .header {
-    @apply flex min-w-0 items-center justify-between gap-2 border-b-2 border-border-muted bg-foreground p-3 sm:gap-5 sm:p-4;
+    @apply flex min-w-0 items-center justify-between gap-2 border-b border-border-muted bg-foreground p-3 sm:gap-5 sm:p-4;
   }
   .brand {
-    @apply mr-auto min-w-0 truncate text-xl font-extrabold text-primary sm:text-2xl;
+    @apply mr-auto min-w-0 truncate text-xl font-bold text-primary sm:text-2xl;
   }
 </style>

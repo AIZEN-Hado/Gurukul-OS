@@ -29,7 +29,7 @@ The stack changed to the owner's SvelteKit + Convex + Better Auth template on 20
 | T-014 | Base schema: `institutes`, `memberships`, `profiles`, `auditLog`; the audit helper | T-013 | done (2026-12-02; built before T-013 with the stopgap `api.d.ts` script, see HANDOFF) |
 | T-015 | Tenancy and roles: the access guard and role policy | T-014 | done (2026-12-02, ADR-0013) |
 | T-016 | App shell: home, navigation, institute switcher, profile completion | T-014 | done (2026-12-02; i18n → T-021, KaTeX → T-201, PWA and CSP → T-020) |
-| T-017 | Staging deploy on Vercel + Convex | T-012, T-013 | blocked: Q-18 |
+| T-017 | Staging deploy on Vercel + Convex | T-012, T-013 | blocked: Q-18, Q-19 |
 | T-018 | Nightly encrypted Convex exports, with a restore drill | T-017 | blocked: Q-16 |
 | T-019 | Work through `MIGRATION_TASKS.md` (SvelteKit 3 review items inherited from the template), then delete it | T-011 | done (2026-12-08; the flagged patterns were already gone, file deleted) |
 | T-020 | PWA (manifest, icons, service worker) and a Content Security Policy (`kit.csp`), tested on staging | T-017 | partly done (2026-12-08): manifest and icon. Service worker and CSP still to do, test on staging |

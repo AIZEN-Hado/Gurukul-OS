@@ -4,7 +4,7 @@ _Last updated: 2026-12-08 by claude (first real backend run, gaps closed, deploy
 
 ## Phase
 
-**Phases 0 to 3 are built and run on the Convex dev deployment. The public site is not up yet:** it waits on the owner's Vercel login (Q-18).
+**Phases 0 to 3 are built and run on the Convex dev deployment. The public site is not up yet:** it waits on the owner's Vercel login (Q-18) and approval of the production deploy (Q-19). PR #2 is merged into `main`.
 
 ## What exists
 

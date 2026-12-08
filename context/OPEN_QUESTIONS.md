@@ -55,3 +55,5 @@ Blocks: going live.
 **Q-17 · open · SMS for phone sign-in.** In development the codes print to the Convex logs. Before anyone else tests, set up textbee (an Android phone with a SIM sends the SMS); for scale, register the sender id `GURUKU` and the message template on DLT for Fast2SMS. Steps: `docs/dev/06-phone-otp.md`. Blocks: T-017 once others test; going live.
 
 **Q-18 · open · Vercel login.** In the repo folder run `npx vercel login` and finish it in the browser, then tell any agent. The agent can then create the Vercel project, make the Convex deploy key, set the settings and deploy. Blocks: T-017.
+
+**Q-19 · open · Approve the production deploy.** An agent's `npx convex deploy` was denied by the permission check on 2026-12-08. Either run it yourself in the repo folder (`npx convex deploy`) or allow it when asked. It publishes the backend to the Convex production slot, used as staging. Blocks: T-017.

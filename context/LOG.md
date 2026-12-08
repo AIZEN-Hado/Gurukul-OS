@@ -72,3 +72,5 @@ Planned the visual design with the owner and built T-025, the calm style (ADR-00
 Owner approved: merged PR #3 and deployed staging to https://gurukul-os.vercel.app (Convex production `reminiscent-rooster-651`).
 
 Owner set up textbee on staging; a 401 was traced to the API key and fixed. Console codes are off.
+
+Airtel was blocking the textbee OTP text; reworded it as in dukaan.

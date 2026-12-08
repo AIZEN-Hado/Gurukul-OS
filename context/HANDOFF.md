@@ -41,6 +41,7 @@ pnpm check && npx tsc -p src/convex --noEmit && pnpm test && pnpm build
 ## Gotchas
 
 - The repo is **public**. Never commit `.env.local` or any key.
+- The textbee SMS wording avoids bank-OTP phrasing because Airtel drops it; keep it that way. A DLT template (Fast2SMS) is separate.
 - Phone sign-in failures show in `npx convex logs --prod` as `[otp] no channel delivered`.
 - If a plain push to GitHub fails on this laptop: `GIT_SSH_COMMAND="ssh -B wlo1" git push ssh://git@ssh.github.com:443/<owner>/Gurukul-OS.git <branch>`.
 - There is no system Chromium; `nix shell nixpkgs#chromium` gives one.

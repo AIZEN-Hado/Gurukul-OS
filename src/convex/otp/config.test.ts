@@ -26,11 +26,13 @@ describe('getChannelOrder', () => {
 });
 
 describe('renderOtpSms', () => {
-	// The text has to match the DLT template exactly, with the code as the leading variable
-	it('starts with the code and names the app', () => {
+	// Airtel drops texts from an ordinary SIM that read like a bank OTP
+	it('carries the code and app name without looking like a bank OTP', () => {
 		const text = renderOtpSms('123456');
-		expect(text.startsWith('123456 is your ')).toBe(true);
+		expect(text).toContain('123456');
 		expect(text).toContain(AUTH_CONSTANTS.brandName ?? 'GurukulOS');
+		expect(text.startsWith('123456')).toBe(false);
+		expect(text).not.toMatch(/otp|login code|do not share/i);
 	});
 });
 

@@ -490,7 +490,7 @@
 		@apply mx-auto flex h-full w-full max-w-md flex-col justify-center gap-2 p-4 pb-8;
 	}
 	.title {
-		@apply text-2xl leading-tight font-extrabold;
+		@apply text-2xl leading-tight font-bold;
 	}
 	.muted {
 		@apply text-sm text-text-muted;

@@ -14,7 +14,7 @@
 
   .pill {
     --fill: var(--color-foreground);
-    @apply edge-flat inline-flex items-center rounded-full bg-foreground px-2 text-xs font-bold;
+    @apply edge-flat inline-flex items-center rounded-full bg-foreground px-2 text-xs font-semibold;
   }
   .ok {
     --fill: var(--color-success);

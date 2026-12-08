@@ -130,7 +130,7 @@
   }
   :global(.ui-avatar) {
     --fill: var(--color-secondary);
-    @apply edge-flat relative grid size-9 place-items-center overflow-hidden rounded-full bg-secondary text-sm font-extrabold text-on-secondary;
+    @apply edge-flat relative grid size-9 place-items-center overflow-hidden rounded-full bg-secondary text-sm font-bold text-on-secondary;
   }
   :global(.ui-avatar.big) {
     @apply size-12 shrink-0;
@@ -143,7 +143,7 @@
   }
   :global(.ui-account-menu) {
     --fill: var(--color-foreground);
-    @apply edge z-30 flex w-72 max-w-[calc(100vw-1rem)] flex-col gap-1 rounded-xl bg-foreground p-2 text-text;
+    @apply edge shadow-lg z-30 flex w-72 max-w-[calc(100vw-1rem)] flex-col gap-1 rounded-xl bg-foreground p-2 text-text;
   }
   :global(.ui-account-menu .who:hover),
   :global(.ui-account-menu .item:hover) {

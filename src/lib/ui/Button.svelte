@@ -56,23 +56,24 @@
 
   .ui-button {
     --fill: var(--color-foreground);
-    @apply edge edge-press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-foreground px-4 font-bold disabled:opacity-50;
+    @apply edge edge-press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-foreground px-4 font-semibold disabled:opacity-50;
+    border-color: var(--color-border);
   }
   .primary {
     --fill: var(--color-primary);
-    @apply bg-primary text-foreground;
+    @apply border-primary bg-primary text-foreground;
   }
   .accent {
     --fill: var(--color-secondary);
-    @apply bg-secondary text-on-secondary;
+    @apply border-secondary bg-secondary text-on-secondary;
   }
   .success {
     --fill: var(--color-success);
-    @apply bg-success text-foreground;
+    @apply border-success bg-success text-foreground;
   }
   .danger {
     --fill: var(--color-danger);
-    @apply bg-danger text-foreground;
+    @apply border-danger bg-danger text-foreground;
   }
   .block {
     @apply flex w-full;

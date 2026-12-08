@@ -6,18 +6,22 @@ _Overwrite this file at the end of every session. Keep the headings._
 
 - Date: 2026-12-08
 - Agent: claude (Claude Code, owner's laptop)
-- Branch: `main`. PR #2 (`feat/complete-and-deploy`) passed CI and was squash-merged into `AIZEN-Hado/Gurukul-OS`.
+- Branch: `design/foundation` (PR open to `AIZEN-Hado/Gurukul-OS`, not merged)
 
 ## What I did
 
-- Created the Convex project `gurukul-os` (team `guccigang`) and ran the app against it for the first time. Set the dev env vars and seeded the syllabus.
-- Fixed sideways scrolling on narrow phones. Added math rendering (KaTeX), answer-key correction with re-marking, per-question results, CSV question import, erasure of a person's records, and a web manifest.
+- Owner approved a visual design plan: calm style everywhere (ADR-0014), placeholder brand, Hindi text later. Tasks T-025 to T-031.
+- Built T-025: restyled the utilities, the UI kit and the template pages. GurukulOS pages themselves are still unstyled.
 
 ## Where I stopped
 
-The site is not on Vercel and Convex production is empty. Two things block it: no Vercel login (Q-18), and `npx convex deploy` was denied by Claude Code's auto-mode permission check, so the owner has to approve it or run it. Don't work around that denial.
+Waiting for the owner to approve the look from screenshots. Then merge the PR and do T-026 (shell and navigation: staff tabs Today, Batches, Homework, Tests; student Today, Homework, Tests, Doubts; parent Today, Progress, Fees, Announcements; the rest in "More") and T-027, and show screenshots again.
 
-## Exact next step (after the owner runs `npx vercel login`)
+Separately, the site is still not on Vercel and Convex production is empty: no Vercel login (Q-18), and `npx convex deploy` was denied by the auto-mode permission check (Q-19). The design approval does not approve the deploy.
+
+## Exact next step
+
+Design: see above. Deploy, once the owner runs `npx vercel login` and approves production:
 
 1. `git checkout main && git pull upstream main`.
 2. `npx vercel link` (new project `gurukul-os`), note the real `*.vercel.app` domain.

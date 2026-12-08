@@ -3,7 +3,7 @@
   import type { HTMLAttributes } from "svelte/elements";
 
   // `as="a"` (with an href) makes a whole card a link; `pressable` adds the press feedback;
-  // `dense` is the calmer, tighter look used all day in admin (flat edge, less padding)
+  // `dense` is the tighter look for lists used all day (smaller corners, less padding)
   let {
     as = "div",
     pressable = false,
@@ -38,7 +38,6 @@
   }
   .dense {
     @apply edge-flat rounded-lg p-2.5;
-    box-shadow: none;
   }
   .pressable {
     @apply edge-press;

@@ -29,7 +29,7 @@
     @apply mx-auto flex w-full max-w-xl flex-col gap-3 p-4;
 
     h1.heading {
-      @apply text-2xl font-extrabold;
+      @apply text-2xl font-bold;
     }
     p.lead {
       @apply mt-2 text-text-muted;

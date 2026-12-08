@@ -38,17 +38,18 @@
 	}
 }
 
-/* Borders and hard shadows are a shade darker than the surface they sit on, never black (black is
-   for text). A component sets --fill to its own background; `edge` derives the tone from it. */
+/* The calm look (ADR-0014): thin borders a shade darker than the surface, never black, and no hard
+   shadows. A component sets --fill to its own background; `edge` derives the tone from it. Only
+   floating layers (menus, sheets, dialogs, toasts) add a soft `shadow-lg`. Inputs and plain
+   buttons use `border-border`, which keeps 3:1 against white. */
 @utility edge {
-	border: 2px solid color-mix(in oklch, var(--fill, var(--color-midground)), black 30%);
-	box-shadow: 3px 3px 0 0 color-mix(in oklch, var(--fill, var(--color-midground)), black 30%);
+	border: 1px solid color-mix(in oklch, var(--fill, var(--color-midground)), black 24%);
 }
 @utility edge-flat {
-	border: 2px solid color-mix(in oklch, var(--fill, var(--color-midground)), black 30%);
+	border: 1px solid color-mix(in oklch, var(--fill, var(--color-midground)), black 24%);
 }
 @utility edge-press {
-	@apply transition-[translate,box-shadow] duration-100 active:translate-x-0.75 active:translate-y-0.75 active:shadow-none;
+	@apply transition-[filter] duration-100 active:brightness-95;
 }
 
 /* A loading placeholder. Put it on the same element (and text) the real content uses, so the
@@ -63,7 +64,11 @@
 /* Buttons and button-like links and triggers (the Button component is the same look) */
 @utility button {
 	--fill: var(--color-foreground);
-	@apply edge-flat inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-foreground px-4 text-sm font-bold text-text transition-[translate] duration-100 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+	@apply edge-flat edge-press inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-foreground px-4 text-sm font-semibold text-text disabled:cursor-not-allowed disabled:opacity-50;
+	/* after the @apply, or edge's own colour wins; a tone brings its own */
+	&:not([class*='tone-']) {
+		border-color: var(--color-border);
+	}
 }
 @utility button-sm {
 	@apply min-h-7 px-2.5 text-[0.8125rem];
@@ -76,23 +81,23 @@
    are a wash of the colour with a border of it */
 @utility tone-raised {
 	--fill: var(--color-foreground);
-	@apply border-[color-mix(in_oklch,var(--fill),black_30%)] bg-foreground text-text;
+	@apply border-[color-mix(in_oklch,var(--fill),black_24%)] bg-foreground text-text;
 }
 @utility tone-sunken {
 	--fill: var(--color-background);
-	@apply border-[color-mix(in_oklch,var(--fill),black_30%)] bg-background text-text;
+	@apply border-[color-mix(in_oklch,var(--fill),black_24%)] bg-background text-text;
 }
 @utility tone-primary {
 	--fill: var(--color-primary);
-	@apply border-[color-mix(in_oklch,var(--fill),black_30%)] bg-primary text-foreground;
+	@apply border-[color-mix(in_oklch,var(--fill),black_24%)] bg-primary text-foreground;
 }
 @utility tone-danger {
 	--fill: var(--color-danger);
-	@apply border-[color-mix(in_oklch,var(--fill),black_30%)] bg-danger text-foreground;
+	@apply border-[color-mix(in_oklch,var(--fill),black_24%)] bg-danger text-foreground;
 }
 @utility tone-warning {
 	--fill: var(--color-warning);
-	@apply border-[color-mix(in_oklch,var(--fill),black_30%)] bg-warning text-foreground;
+	@apply border-[color-mix(in_oklch,var(--fill),black_24%)] bg-warning text-foreground;
 }
 @utility tone-primary-soft {
 	@apply border-primary bg-primary-tint text-text;
@@ -107,36 +112,37 @@
 	@apply border-success bg-success-tint text-text;
 }
 @utility tone-outline {
-	@apply border-2 border-border bg-transparent text-text;
+	@apply border border-border bg-transparent text-text;
 }
 @utility tone-outline-success {
-	@apply border-2 border-success bg-transparent text-success;
+	@apply border border-success bg-transparent text-success;
 }
 @utility tone-outline-danger {
-	@apply border-2 border-danger bg-transparent text-danger;
+	@apply border border-danger bg-transparent text-danger;
 }
 
 /* A small status label */
 @utility tag {
-	@apply inline-flex min-h-5 items-center gap-1 rounded-full border-2 border-border-muted bg-foreground px-2 text-xs font-bold;
+	@apply inline-flex min-h-5 items-center gap-1 rounded-full border border-border-muted bg-foreground px-2 text-xs font-semibold;
 }
 
 /* A bordered surface */
 @utility panel {
 	--fill: var(--color-foreground);
-	@apply rounded-xl border-2 border-[color-mix(in_oklch,var(--fill),black_30%)] bg-foreground;
+	@apply rounded-xl border border-[color-mix(in_oklch,var(--fill),black_24%)] bg-foreground;
 }
 
 /* Form: a label wrapping a caption and a native control */
 @utility field-label {
-	@apply flex flex-col gap-1 text-sm font-bold;
+	@apply flex flex-col gap-1 text-sm font-semibold;
 }
 @utility field-caption {
-	@apply text-sm font-bold;
+	@apply text-sm font-semibold;
 }
 @utility control {
 	@apply edge-flat min-h-9 w-full rounded-lg bg-foreground px-3 py-1.5 text-sm text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:bg-background disabled:text-text-muted;
 	--fill: var(--color-foreground);
+	border-color: var(--color-border);
 }
 
 /* A plain data table */

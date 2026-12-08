@@ -16,6 +16,6 @@
 	@reference 'src/app.css';
 
 	:global(.ui-dialog-title) {
-		@apply w-full text-left text-lg leading-tight font-extrabold;
+		@apply w-full text-left text-lg leading-tight font-bold;
 	}
 </style>

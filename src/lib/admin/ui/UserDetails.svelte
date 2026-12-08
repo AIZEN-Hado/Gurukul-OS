@@ -281,7 +281,7 @@
 			</Avatar.Root>
 			<div class="flex min-w-0 flex-1 flex-col gap-1">
 				<div class="flex flex-wrap items-center gap-2">
-					<h2 class="text-xl font-extrabold truncate">{user.name}</h2>
+					<h2 class="text-xl font-bold truncate">{user.name}</h2>
 					{#if isSelf}
 						<span class="tag tone-raised">You</span>
 					{/if}
@@ -335,7 +335,7 @@
 
 		<!-- Profile -->
 		<section class="panel border-border-muted flex flex-col gap-4 border p-4">
-			<h3 class="font-extrabold">Profile</h3>
+			<h3 class="font-bold">Profile</h3>
 			<form class="flex flex-col gap-3" onsubmit={handleSave}>
 				<fieldset class="grid gap-3 sm:grid-cols-2" disabled={!canManage || saving}>
 					<label class="field-label">
@@ -398,7 +398,7 @@
 		{#if organizationsEnabled}
 			<section class="panel border-border-muted flex flex-col gap-3 border p-4">
 				<div class="flex items-center justify-between gap-3">
-					<h3 class="font-extrabold">Organizations</h3>
+					<h3 class="font-bold">Organizations</h3>
 					{#if canManage}
 						<button type="button" class="button button-sm tone-raised gap-2" onclick={openAddDialog}>
 							<PlusIcon class="size-4" aria-hidden="true" />
@@ -498,7 +498,7 @@
 
 		<!-- Sessions -->
 		<section class="panel border-border-muted flex flex-col gap-3 border p-4">
-			<h3 class="font-extrabold">
+			<h3 class="font-bold">
 				Active sessions
 				{#if sessionsQuery.data?.length}
 					<span class="text-text-muted font-normal">({sessionsQuery.data.length})</span>

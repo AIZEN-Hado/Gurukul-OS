@@ -44,14 +44,13 @@
   }
   :global(.ui-sheet) {
     --fill: var(--color-midground);
-    @apply edge fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-xl bg-midground text-text;
-    box-shadow: none;
+    @apply edge shadow-lg fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-xl bg-midground text-text;
   }
   :global(.ui-sheet-head) {
-    @apply flex items-center justify-between gap-3 border-b-2 border-border-muted px-4 py-3;
+    @apply flex items-center justify-between gap-3 border-b border-border-muted px-4 py-3;
   }
   :global(.ui-sheet-title) {
-    @apply text-lg font-extrabold;
+    @apply text-lg font-bold;
   }
   :global(.ui-sheet-close) {
     @apply grid size-11 place-items-center rounded-lg;

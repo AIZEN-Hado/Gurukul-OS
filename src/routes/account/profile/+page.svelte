@@ -59,7 +59,7 @@
     @apply -ml-1 inline-flex min-h-11 items-center gap-1 self-start font-semibold;
   }
   .title {
-    @apply text-2xl font-extrabold;
+    @apply text-2xl font-bold;
   }
   .fields {
     @apply flex flex-col gap-3;

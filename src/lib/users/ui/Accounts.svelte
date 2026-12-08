@@ -526,7 +526,7 @@
     @apply flex flex-col gap-3;
   }
   .heading {
-    @apply text-lg font-extrabold;
+    @apply text-lg font-bold;
   }
   .muted {
     @apply text-sm text-text-muted;

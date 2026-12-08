@@ -64,7 +64,11 @@
 /* Buttons and button-like links and triggers (the Button component is the same look) */
 @utility button {
 	--fill: var(--color-foreground);
-	@apply edge-flat edge-press inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border-border bg-foreground px-4 text-sm font-semibold text-text disabled:cursor-not-allowed disabled:opacity-50;
+	@apply edge-flat edge-press inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-foreground px-4 text-sm font-semibold text-text disabled:cursor-not-allowed disabled:opacity-50;
+	/* after the @apply, or edge's own colour wins; a tone brings its own */
+	&:not([class*='tone-']) {
+		border-color: var(--color-border);
+	}
 }
 @utility button-sm {
 	@apply min-h-7 px-2.5 text-[0.8125rem];
@@ -136,8 +140,9 @@
 	@apply text-sm font-semibold;
 }
 @utility control {
-	@apply edge-flat min-h-9 w-full rounded-lg border-border bg-foreground px-3 py-1.5 text-sm text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:bg-background disabled:text-text-muted;
+	@apply edge-flat min-h-9 w-full rounded-lg bg-foreground px-3 py-1.5 text-sm text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:bg-background disabled:text-text-muted;
 	--fill: var(--color-foreground);
+	border-color: var(--color-border);
 }
 
 /* A plain data table */

@@ -56,7 +56,8 @@
 
   .ui-button {
     --fill: var(--color-foreground);
-    @apply edge edge-press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border-border bg-foreground px-4 font-semibold disabled:opacity-50;
+    @apply edge edge-press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-foreground px-4 font-semibold disabled:opacity-50;
+    border-color: var(--color-border);
   }
   .primary {
     --fill: var(--color-primary);

@@ -41,7 +41,8 @@
   /* Bits renders these elements itself, so they are styled with :global */
   :global(.ui-select-trigger) {
     --fill: var(--color-foreground);
-    @apply edge edge-press inline-flex min-h-11 items-center justify-between gap-2 rounded-lg border-border bg-foreground px-3 font-semibold;
+    @apply edge edge-press inline-flex min-h-11 items-center justify-between gap-2 rounded-lg bg-foreground px-3 font-semibold;
+    border-color: var(--color-border);
   }
   :global(.ui-select-menu) {
     --fill: var(--color-foreground);

@@ -53,7 +53,8 @@
   .field :global(select),
   .field :global(textarea) {
     --fill: var(--color-foreground);
-    @apply edge-flat min-h-11 w-full rounded-lg border-border bg-foreground px-3 py-2 text-text;
+    @apply edge-flat min-h-11 w-full rounded-lg bg-foreground px-3 py-2 text-text;
+    border-color: var(--color-border);
   }
   .field :global(textarea) {
     @apply min-h-20;

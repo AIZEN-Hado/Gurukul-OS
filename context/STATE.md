@@ -4,7 +4,7 @@ _Last updated: 2026-12-08 by claude (first real backend run, gaps closed, deploy
 
 ## Phase
 
-**Phases 0 to 3 are built and run on the Convex dev deployment. The public site is not up yet:** it waits on the owner's Vercel login (Q-18) and approval of the production deploy (Q-19). PR #2 is merged into `main`.
+**Phases 0 to 3 are built. Staging is live at https://gurukul-os.vercel.app** (deployed 2026-12-08).
 
 ## What exists
 
@@ -16,7 +16,7 @@ _Last updated: 2026-12-08 by claude (first real backend run, gaps closed, deploy
 
 ## Visual design
 
-In progress (ADR-0014). T-025 (calm style) is on `design/foundation`, awaiting approval. GurukulOS pages are still plain.
+In progress (ADR-0014). T-025 (calm style) is done. GurukulOS pages are still plain (T-026 to T-031).
 
 ## What works
 
@@ -35,7 +35,7 @@ Not built: i18n/Hindi, service worker, CSP, student CSV import (T-114), offline 
 | Environment | Site | Backend | Status |
 | --- | --- | --- | --- |
 | Local | localhost:5173 (`pnpm dev`) | `handsome-tapir-683` (team `guccigang`) | working |
-| Staging | Vercel `<project>.vercel.app` from `main` | Convex project's production slot | Vercel not set up (Q-18) |
+| Staging | Vercel `<project>.vercel.app` from `main` | `reminiscent-rooster-651` | live at https://gurukul-os.vercel.app, manual deploys |
 | Production | Vercel on the owner's domain | a separate Convex project | later |
 
 ## Accounts and keys (owner)

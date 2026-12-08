@@ -54,6 +54,8 @@ Blocks: going live.
 
 **Q-17 · open · SMS for phone sign-in.** In development the codes print to the Convex logs. Before anyone else tests, set up textbee (an Android phone with a SIM sends the SMS); for scale, register the sender id `GURUKU` and the message template on DLT for Fast2SMS. Steps: `docs/dev/06-phone-otp.md`. Blocks: T-017 once others test; going live.
 
-**Q-18 · open · Vercel login.** In the repo folder run `npx vercel login` and finish it in the browser, then tell any agent. The agent can then create the Vercel project, make the Convex deploy key, set the settings and deploy. Blocks: T-017.
+**Q-18 · resolved 2026-12-08: logged in · Vercel login.** In the repo folder run `npx vercel login` and finish it in the browser, then tell any agent. The agent can then create the Vercel project, make the Convex deploy key, set the settings and deploy. Blocks: T-017.
 
-**Q-19 · open · Approve the production deploy.** An agent's `npx convex deploy` was denied by the permission check on 2026-12-08. Either run it yourself in the repo folder (`npx convex deploy`) or allow it when asked. It publishes the backend to the Convex production slot, used as staging. Blocks: T-017.
+**Q-19 · resolved 2026-12-08: approved and deployed · Approve the production deploy.** An agent's `npx convex deploy` was denied by the permission check on 2026-12-08. Either run it yourself in the repo folder (`npx convex deploy`) or allow it when asked. It publishes the backend to the Convex production slot, used as staging. Blocks: T-017.
+
+**Q-20 · open · Turn off sign-in codes in logs before others test.** Staging has `OTP_CHANNELS=console` and `OTP_ALLOW_CONSOLE=true`, fine only while you are the sole tester. Set up textbee (Q-17) or Resend (Q-6), then run `npx convex env set --prod OTP_CHANNELS textbee` and `npx convex env remove --prod OTP_ALLOW_CONSOLE`. Blocks: anyone else testing.

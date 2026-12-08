@@ -48,7 +48,7 @@
   {#if message}<p role="alert">{message}</p>{/if}
 
   {#if !chapters.length && !topics.isLoading}
-    <p>The syllabus hasn't been loaded on this deployment yet (see HANDOFF: run the seed once).</p>
+    <p>The syllabus hasn't been loaded yet.</p>
   {/if}
   <ol>
     {#each chapters as c (c._id)}

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import MathText from "#lib/gurukul/MathText.svelte";
+  import { toQuestions } from "#lib/gurukul/questionCsv.js";
   import { useConvexClient, useQuery } from "convex-svelte";
   import { api } from "#convex/_generated/api.js";
   import type { Id } from "#convex/_generated/dataModel.js";
@@ -57,6 +59,19 @@
       message = errorMessage(err);
     }
   };
+  let csv = $state("");
+  let imported = $state("");
+  const importCsv = async (e: SubmitEvent) => {
+    e.preventDefault();
+    imported = "";
+    try {
+      const res = await client.mutation(api.questions.mutations.importMany, { instituteId: inst.id, rows: toQuestions(csv) });
+      imported = [`${res.added} saved as drafts.`, ...res.errors.map((x) => `Row ${x.row}: ${x.message}`)].join("\n");
+      if (!res.errors.length) csv = "";
+    } catch (err) {
+      imported = errorMessage(err);
+    }
+  };
   const run = async (fn: () => Promise<unknown>) => {
     message = "";
     try {
@@ -80,7 +95,7 @@
   <ul>
     {#each list.data ?? [] as q (q._id)}
       <li>
-        [{q.type}] {q.stemMd.slice(0, 120)}
+        [{q.type}] <MathText text={q.stemMd} />
         {#if q.status === "draft"}
           <button onclick={() => run(() => client.mutation(api.questions.mutations.approve, { instituteId: inst.id, questionId: q._id as Id<"questions"> }))}>Approve</button>
         {/if}
@@ -92,7 +107,7 @@
   </ul>
 
   <h2>New question</h2>
-  <p><small>Maths: write LaTeX between dollar signs. It shows as plain text until the display pass.</small></p>
+  <p><small>Maths: write LaTeX between dollar signs, like $x^2$.</small></p>
   <form onsubmit={save}>
     <label>
       Type
@@ -105,6 +120,7 @@
       </select>
     </label>
     <label>Question <textarea bind:value={stemMd} required maxlength="10000"></textarea></label>
+    {#if stemMd.includes("$")}<p>Preview: <MathText text={stemMd} /></p>{/if}
     {#if isMcq}
       {#each optionTexts as _, i (i)}
         <label>
@@ -140,6 +156,17 @@
     </label>
     <button type="submit">Save draft</button>
   </form>
+
+  <h2>Import from CSV</h2>
+  <p><small>Columns: type, question, a, b, c, d, answer, solution, difficulty. Up to 100 rows.</small></p>
+  <form onsubmit={importCsv}>
+    <label>
+      Paste rows
+      <textarea bind:value={csv} required rows="5" placeholder={'mcq_single,"What is $2+2$?",3,4,5,6,b,,1'}></textarea>
+    </label>
+    <button type="submit">Import</button>
+  </form>
+  {#if imported}<p role="status" class="report">{imported}</p>{/if}
 </section>
 
 <style lang="postcss">
@@ -150,6 +177,9 @@
 
     form {
       @apply flex max-w-xl flex-col gap-2;
+    }
+    p.report {
+      @apply whitespace-pre-wrap;
     }
   }
 </style>

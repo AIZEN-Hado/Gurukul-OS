@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MathText from "#lib/gurukul/MathText.svelte";
   import { useConvexClient, useQuery } from "convex-svelte";
   import { api } from "#convex/_generated/api.js";
   import type { Id } from "#convex/_generated/dataModel.js";
@@ -82,7 +83,7 @@
         <legend>Others already asked</legend>
         {#each similar.data as s (s._id)}
           <p>
-            {s.bodyMd} ({s.supporterCount} stuck, {s.why})
+            <MathText text={s.bodyMd} /> ({s.supporterCount} stuck, {s.why})
             <button type="button" onclick={() => run(() => client.mutation(api.doubts.mutations.meToo, { instituteId: inst.id, doubtId: s._id }), "Added you to this doubt.")}>Me too</button>
           </p>
         {/each}
@@ -98,8 +99,8 @@
   {#each mine.data ?? [] as d (d._id)}
     <article>
       <p><strong>{d.targetLabel}</strong> · {d.status} · {dateTime(d._creationTime, inst.data!.timezone)}</p>
-      <p>{d.bodyMd}</p>
-      {#each d.replies as r (r._id)}<p>Teacher: {r.bodyMd}</p>{/each}
+      <p><MathText text={d.bodyMd} /></p>
+      {#each d.replies as r (r._id)}<p>Teacher: <MathText text={r.bodyMd} /></p>{/each}
       {#if d.status === "answered" || d.status === "in_class" || d.status === "meet_in_person"}
         <button onclick={() => run(() => client.mutation(api.doubts.mutations.feedback, { instituteId: inst.id, doubtId: d._id, gotIt: true }))}>Got it</button>
         <button onclick={() => run(() => client.mutation(api.doubts.mutations.feedback, { instituteId: inst.id, doubtId: d._id, gotIt: false }))}>Still confused</button>

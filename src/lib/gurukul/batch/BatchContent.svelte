@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MathText from "#lib/gurukul/MathText.svelte";
   import { useConvexClient, useQuery } from "convex-svelte";
   import { api } from "#convex/_generated/api.js";
   import type { Id } from "#convex/_generated/dataModel.js";
@@ -55,7 +56,7 @@
       <li>
         {#if i.kind === "note"}
           <strong>{i.title}</strong>
-          <p>{i.bodyMd}</p>
+          <p><MathText text={i.bodyMd ?? ""} /></p>
         {:else if i.url}
           <a href={i.url} target="_blank" rel="noopener noreferrer">{i.title}</a> ({i.kind.replace("_", " ")})
         {/if}

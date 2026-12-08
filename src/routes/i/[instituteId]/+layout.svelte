@@ -79,5 +79,19 @@
     nav {
       @apply flex flex-wrap items-center gap-3;
     }
+
+    /* keep wide form controls and tables inside a 360px screen */
+    :global {
+      input,
+      select,
+      textarea,
+      fieldset {
+        @apply max-w-full min-w-0;
+      }
+
+      table {
+        @apply block max-w-full overflow-x-auto;
+      }
+    }
   }
 </style>

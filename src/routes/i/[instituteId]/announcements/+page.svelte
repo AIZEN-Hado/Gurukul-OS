@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MathText from "#lib/gurukul/MathText.svelte";
   import { useConvexClient, useQuery } from "convex-svelte";
   import { api } from "#convex/_generated/api.js";
   import type { Id } from "#convex/_generated/dataModel.js";
@@ -59,7 +60,7 @@
       <article>
         <h2>{a.title}</h2>
         <p><small>{a.by} · {dateTime(a.at, inst.data!.timezone)}</small></p>
-        <p>{a.bodyMd}</p>
+        <p><MathText text={a.bodyMd} /></p>
         {#if canPost}<a href={whatsapp(a)} target="_blank" rel="noopener">Share on WhatsApp</a>{/if}
       </article>
     {:else}

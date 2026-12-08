@@ -1,10 +1,10 @@
 # STATE: current truth
 
-_Last updated: 2026-12-02 by claude (stack switch to the owner's template, T-011)_
+_Last updated: 2026-12-08 by claude (first real backend run, gaps closed, deploy prep)_
 
 ## Phase
 
-**Phase 0 (Foundations), in progress.** The owner's SvelteKit + Convex + Better Auth template is in the repo and renamed GurukulOS (ADR-0012). No GurukulOS features exist yet. No Convex deployment is connected yet (Q-13).
+**Phases 0 to 3 are built and run on the Convex dev deployment. The public site is not up yet:** it waits on the owner's Vercel login (Q-18).
 
 ## What exists
 
@@ -14,26 +14,24 @@ _Last updated: 2026-12-02 by claude (stack switch to the owner's template, T-011
 - Planning docs updated for the new stack: ADR-0012 (supersedes 0001, 0002, 0003, 0009), AGENTS.md, architecture, implementation, setup, prompts, subagents (`backend-engineer`, `web-engineer`, `qa-reviewer`).
 - `MIGRATION_TASKS.md`: SvelteKit 3 review items inherited from the template (T-019).
 
-## Built (not run against a real deployment)
-
-Phase 1 (institutes, members, invites, batches, enrolment and consent, timetable, attendance, content, announcements, fees, data rights, audit log) and most of Phase 2 (questions, tests, attempts, grading, results), as Convex functions plus plain Svelte pages under `src/routes/`. See TASKS for what is partial.
-
 ## What works
 
-Checked on 2026-12-02 on branch `feat/sveltekit-convex-stack`, with placeholder `PUBLIC_CONVEX_*` values:
-- `npx tsc -p src/convex --noEmit`: 0 errors
-- `pnpm check`: 0 errors, 0 warnings
-- `pnpm test`: 3 files, 31 tests passed (the template's OTP tests)
-- `pnpm build`: succeeds
+Checked on 2026-12-08:
+- `npx convex dev --once` pushes schema and functions to dev (`handsome-tapir-683`, team `guccigang`); JEE syllabus seeded.
+- One-off run on dev: phone sign-in (console OTP), profile, institute, batch, minor join, parent consent, timetable, attendance, content, announcement, fee and payment, question, test attempt, homework, doubt and reply, parent report link, data export.
+- Pages opened at 360px in Chromium as owner and student without console errors or sideways scrolling.
+- `pnpm check`, Convex type-check, `pnpm test` (41 tests), `pnpm build`.
 
-Not yet run: anything against a real Convex deployment (sign-in, `npx convex dev`), Playwright, CI on GitHub.
+Not checked: email sign-up (no Resend key), real SMS, Playwright specs, photo upload in a browser, the CSV import and key-correction forms in a browser.
+
+Not built: i18n/Hindi, service worker, CSP, student CSV import (T-114), offline consent upload (T-116), question images, topic accuracy and time per question, email sending (T-115), optional models (T-310, T-311), backups (T-018), Phases 4 and 5, visual design. Backend tests are thin (T-022, T-024, T-313).
 
 ## Environments
 
 | Environment | Site | Backend | Status |
 | --- | --- | --- | --- |
-| Local | localhost:5173 (`pnpm dev`) | owner's Convex dev deployment | not created (Q-13) |
-| Staging | Vercel `<project>.vercel.app` from `main` | Convex project's production slot | not created (Q-14, Q-15) |
+| Local | localhost:5173 (`pnpm dev`) | `handsome-tapir-683` (team `guccigang`) | working |
+| Staging | Vercel `<project>.vercel.app` from `main` | Convex project's production slot | Vercel not set up (Q-18) |
 | Production | Vercel on the owner's domain | a separate Convex project | later |
 
 ## Accounts and keys (owner)

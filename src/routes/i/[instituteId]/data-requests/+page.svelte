@@ -15,6 +15,16 @@
   let notes = $state<Record<string, string>>({});
   let error = $state("");
 
+  const erase = async (requestId: Id<"dataRequests">, name: string) => {
+    if (!confirm(`Erase ${name}'s records in this institute? This can't be undone.`)) return;
+    error = "";
+    try {
+      await client.mutation(api.privacy.mutations.erase, { instituteId: inst.id, requestId });
+    } catch (err) {
+      error = errorMessage(err);
+    }
+  };
+
   const resolveRequest = async (requestId: Id<"dataRequests">, status: Status) => {
     error = "";
     try {
@@ -29,7 +39,7 @@
 
 <section class="data-requests">
   <h1>Data requests</h1>
-  <p><small>Erasure is done by hand for now: anonymise the person's records, keep fee and audit records for their legal period.</small></p>
+  <p><small>Erasing deletes the person's learning records here. Fee, consent and audit records are kept for their legal period.</small></p>
   {#if error}<p role="alert">{error}</p>{/if}
   {#each rows.data ?? [] as r (r._id)}
     <article>
@@ -45,6 +55,9 @@
       {#if r.status === "open" || r.status === "in_progress"}
         <label>Note <input bind:value={notes[r._id]} maxlength="2000" /></label>
         <button onclick={() => resolveRequest(r._id, "in_progress")}>In progress</button>
+        {#if r.type === "erasure"}
+          <button onclick={() => erase(r._id, r.requesterName)}>Erase records</button>
+        {/if}
         <button onclick={() => resolveRequest(r._id, "done")}>Done</button>
         <button onclick={() => resolveRequest(r._id, "rejected")}>Reject</button>
       {/if}

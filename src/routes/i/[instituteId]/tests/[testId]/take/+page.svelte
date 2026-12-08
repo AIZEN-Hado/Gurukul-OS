@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MathText from "#lib/gurukul/MathText.svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
   import { resolve } from "$app/paths";
@@ -99,7 +100,7 @@
 
     <article>
       <p><small>{q.section} · +{q.marks.correct} / {q.marks.wrong}</small></p>
-      <p>{q.stemMd}</p>
+      <p><MathText text={q.stemMd} /></p>
       {#if q.type === "mcq_single" || q.type === "mcq_multi"}
         {#each q.options ?? [] as o (o.id)}
           <label>
@@ -109,7 +110,7 @@
               checked={respOf(q.testQuestionId, q.response).optionIds?.includes(o.id) ?? false}
               onchange={() => toggle(q, o.id)}
             />
-            {o.text}
+            <MathText text={o.text} />
           </label>
         {/each}
       {:else if q.type === "short_answer"}

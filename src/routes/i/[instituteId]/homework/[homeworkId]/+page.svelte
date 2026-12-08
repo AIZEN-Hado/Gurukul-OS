@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MathText from "#lib/gurukul/MathText.svelte";
   import { page } from "$app/state";
   import { resolve } from "$app/paths";
   import { useConvexClient, useQuery } from "convex-svelte";
@@ -69,7 +70,7 @@
     {#each h.items as item (item._id)}
       <article>
         <h2>Q{item.position + 1}</h2>
-        <p>{item.stemMd}</p>
+        <p><MathText text={item.stemMd} /></p>
         {#if item.type === "mcq_single" || item.type === "mcq_multi"}
           {#each item.options ?? [] as o (o.id)}
             <label>
@@ -79,7 +80,7 @@
                 checked={(drafts[item._id] ?? item.submission?.response)?.optionIds?.includes(o.id) ?? false}
                 onchange={() => pick(item._id, o.id, item.type === "mcq_single")}
               />
-              {o.text}
+              <MathText text={o.text} />
             </label>
           {/each}
         {:else if item.type === "short_answer"}
@@ -98,7 +99,7 @@
             {#if item.submission.educatorComment}Comment: {item.submission.educatorComment}{/if}
           </p>
         {/if}
-        {#each item.hints as hint, i (i)}<p>Hint {i + 1}: {hint}</p>{/each}
+        {#each item.hints as hint, i (i)}<p>Hint {i + 1}: <MathText text={hint} /></p>{/each}
         {#if item.hints.length < item.hintsAvailable}
           <button
             disabled={!item.submission}
@@ -107,7 +108,7 @@
             {item.submission ? `Show hint ${item.hints.length + 1}` : "Try it first to unlock hints"}
           </button>
         {/if}
-        {#if item.solutionMd}<p>Solution: {item.solutionMd}</p>{/if}
+        {#if item.solutionMd}<p>Solution: <MathText text={item.solutionMd} /></p>{/if}
       </article>
     {/each}
   {/if}

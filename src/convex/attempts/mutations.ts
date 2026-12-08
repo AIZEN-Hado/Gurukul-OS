@@ -4,8 +4,11 @@ import type { Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
 import { getInInstitute, requireMember } from "../model/access";
 import { finalize } from "../model/attempts";
+import { audit } from "../model/audit";
 import { enrollmentsOf } from "../model/batches";
-import { response } from "../model/validators";
+import { grade } from "../model/grading";
+import { cleanQuestion } from "../model/questions";
+import { answerKey, response } from "../model/validators";
 
 /**
  * Starts a test, or resumes it with the answers and remaining time intact (F-22). The deadline is
@@ -100,5 +103,31 @@ export const gradeShortAnswer = mutation({
       .withIndex("by_attempt", (q) => q.eq("attemptId", row.attemptId))
       .take(300);
     await ctx.db.patch("attempts", row.attemptId, { score: all.reduce((sum, a) => sum + (a.marks ?? 0), 0) });
+  },
+});
+
+/** Corrects a wrong answer key on a published test and re-marks every submitted attempt (F-23). */
+export const fixKey = mutation({
+  args: { instituteId: v.id("institutes"), testQuestionId: v.id("testQuestions"), answer: answerKey },
+  handler: async (ctx, { instituteId, testQuestionId, answer }) => {
+    const { userId } = await requireMember(ctx, instituteId, "questions.manage");
+    const tq = await getInInstitute(ctx, "testQuestions", testQuestionId, instituteId);
+    const s = tq.snapshot;
+    if (!s || s.type === "short_answer") throw new ConvexError("Only a published, auto-marked question has a key to correct");
+    const key = cleanQuestion({ ...s, answer, difficulty: 1 }).answer;
+    await ctx.db.patch("testQuestions", tq._id, { snapshot: { ...s, answer: key } });
+
+    const attempts = await ctx.db.query("attempts").withIndex("by_test", (q) => q.eq("testId", tq.testId)).take(500);
+    for (const attempt of attempts.filter((a) => a.submittedAt !== undefined)) {
+      const row = await ctx.db
+        .query("attemptAnswers")
+        .withIndex("by_attempt", (q) => q.eq("attemptId", attempt._id).eq("testQuestionId", tq._id))
+        .unique();
+      if (!row) continue;
+      const result = grade(s.type, key, row.response, tq.marks)!;
+      await ctx.db.patch("attemptAnswers", row._id, { marks: result.marks, isCorrect: result.correct ?? undefined, graded: true });
+      await ctx.db.patch("attempts", attempt._id, { score: (attempt.score ?? 0) - (row.marks ?? 0) + result.marks });
+    }
+    await audit(ctx, { instituteId, actorUserId: userId, action: "test.fixKey", entityType: "testQuestion", entityId: tq._id });
   },
 });

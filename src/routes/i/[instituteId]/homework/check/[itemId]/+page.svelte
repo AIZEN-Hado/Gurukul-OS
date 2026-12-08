@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MathText from "#lib/gurukul/MathText.svelte";
   import { page } from "$app/state";
   import { resolve } from "$app/paths";
   import { useConvexClient, useQuery } from "convex-svelte";
@@ -35,8 +36,8 @@
   {:else if col.data}
     {@const c = col.data}
     <h1>{c.homeworkTitle}: Q{c.position + 1}</h1>
-    <p>{c.question.stemMd}</p>
-    {#if c.question.answer.rubric}<p>Looking for: {c.question.answer.rubric}</p>{/if}
+    <p><MathText text={c.question.stemMd} /></p>
+    {#if c.question.answer.rubric}<p>Looking for: <MathText text={c.question.answer.rubric} /></p>{/if}
     <p>
       {#if pos > 0}<a href={resolve("/i/[instituteId]/homework/check/[itemId]", { instituteId: inst.id, itemId: c.itemIds[pos - 1] })}>Previous question</a>{/if}
       {#if pos < c.itemIds.length - 1}<a href={resolve("/i/[instituteId]/homework/check/[itemId]", { instituteId: inst.id, itemId: c.itemIds[pos + 1] })}>Next question</a>{/if}

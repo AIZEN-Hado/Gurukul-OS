@@ -24,19 +24,19 @@ The stack changed to the owner's SvelteKit + Convex + Better Auth template on 20
 | T-009 | Deploy pipeline | T-002, T-006, T-008 | dropped (see T-017) |
 | T-010 | Nightly encrypted backups | T-009 | dropped (see T-018) |
 | T-011 | Bring in the owner's template, rename it GurukulOS, re-plan the docs for the new stack | none | done (2026-12-02) |
-| T-012 | CI green on GitHub for the first PR | T-011 | review (workflow in place; runs when the branch is pushed and a PR opened) |
-| T-013 | Connect a Convex dev deployment; sign in end to end | T-011 | blocked: Q-13 |
+| T-012 | CI green on GitHub for the first PR | T-011 | done (2026-12-02; PR #1 merged) |
+| T-013 | Connect a Convex dev deployment; sign in end to end | T-011 | done (2026-12-08; dev deployment `handsome-tapir-683`, phone sign-in checked with the console channel; email sign-up waits on Q-6) |
 | T-014 | Base schema: `institutes`, `memberships`, `profiles`, `auditLog`; the audit helper | T-013 | done (2026-12-02; built before T-013 with the stopgap `api.d.ts` script, see HANDOFF) |
 | T-015 | Tenancy and roles: the access guard and role policy | T-014 | done (2026-12-02, ADR-0013) |
 | T-016 | App shell: home, navigation, institute switcher, profile completion | T-014 | done (2026-12-02; i18n → T-021, KaTeX → T-201, PWA and CSP → T-020) |
-| T-017 | Staging deploy on Vercel + Convex | T-012, T-013 | blocked: Q-14, Q-15 |
+| T-017 | Staging deploy on Vercel + Convex | T-012, T-013 | blocked: Q-18 |
 | T-018 | Nightly encrypted Convex exports, with a restore drill | T-017 | blocked: Q-16 |
-| T-019 | Work through `MIGRATION_TASKS.md` (SvelteKit 3 review items inherited from the template), then delete it | T-011 | ready |
-| T-020 | PWA (manifest, icons, service worker) and a Content Security Policy (`kit.csp`), tested on staging | T-017 | ready |
+| T-019 | Work through `MIGRATION_TASKS.md` (SvelteKit 3 review items inherited from the template), then delete it | T-011 | done (2026-12-08; the flagged patterns were already gone, file deleted) |
+| T-020 | PWA (manifest, icons, service worker) and a Content Security Policy (`kit.csp`), tested on staging | T-017 | partly done (2026-12-08): manifest and icon. Service worker and CSP still to do, test on staging |
 | T-021 | i18n: `src/lib/i18n/` (en, hi falling back to en) and move page strings into it, as part of the design pass | T-016 | ready (pages use plain English while the UI is blank, owner 2026-12-02) |
 | T-022 | Backend tests owed for Phase 1 functions: one table-driven cross-tenant test per module, plus rules (attendance 48-hour edit, payment idempotency and over-payment, consent gate on batches, invite and guardian token expiry) | T-112 | ready (owner said routes first, 2026-12-02) |
 | T-024 | Phase 2 tests: `grade()` table tests including JEE Advanced partial marking, preset numbers, attempt deadline and idempotent submit, student never sees the key before close | T-204 | ready (owner said routes first) |
-| T-023 | First real `npx convex dev`: confirm `_generated/api.d.ts` matches the stopgap script's output, push the schema, sign in end to end | T-013 | blocked: Q-13 |
+| T-023 | First real `npx convex dev`: confirm `_generated/api.d.ts` matches the stopgap script's output, push the schema, sign in end to end | T-013 | done (2026-12-08; real codegen matched the stopgap output) |
 
 **T-011 Template in (done).**
 - Copied from `sveltekit-convex-auth-template` without its git history, `.vercel` link, `.env` files or the shop-specific `store-app` skill. Template docs are in `docs/dev/`.
@@ -106,7 +106,7 @@ The stack changed to the owner's SvelteKit + Convex + Better Auth template on 20
 | T-110 | Announcements, email via the Resend component, "share on WhatsApp" link (F-11) | T-103 | done for posting and WhatsApp share (2026-12-02); email → T-115 |
 | T-111 | Fees: plans, invoices, manual and UPI payment recording, receipts, dues list (F-12) | T-104 | done (2026-12-02; UPI deep link, no QR image yet) |
 | T-112 | Data rights: export my data, erasure workflow, grievance form, audit log viewer (F-13) | T-105 | done except automatic erasure (2026-12-02) → T-113 |
-| T-113 | Erasure: anonymise a person's records when the owner approves (keep fees and audit for their legal period), with the profile's pre-erasure notice | T-112 | ready (needs Q-8 for retention periods) |
+| T-113 | Erasure: anonymise a person's records when the owner approves (keep fees and audit for their legal period), with the profile's pre-erasure notice | T-112 | done (2026-12-08) by deleting learning records; fee, consent and audit rows kept. Retention periods and pre-erasure notice wait on Q-8 |
 | T-114 | CSV import of students with per-row errors (F-05; roadmap "cut if late") | T-104 | ready |
 | T-115 | Email through the Resend component: staff invites, guardian links, announcements (only with `communications` consent); never to `@phone.invalid` | T-110 | blocked: Q-6 |
 | T-116 | Offline consent: an admin records a signed admission form with an uploaded scan, served through an HTTP action that checks access (F-06) | T-105 | ready |
@@ -118,12 +118,12 @@ Acceptance criteria for each live in `docs/product/features.md` under the F-numb
 
 | ID | Task | Depends | Status |
 | --- | --- | --- | --- |
-| T-201 | Question bank with Markdown + LaTeX editor, image upload, tagging, 5 question types (F-20) | T-106 | partly done (2026-12-02): 5 types, drafts, approve, duplicate warning. Still to do: KaTeX preview, images, topic tagging (needs T-106) |
+| T-201 | Question bank with Markdown + LaTeX editor, image upload, tagging, 5 question types (F-20) | T-106 | done except question images (2026-12-08: KaTeX, preview, topic tagging) |
 | T-202 | Test builder: sections, marking presets (JEE Main, JEE Advanced, custom), windows (F-21) | T-201 | done (2026-12-02; option shuffling and per-question custom marks in the UI not built) |
 | T-203 | Test-taking UI: timer, palette, mark for review, autosave, resume (F-22) | T-202 | done (2026-12-02; server deadline, scheduled auto-submit; autosave retries on a flaky connection still to do) |
-| T-204 | Auto-grading and results: rank, topic accuracy, time per question (F-23) | T-203 | partly done (2026-12-02): grading, short-answer marking, rank, percentile, solutions after close. Still to do: topic accuracy, time per question, re-grade after a key fix |
-| T-205 | Educator analytics per batch (F-24) | T-204 | ready |
-| T-206 | Question import from CSV or Markdown (F-25) | T-201 | ready |
+| T-204 | Auto-grading and results: rank, topic accuracy, time per question (F-23) | T-203 | done except topic accuracy and time per question (2026-12-08: answer-key correction re-marks attempts) |
+| T-205 | Educator analytics per batch (F-24) | T-204 | partly done (2026-12-08): right, wrong and skipped per question |
+| T-206 | Question import from CSV or Markdown (F-25) | T-201 | done (2026-12-08; pasted CSV; Markdown import not built) |
 
 ## Phase 3: Teacher tools, rules first (F-30 to F-39)
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MathText from "#lib/gurukul/MathText.svelte";
   import { page } from "$app/state";
   import { useConvexClient, useQuery } from "convex-svelte";
   import { api } from "#convex/_generated/api.js";
@@ -62,7 +63,7 @@
         <ul>
           {#each g.doubts as d (d._id)}
             <li>
-              {d.by}{d.stillConfused ? " (still confused)" : ""}: {d.bodyMd} · tried: {d.whatTriedMd}
+              {d.by}{d.stillConfused ? " (still confused)" : ""}: <MathText text={d.bodyMd} /> · tried: <MathText text={d.whatTriedMd} />
               {#if d.imageUrl}<a href={d.imageUrl} target="_blank" rel="noopener noreferrer">Photo</a>{/if}
             </li>
           {/each}
@@ -73,7 +74,7 @@
               <legend>Past answers</legend>
               {#each suggestions.data as s (s._id)}
                 <p>
-                  {s.bodyMd} <small>({s.why}, reused {s.timesReused} times)</small>
+                  <MathText text={s.bodyMd} /> <small>({s.why}, reused {s.timesReused} times)</small>
                   <button onclick={() => ((reply = s.bodyMd), (reuseId = s._id))}>Use this</button>
                 </p>
               {/each}

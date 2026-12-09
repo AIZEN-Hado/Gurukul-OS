@@ -76,3 +76,5 @@ Owner set up textbee on staging; a 401 was traced to the API key and fixed. Cons
 Airtel was blocking the textbee OTP text; reworded it as in dukaan.
 
 New users could not find the date of birth field (the link looked like plain text). They are now sent to the form; classless links and buttons are styled.
+
+Owner asked for a bold new identity on every page. Built ADR-0015 ("the blackboard and the register", supersedes ADR-0014): new palette, Anek Latin headings, brand mark, grouped role-based institute menu, plain-HTML house styles, and a redesign of all GurukulOS pages including test taking, attendance, receipt and parent report. PR #6.

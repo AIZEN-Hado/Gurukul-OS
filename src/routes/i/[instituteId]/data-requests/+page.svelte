@@ -1,5 +1,6 @@
 <script lang="ts">
   import { useConvexClient, useQuery } from "convex-svelte";
+  import Pill from "#lib/ui/Pill.svelte";
   import { api } from "#convex/_generated/api.js";
   import type { Id } from "#convex/_generated/dataModel.js";
   import { errorMessage } from "#lib/gurukul/errors.js";
@@ -43,10 +44,10 @@
   {#if error}<p role="alert">{error}</p>{/if}
   {#each rows.data ?? [] as r (r._id)}
     <article>
-      <h2>{r.type} · {r.requesterName} · {r.status}</h2>
+      <h2>{r.type}: {r.requesterName} <Pill tone={r.status === "done" ? "ok" : r.status === "rejected" ? "bad" : "warn"}>{r.status.replace("_", " ")}</Pill></h2>
       <p>
         <small>
-          Sent {dateTime(r._creationTime, inst.data!.timezone)} · waiting
+          Sent {dateTime(r._creationTime, inst.data!.timezone)}, waiting
           {Math.floor(((r.resolvedAt ?? now) - r._creationTime) / 86_400_000)} days
         </small>
       </p>

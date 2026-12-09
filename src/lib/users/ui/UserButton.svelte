@@ -143,7 +143,7 @@
   }
   :global(.ui-account-menu) {
     --fill: var(--color-foreground);
-    @apply edge shadow-lg z-30 flex w-72 max-w-[calc(100vw-1rem)] flex-col gap-1 rounded-xl bg-foreground p-2 text-text;
+    @apply edge shadow-float z-30 flex w-72 max-w-[calc(100vw-1rem)] flex-col gap-1 rounded-xl bg-foreground p-2 text-text;
   }
   :global(.ui-account-menu .who:hover),
   :global(.ui-account-menu .item:hover) {

@@ -1,6 +1,6 @@
 # 0014. A calm visual style for the whole app
 
-- Status: accepted
+- Status: superseded by 0015
 - Date: 2026-12-08
 - Deciders: owner / claude
 

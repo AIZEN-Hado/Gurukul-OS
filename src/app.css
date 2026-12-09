@@ -1,170 +1,533 @@
-@import 'tailwindcss';
-@import 'tw-animate-css';
+@import "tailwindcss";
+@import "tw-animate-css";
+/* Headings only. Self-hosted, 45 KB for Latin, swapped in so text never waits for it (ADR-0015) */
+@import "@fontsource-variable/anek-latin/wght.css";
 
-@import 'themes/palette.css';
+@import "themes/palette.css";
 
 @plugin '@tailwindcss/forms';
 
 @theme {
-	--animate-fade-in-out: fade-in-out 0.3s ease-in-out;
+  --animate-fade-in-out: fade-in-out 0.3s ease-in-out;
 
-	@keyframes fade-in-out {
-		from {
-			opacity: 0;
-		}
-		to {
-			opacity: 1;
-		}
-	}
+  @keyframes fade-in-out {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
 
 @layer base {
-	html {
-		font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
-	}
-	/* The forms plugin paints focus rings blue; ours are the primary colour */
-	:where(input, select, textarea):focus {
-		--tw-ring-color: var(--color-primary);
-		border-color: var(--color-primary);
-	}
-	/* Elements with no class of their own (pages not designed yet) must still look pressable */
-	a:not([class]) {
-		color: var(--color-primary);
-		text-decoration: underline;
-		text-underline-offset: 2px;
-	}
-	button:not([class]) {
-		min-height: 2.75rem;
-		align-self: flex-start;
-		padding-inline: 1rem;
-		border: 1px solid var(--color-border);
-		border-radius: 0.5rem;
-		background-color: var(--color-foreground);
-		font-weight: 600;
-	}
-	body {
-		background-color: var(--color-midground);
-		color: var(--color-text);
-	}
-	@media (hover: none) and (pointer: coarse) {
-		:where(a, button, [role='button'], input, label, textarea, select) {
-			-webkit-tap-highlight-color: transparent;
-		}
-	}
+  html {
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background-color: var(--color-midground);
+    color: var(--color-text);
+  }
+  ::selection {
+    background-color: var(--color-secondary-tint);
+  }
+  /* Headings use the display face everywhere, template pages included */
+  :where(h1, h2, h3, h4) {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  /* Figures line up in every list and table (attendance counts, fees, marks) */
+  :where(table, dl, ol) {
+    font-variant-numeric: tabular-nums;
+  }
+  /* One focus ring for everything: the primary colour, outside the element */
+  :where(a, button, [role="button"], input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  /* The forms plugin paints focus rings blue; ours are the primary colour */
+  :where(input, select, textarea):focus {
+    --tw-ring-color: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+  @media (hover: none) and (pointer: coarse) {
+    :where(a, button, [role="button"], input, label, textarea, select) {
+      -webkit-tap-highlight-color: transparent;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
-/* The calm look (ADR-0014): thin borders a shade darker than the surface, never black, and no hard
-   shadows. A component sets --fill to its own background; `edge` derives the tone from it. Only
-   floating layers (menus, sheets, dialogs, toasts) add a soft `shadow-lg`. Inputs and plain
-   buttons use `border-border`, which keeps 3:1 against white. */
+/* ---------- The register: plain page content ----------
+   Most GurukulOS pages are plain HTML (h1, lists, tables, forms) inside `main`. These rules give
+   that plain HTML the house look, so a page only styles its own layout. "Plain" means no class of
+   its own: either no class at all, or only the scoping class Svelte adds. Every selector sits in
+   :where(), so any rule a component writes wins. A page or component with its own design puts
+   `data-designed` on its root, and nothing in here reaches inside it. */
+/* In the components layer: after Tailwind's reset and the forms plugin (both in base), before any
+   component's own styles (unlayered) and utility classes. */
+@layer components {
+  @scope (main) to ([data-designed]) {
+    :where(h1):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      font-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.375rem);
+      line-height: 1.1;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+    :where(h2):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      margin-block-start: 0.75rem;
+      font-size: 1.3125rem;
+      line-height: 1.25;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    :where(h3):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      font-size: 1.0625rem;
+      font-weight: 600;
+    }
+    :where(p, li, dd, td):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      max-width: 72ch;
+      line-height: 1.5;
+    }
+    :where(td, li) {
+      max-width: none;
+    }
+    :where(small) {
+      font-size: 0.875rem;
+      color: var(--color-text-muted);
+    }
+
+    /* Links */
+    :where(a):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      color: var(--color-primary);
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+      &:hover {
+        text-decoration-thickness: 2px;
+      }
+    }
+
+    /* Lists are register sheets: one ruled row per item on a white sheet */
+    :where(ul, ol):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      overflow: hidden;
+      border: 1px solid var(--color-border-muted);
+      border-radius: 0.75rem;
+      background-color: var(--color-foreground);
+      & > li {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 0.5rem;
+        min-height: 3rem;
+        padding: 0.625rem 1rem;
+        & + li {
+          border-top: 1px solid var(--color-border-muted);
+        }
+        /* Details under a row's name: <li><a>JEE 2028 Morning</a> <small>JEE Main</small></li> */
+        & > small {
+          flex-basis: 100%;
+        }
+        & > :where(a):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+          text-decoration: none;
+          &:hover {
+            text-decoration: underline;
+          }
+        }
+      }
+      /* A list inside a list row is just a list */
+      :where(ul, ol) {
+        border: 0;
+        border-radius: 0;
+        background: none;
+      }
+    }
+    :where(ol):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      counter-reset: row;
+      & > li {
+        counter-increment: row;
+        &::before {
+          content: counter(row);
+          min-width: 1.5rem;
+          color: var(--color-text-muted);
+          font-weight: 600;
+        }
+      }
+    }
+
+    /* Tables: a ruled register with a quiet header */
+    :where(table):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      display: block;
+      width: fit-content;
+      max-width: 100%;
+      overflow-x: auto;
+      border-collapse: separate;
+      border-spacing: 0;
+      border: 1px solid var(--color-border-muted);
+      border-radius: 0.75rem;
+      background-color: var(--color-foreground);
+      text-align: left;
+      font-size: 0.9375rem;
+      & th {
+        padding: 0.625rem 0.875rem;
+        border-bottom: 1px solid var(--color-border-muted);
+        background-color: var(--color-midground);
+        color: var(--color-text-muted);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      /* Cells don't wrap; a wide table scrolls sideways on a phone instead of breaking dates */
+      & td {
+        padding: 0.75rem 0.875rem;
+        vertical-align: middle;
+        white-space: nowrap;
+        &:has(> label > input[type="radio"]) {
+          min-width: 15rem;
+          white-space: normal;
+        }
+      }
+      & tbody tr + tr td {
+        border-top: 1px solid var(--color-border-muted);
+      }
+      & td :where(button) {
+        min-height: 2.25rem;
+        padding-inline: 0.75rem;
+        font-size: 0.875rem;
+      }
+    }
+
+    /* Definition lists: label over value on a phone, side by side when there's room */
+    :where(dl):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      & dt {
+        color: var(--color-text-muted);
+        font-size: 0.875rem;
+      }
+      & dd {
+        font-weight: 600;
+      }
+    }
+
+    /* Forms are white sheets; the page decides their layout */
+    :where(form):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      padding: 1rem;
+      border: 1px solid var(--color-border-muted);
+      border-radius: 0.75rem;
+      background-color: var(--color-foreground);
+    }
+    :where(td, li) :where(form) {
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+    :where(fieldset):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem 1rem;
+      border: 1px solid var(--color-border-muted);
+      border-radius: 0.75rem;
+      & legend {
+        padding-inline: 0.25rem;
+        font-weight: 600;
+      }
+    }
+    :where(label):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      &:has(> input:is([type="checkbox"], [type="radio"])) {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 2.75rem;
+        font-size: 0.9375rem;
+        font-weight: 500;
+      }
+      /* A tick box with its own text field (an answer option being written): the field fills the row */
+      & > input:not([type="checkbox"], [type="radio"]) {
+        flex: 1;
+        min-width: 0;
+      }
+      /* A radio option is a chip; the chosen one is filled. Rows of them (attendance) wrap */
+      &:has(> input[type="radio"]):not(:has(> input:not([type="radio"]))) {
+        display: inline-flex;
+        min-height: 2.5rem;
+        margin: 0.125rem 0.25rem 0.125rem 0;
+        padding: 0 0.875rem 0 0.625rem;
+        border: 1px solid var(--color-border-muted);
+        border-radius: 999px;
+        background-color: var(--color-foreground);
+        cursor: pointer;
+        &:has(> input:checked) {
+          border-color: var(--color-primary);
+          background-color: var(--color-primary-tint);
+          font-weight: 600;
+        }
+        & > input {
+          width: 1rem;
+          height: 1rem;
+        }
+      }
+    }
+    :where(input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]), select, textarea):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      width: 100%;
+      min-height: 2.75rem;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--color-border);
+      border-radius: 0.5rem;
+      background-color: var(--color-foreground);
+      color: var(--color-text);
+      font-size: 1rem;
+      font-weight: 400;
+      &::placeholder {
+        color: var(--color-text-muted);
+      }
+      &:disabled,
+      &[readonly] {
+        background-color: var(--color-midground);
+      }
+    }
+    :where(textarea):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      min-height: 7rem;
+      line-height: 1.5;
+    }
+    :where(input:is([type="checkbox"], [type="radio"])):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      width: 1.25rem;
+      height: 1.25rem;
+      border-color: var(--color-border);
+      color: var(--color-primary);
+    }
+    :where(input[type="checkbox"]):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      border-radius: 0.3rem;
+    }
+
+    /* Buttons: plain is a white key; a form's submit button is the board-green main action */
+    :where(button):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      align-self: flex-start;
+      min-height: 2.75rem;
+      padding-inline: 1.125rem;
+      border: 1px solid var(--color-border);
+      border-radius: 0.5rem;
+      background-color: var(--color-foreground);
+      color: var(--color-text);
+      font-weight: 600;
+      transition: filter 100ms;
+      &:hover:not(:disabled) {
+        filter: brightness(0.97);
+      }
+      &:active:not(:disabled) {
+        filter: brightness(0.92);
+      }
+      &:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+      &[type="submit"] {
+        border-color: var(--color-primary);
+        background-color: var(--color-primary);
+        color: var(--color-foreground);
+      }
+    }
+
+    /* Messages. role="alert": the user must act. role="status": something just happened */
+    :where(p, div):where([role="alert"]):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      padding: 0.625rem 0.875rem;
+      border: 1px solid color-mix(in oklch, var(--color-danger) 45%, var(--color-foreground));
+      border-radius: 0.5rem;
+      background-color: var(--color-danger-tint);
+      font-size: 0.9375rem;
+    }
+    :where(p, div):where([role="status"]):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      padding: 0.625rem 0.875rem;
+      border: 1px solid color-mix(in oklch, var(--color-success) 45%, var(--color-foreground));
+      border-radius: 0.5rem;
+      background-color: var(--color-success-tint);
+      font-size: 0.9375rem;
+    }
+
+    /* A paragraph holding only buttons and links is a toolbar */
+    :where(p):where(:not([class]), [class^="svelte-"]:not([class*=" "])):has(> button):not(:has(> :not(button, a))) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    /* An article is one entry in a feed (an announcement, a doubt): a white sheet */
+    :where(article):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+      padding: 1rem;
+      border: 1px solid var(--color-border-muted);
+      border-radius: 0.75rem;
+      background-color: var(--color-foreground);
+      & :where(h2, h3) {
+        margin: 0;
+        font-size: 1.125rem;
+      }
+    }
+
+    :where(details):where(:not([class]), [class^="svelte-"]:not([class*=" "])) {
+      border: 1px solid var(--color-border-muted);
+      border-radius: 0.75rem;
+      background-color: var(--color-foreground);
+      & > summary {
+        min-height: 3rem;
+        padding: 0.75rem 1rem;
+        cursor: pointer;
+        font-weight: 600;
+      }
+      & > :not(summary) {
+        margin: 0 1rem 1rem;
+      }
+    }
+  }
+}
+
+/* The board surface (ADR-0015): thin borders a shade darker than the surface, never black, and
+   no hard shadows. A component sets --fill to its own background; `edge` derives the tone from
+   it. Floating layers (menus, sheets, dialogs, toasts) add the soft `shadow-float`. Inputs and
+   plain buttons use `border-border`, which keeps 3:1 against white. */
 @utility edge {
-	border: 1px solid color-mix(in oklch, var(--fill, var(--color-midground)), black 24%);
+  border: 1px solid color-mix(in oklch, var(--fill, var(--color-midground)), black 16%);
 }
 @utility edge-flat {
-	border: 1px solid color-mix(in oklch, var(--fill, var(--color-midground)), black 24%);
+  border: 1px solid color-mix(in oklch, var(--fill, var(--color-midground)), black 16%);
 }
 @utility edge-press {
-	@apply transition-[filter] duration-100 active:brightness-95;
+  @apply transition-[filter] duration-100 hover:brightness-[0.97] active:brightness-[0.92];
+}
+@utility shadow-float {
+  box-shadow:
+    0 1px 2px oklch(0.25 0.03 170 / 0.08),
+    0 12px 32px -8px oklch(0.25 0.03 170 / 0.22);
 }
 
 /* A loading placeholder. Put it on the same element (and text) the real content uses, so the
    skeleton keeps the real layout's size and never drifts from it; the text is hidden. */
 @utility bone {
-	@apply animate-pulse rounded-lg bg-background text-transparent select-none;
-	box-decoration-break: clone;
+  @apply animate-pulse rounded-lg bg-background text-transparent select-none;
+  box-decoration-break: clone;
 }
 
 /* ---------- Shared looks for elements that are not a ui component ---------- */
 
 /* Buttons and button-like links and triggers (the Button component is the same look) */
 @utility button {
-	--fill: var(--color-foreground);
-	@apply edge-flat edge-press inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-foreground px-4 text-sm font-semibold text-text disabled:cursor-not-allowed disabled:opacity-50;
-	/* after the @apply, or edge's own colour wins; a tone brings its own */
-	&:not([class*='tone-']) {
-		border-color: var(--color-border);
-	}
+  --fill: var(--color-foreground);
+  @apply edge-flat edge-press inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-foreground px-4 text-sm font-semibold text-text disabled:cursor-not-allowed disabled:opacity-50;
+  /* after the @apply, or edge's own colour wins; a tone brings its own */
+  &:not([class*="tone-"]) {
+    border-color: var(--color-border);
+  }
 }
 @utility button-sm {
-	@apply min-h-7 px-2.5 text-[0.8125rem];
+  @apply min-h-8 px-3 text-[0.8125rem];
 }
 @utility button-icon {
-	@apply min-w-9 px-0;
+  @apply min-w-10 px-0;
 }
 
 /* Colour tones, for buttons, tags and panels alike. Solid tones are a filled colour; soft tones
    are a wash of the colour with a border of it */
 @utility tone-raised {
-	--fill: var(--color-foreground);
-	@apply border-[color-mix(in_oklch,var(--fill),black_24%)] bg-foreground text-text;
+  --fill: var(--color-foreground);
+  @apply border-[color-mix(in_oklch,var(--fill),black_16%)] bg-foreground text-text;
 }
 @utility tone-sunken {
-	--fill: var(--color-background);
-	@apply border-[color-mix(in_oklch,var(--fill),black_24%)] bg-background text-text;
+  --fill: var(--color-background);
+  @apply border-[color-mix(in_oklch,var(--fill),black_16%)] bg-background text-text;
 }
 @utility tone-primary {
-	--fill: var(--color-primary);
-	@apply border-[color-mix(in_oklch,var(--fill),black_24%)] bg-primary text-foreground;
+  --fill: var(--color-primary);
+  @apply border-primary bg-primary text-foreground;
 }
 @utility tone-danger {
-	--fill: var(--color-danger);
-	@apply border-[color-mix(in_oklch,var(--fill),black_24%)] bg-danger text-foreground;
+  --fill: var(--color-danger);
+  @apply border-danger bg-danger text-foreground;
 }
 @utility tone-warning {
-	--fill: var(--color-warning);
-	@apply border-[color-mix(in_oklch,var(--fill),black_24%)] bg-warning text-foreground;
+  --fill: var(--color-warning);
+  @apply border-warning bg-warning text-foreground;
 }
 @utility tone-primary-soft {
-	@apply border-primary bg-primary-tint text-text;
+  @apply border-[color-mix(in_oklch,var(--color-primary)_40%,white)] bg-primary-tint text-text;
 }
 @utility tone-danger-soft {
-	@apply border-danger bg-danger-tint text-text;
+  @apply border-[color-mix(in_oklch,var(--color-danger)_45%,white)] bg-danger-tint text-text;
 }
 @utility tone-warning-soft {
-	@apply border-warning bg-secondary-tint text-text;
+  @apply border-[color-mix(in_oklch,var(--color-secondary)_70%,black_5%)] bg-secondary-tint text-text;
 }
 @utility tone-success-soft {
-	@apply border-success bg-success-tint text-text;
+  @apply border-[color-mix(in_oklch,var(--color-success)_45%,white)] bg-success-tint text-text;
 }
 @utility tone-outline {
-	@apply border border-border bg-transparent text-text;
+  @apply border border-border bg-transparent text-text;
 }
 @utility tone-outline-success {
-	@apply border border-success bg-transparent text-success;
+  @apply border border-success bg-transparent text-success;
 }
 @utility tone-outline-danger {
-	@apply border border-danger bg-transparent text-danger;
+  @apply border border-danger bg-transparent text-danger;
 }
 
 /* A small status label */
 @utility tag {
-	@apply inline-flex min-h-5 items-center gap-1 rounded-full border border-border-muted bg-foreground px-2 text-xs font-semibold;
+  @apply inline-flex min-h-6 items-center gap-1 rounded-md border border-border-muted bg-midground px-2 text-xs font-semibold;
 }
 
 /* A bordered surface */
 @utility panel {
-	--fill: var(--color-foreground);
-	@apply rounded-xl border border-[color-mix(in_oklch,var(--fill),black_24%)] bg-foreground;
+  --fill: var(--color-foreground);
+  @apply rounded-xl border border-border-muted bg-foreground;
 }
 
 /* Form: a label wrapping a caption and a native control */
 @utility field-label {
-	@apply flex flex-col gap-1 text-sm font-semibold;
+  @apply flex flex-col gap-1.5 text-sm font-semibold;
 }
 @utility field-caption {
-	@apply text-sm font-semibold;
+  @apply text-sm font-semibold;
 }
 @utility control {
-	@apply edge-flat min-h-9 w-full rounded-lg bg-foreground px-3 py-1.5 text-sm text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:bg-background disabled:text-text-muted;
-	--fill: var(--color-foreground);
-	border-color: var(--color-border);
+  @apply edge-flat min-h-11 w-full rounded-lg bg-foreground px-3 py-2 text-base text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:bg-midground disabled:text-text-muted sm:text-sm;
+  --fill: var(--color-foreground);
+  border-color: var(--color-border);
 }
 
 /* A plain data table */
 @utility data-table {
-	@apply w-full border-collapse text-left;
-	& th,
-	& td {
-		@apply px-3 py-2;
-	}
+  @apply w-full border-collapse text-left;
+  font-variant-numeric: tabular-nums;
+  & th,
+  & td {
+    @apply px-3 py-2.5;
+  }
+}
+
+/* Paper only: no app bar, rail or buttons when a receipt or report is printed */
+@media print {
+  body {
+    background: white;
+  }
+  :where(body > div header.appbar, aside, nav, button, [data-sonner-toaster]) {
+    display: none !important;
+  }
 }

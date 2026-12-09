@@ -38,13 +38,13 @@ The stack changed to the owner's SvelteKit + Convex + Better Auth template on 20
 | T-024 | Phase 2 tests: `grade()` table tests including JEE Advanced partial marking, preset numbers, attempt deadline and idempotent submit, student never sees the key before close | T-204 | ready (owner said routes first) |
 | T-023 | First real `npx convex dev`: confirm `_generated/api.d.ts` matches the stopgap script's output, push the schema, sign in end to end | T-013 | done (2026-12-08; real codegen matched the stopgap output) |
 
-| T-025 | Visual design 1: the calmer look (ADR-0014) | T-016 | done (2026-12-08, PR #3) |
-| T-026 | Visual design 2: app shell, role-based navigation and shared page patterns | T-025 | ready |
-| T-027 | Visual design: teacher's daily loop (overview, attendance, brief, inbox, homework check) | T-026 | ready |
-| T-028 | Visual design: joining and consent pages | T-026 | ready |
-| T-029 | Visual design: student work (tests, homework, doubts, progress) | T-026 | ready |
-| T-030 | Visual design: parent report, fees, printable receipt | T-026 | ready |
-| T-031 | Visual design: landing, home and remaining admin pages | T-026 | ready |
+| T-025 | Visual design 1: the calmer look (ADR-0014, superseded by ADR-0015) | T-016 | done (2026-12-08, PR #3) |
+| T-026 | Visual design 2: app shell, role-based navigation and shared page patterns | T-025 | done (2026-12-09, PR #6) |
+| T-027 | Visual design: teacher's daily loop (overview, attendance, brief, inbox, homework check) | T-026 | done (2026-12-09, PR #6) |
+| T-028 | Visual design: joining and consent pages | T-026 | done (2026-12-09, PR #6) |
+| T-029 | Visual design: student work (tests, homework, doubts, progress) | T-026 | done (2026-12-09, PR #6) |
+| T-030 | Visual design: parent report, fees, printable receipt | T-026 | done (2026-12-09, PR #6) |
+| T-031 | Visual design: landing, home and remaining admin pages | T-026 | done (2026-12-09, PR #6) |
 
 **T-011 Template in (done).**
 - Copied from `sveltekit-convex-auth-template` without its git history, `.vercel` link, `.env` files or the shop-specific `store-app` skill. Template docs are in `docs/dev/`.

@@ -34,7 +34,7 @@
 
 <section class="guardian">
   {#if request.isLoading}
-    <p>Loading…</p>
+    <p class="bone" aria-busy="true">Loading…</p>
   {:else if !request.data}
     <p>This link is no longer valid. Ask the student for a new one.</p>
   {:else}
@@ -60,7 +60,7 @@
   @reference 'src/app.css';
 
   section.guardian {
-    @apply flex flex-col gap-3 p-4;
+    @apply mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pt-7 pb-16 sm:px-6 sm:pt-10;
 
     form {
       @apply flex max-w-xl flex-col gap-2;

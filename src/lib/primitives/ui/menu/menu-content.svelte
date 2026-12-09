@@ -22,6 +22,6 @@
 
 	:global(.ui-menu) {
 		--fill: var(--color-foreground);
-		@apply edge shadow-lg z-50 min-w-32 overflow-x-hidden overflow-y-auto rounded-xl bg-foreground p-1 text-text outline-none;
+		@apply edge shadow-float z-50 min-w-32 overflow-x-hidden overflow-y-auto rounded-xl bg-foreground p-1 text-text outline-none;
 	}
 </style>

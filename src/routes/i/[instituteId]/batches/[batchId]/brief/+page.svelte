@@ -29,7 +29,7 @@
   {#if brief.error}
     <p role="alert">{errorMessage(brief.error)}</p>
   {:else if !brief.data}
-    <p>Loading…</p>
+    <p class="bone" aria-busy="true">Loading…</p>
   {:else}
     {@const b = brief.data}
     <h1>Next-class brief: {b.batchName}</h1>

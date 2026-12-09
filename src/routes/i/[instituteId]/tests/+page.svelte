@@ -1,5 +1,6 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
+  import Pill from "#lib/ui/Pill.svelte";
   import { resolve } from "$app/paths";
   import { useConvexClient, useQuery } from "convex-svelte";
   import { api } from "#convex/_generated/api.js";
@@ -50,11 +51,14 @@
     {#each tests.data ?? [] as t (t._id)}
       <li>
         <a href={resolve("/i/[instituteId]/tests/[testId]", { instituteId: inst.id, testId: t._id })}>{t.title}</a>
-        · {t.status} · {dateTime(t.opensAt, inst.data!.timezone)} to {dateTime(t.closesAt, inst.data!.timezone)} · {t.durationMin} min
-        {#if t.attempt}· {t.attempt.submitted ? "submitted" : "in progress"}{/if}
+        <Pill tone={t.status === "published" ? "ok" : "plain"}>{t.status}</Pill>
+        {#if t.attempt}<Pill tone={t.attempt.submitted ? "ok" : "warn"}>{t.attempt.submitted ? "Submitted" : "In progress"}</Pill>{/if}
+        <small>
+          {dateTime(t.opensAt, inst.data!.timezone)} to {dateTime(t.closesAt, inst.data!.timezone)}, {t.durationMin} min
+        </small>
       </li>
     {:else}
-      <li>No tests.</li>
+      <li>No tests yet.</li>
     {/each}
   </ul>
 

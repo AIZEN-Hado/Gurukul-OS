@@ -38,7 +38,7 @@
 
 	:global(.ui-drawer) {
 		--fill: var(--color-midground);
-		@apply edge shadow-lg fixed z-50 flex h-auto flex-col gap-4 overflow-y-auto bg-midground p-6 text-text;
+		@apply edge shadow-float fixed z-50 flex h-auto flex-col gap-4 overflow-y-auto bg-midground p-6 text-text;
 	}
 	:global(.ui-drawer[data-side='bottom']) {
 		@apply inset-x-0 bottom-0 max-h-[85dvh] rounded-t-xl;

@@ -45,6 +45,7 @@
 	<title>Admin</title>
 </svelte:head>
 
+<div class="contents" data-designed>
 {#if adminResponse.error}
 	<div class="text-danger mx-auto max-w-md p-6 text-center text-sm">
 		{adminResponse.error.message}
@@ -86,3 +87,4 @@
 		<AdminDashboard />
 	</div>
 {/if}
+</div>

@@ -40,17 +40,18 @@
 
   /* Bits renders these elements itself, so they are styled with :global */
   :global(.ui-sheet-overlay) {
-    @apply fixed inset-0 z-40 bg-black/45;
+    @apply fixed inset-0 z-40 bg-[oklch(0.2_0.035_172/0.55)];
   }
   :global(.ui-sheet) {
     --fill: var(--color-midground);
-    @apply edge shadow-lg fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-xl bg-midground text-text;
+    @apply edge shadow-float fixed inset-x-0 bottom-0 z-50 flex max-h-[88dvh] flex-col rounded-t-xl bg-midground text-text;
   }
   :global(.ui-sheet-head) {
     @apply flex items-center justify-between gap-3 border-b border-border-muted px-4 py-3;
   }
   :global(.ui-sheet-title) {
-    @apply text-lg font-bold;
+    @apply text-xl font-semibold tracking-tight;
+    font-family: var(--font-display);
   }
   :global(.ui-sheet-close) {
     @apply grid size-11 place-items-center rounded-lg;

@@ -4,6 +4,7 @@
   import { api } from "#convex/_generated/api.js";
   import type { Id } from "#convex/_generated/dataModel.js";
   import { errorMessage } from "#lib/gurukul/errors.js";
+  import Pill from "#lib/ui/Pill.svelte";
   import { dateTime } from "#lib/gurukul/format.js";
   import { useInstitute } from "#lib/gurukul/institute.svelte.js";
 
@@ -57,11 +58,11 @@
     <p role="alert">{errorMessage(session.error)}</p>
   {:else if session.data}
     {@const s = session.data}
-    <h1>{s.batchName} · {s.subject}</h1>
-    <p>
-      {dateTime(s.startsAt, inst.data!.timezone)} · {s.durationMin} min ·
+    <h1>{s.subject}: {s.batchName}</h1>
+    <p class="when">
+      {dateTime(s.startsAt, inst.data!.timezone)}, {s.durationMin} min.
       {#if s.mode === "online"}<a href={s.location} target="_blank" rel="noopener noreferrer">Join online</a>{:else}{s.location}{/if}
-      {#if s.cancelled}· cancelled{/if}
+      {#if s.cancelled}<Pill tone="bad">Cancelled</Pill>{/if}
     </p>
     {#if s.canTeach}
       <button onclick={() => setCancelled(!s.cancelled)}>{s.cancelled ? "Restore class" : "Cancel class"}</button>
@@ -70,7 +71,7 @@
     {#if s.canAssist && !s.cancelled}
       <h2>Attendance</h2>
       {#if roster.isLoading}
-        <p>Loading…</p>
+        <p class="bone" aria-busy="true">Loading…</p>
       {:else}
         <table>
           <thead><tr><th>Student</th><th>Status</th></tr></thead>
@@ -90,7 +91,7 @@
                       {option}
                     </label>
                   {/each}
-                  {#if !st.status}(not saved yet){/if}
+                  {#if !st.status}<small>Not saved yet</small>{/if}
                 </td>
               </tr>
             {:else}
@@ -98,7 +99,9 @@
             {/each}
           </tbody>
         </table>
-        <button onclick={save} disabled={saving || !roster.data?.length}>Save attendance</button>
+        <button class="save" onclick={save} disabled={saving || !roster.data?.length}>
+          {saving ? "Saving…" : "Save attendance"}
+        </button>
       {/if}
     {/if}
     {#if message}<p role="status">{message}</p>{/if}
@@ -110,5 +113,13 @@
 
   section.session {
     @apply flex flex-col gap-3;
+
+    p.when {
+      @apply flex flex-wrap items-center gap-x-2 gap-y-1 text-text-muted;
+    }
+    /* The one action on this page; it stays reachable at the bottom of a long roster */
+    button.save {
+      @apply sticky bottom-3 inline-flex min-h-12 items-center justify-center self-stretch rounded-lg bg-primary px-6 font-semibold text-foreground shadow-float disabled:opacity-60 sm:self-start;
+    }
   }
 </style>

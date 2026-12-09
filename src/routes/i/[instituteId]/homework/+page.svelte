@@ -49,10 +49,10 @@
     {#each list.data ?? [] as h (h._id)}
       <li>
         <a href={resolve("/i/[instituteId]/homework/[homeworkId]", { instituteId: inst.id, homeworkId: h._id })}>{h.title}</a>
-        · due {dateTime(h.dueAt, inst.data!.timezone)}
+        <small>Due {dateTime(h.dueAt, inst.data!.timezone)}</small>
       </li>
     {:else}
-      <li>No homework.</li>
+      <li>No homework set.</li>
     {/each}
   </ul>
 

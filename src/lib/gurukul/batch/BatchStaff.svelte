@@ -34,7 +34,7 @@
   <ul>
     {#each batch.staff as s (s._id)}
       <li>
-        {s.name}{s.subject ? ` · ${s.subject}` : ""}
+        {s.name}{#if s.subject}<small>{s.subject}</small>{/if}
         {#if batch.canManage}<button onclick={() => unassign(s._id)}>Remove</button>{/if}
       </li>
     {:else}

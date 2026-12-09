@@ -12,20 +12,17 @@
 <style lang="postcss">
   @reference 'src/app.css';
 
+  /* Soft washes for states a list shows many times; solid marigold for the one thing to notice */
   .pill {
-    --fill: var(--color-foreground);
-    @apply edge-flat inline-flex items-center rounded-full bg-foreground px-2 text-xs font-semibold;
+    @apply inline-flex min-h-6 items-center rounded-md border border-border-muted bg-midground px-2 text-xs font-semibold whitespace-nowrap text-text;
   }
   .ok {
-    --fill: var(--color-success);
-    @apply bg-success text-foreground;
+    @apply border-[color-mix(in_oklch,var(--color-success)_40%,white)] bg-success-tint text-success;
   }
   .warn {
-    --fill: var(--color-secondary);
-    @apply bg-secondary text-on-secondary;
+    @apply border-secondary bg-secondary text-on-secondary;
   }
   .bad {
-    --fill: var(--color-danger);
-    @apply bg-danger text-foreground;
+    @apply border-[color-mix(in_oklch,var(--color-danger)_40%,white)] bg-danger-tint text-danger;
   }
 </style>

@@ -1,6 +1,6 @@
 # STATE: current truth
 
-_Last updated: 2026-12-08 by claude (first real backend run, gaps closed, deploy prep)_
+_Last updated: 2026-12-09 by claude (visual identity, ADR-0015, PR #6)_
 
 ## Phase
 
@@ -8,7 +8,7 @@ _Last updated: 2026-12-08 by claude (first real backend run, gaps closed, deploy
 
 ## What exists
 
-- The template's app, unchanged except for the name and the home page text: sign-in (phone OTP, email + password with Resend verification), account pages, the operator admin dashboard (flag off), Better Auth inside Convex, phone OTP delivery (textbee / WhatsApp / Fast2SMS / console), rate limits, the UI kit and palette.
+- The template's app, restyled (ADR-0015): sign-in (phone OTP, email + password with Resend verification), account pages, the operator admin dashboard (flag off), Better Auth inside Convex, phone OTP delivery (textbee / WhatsApp / Fast2SMS / console), rate limits, the UI kit and palette.
 - CI workflow (`.github/workflows/ci.yml`), Vercel config (`vercel.json`, region `bom1`), Playwright setup (`tests/e2e/`).
 - The template's docs in `docs/dev/`, and the Convex agent skills in `.agents/skills/` and `.claude/skills/`.
 - Planning docs updated for the new stack: ADR-0012 (supersedes 0001, 0002, 0003, 0009), AGENTS.md, architecture, implementation, setup, prompts, subagents (`backend-engineer`, `web-engineer`, `qa-reviewer`).
@@ -16,7 +16,7 @@ _Last updated: 2026-12-08 by claude (first real backend run, gaps closed, deploy
 
 ## Visual design
 
-In progress (ADR-0014). T-025 (calm style) is done. GurukulOS pages are still plain (T-026 to T-031).
+Done (ADR-0015, PR #6, supersedes ADR-0014): "the blackboard and the register". Board-green app bar, institute menu, landing hero, sign-in panel and test bar; white sheets on chalk-paper grey elsewhere; marigold for the one thing to notice; Anek Latin headings (self-hosted, 45 KB), system font for body text; new brand mark. Plain HTML inside `main` is styled by `src/app.css` (`@scope (main) to ([data-designed])`), so every page has the look. T-026 to T-031 are done. Not yet deployed to staging.
 
 ## What works
 
@@ -28,7 +28,9 @@ Checked on 2026-12-08:
 
 Not checked: email sign-up (no Resend key), real SMS, Playwright specs, photo upload in a browser, the CSV import and key-correction forms in a browser.
 
-Not built: i18n/Hindi, service worker, CSP, student CSV import (T-114), offline consent upload (T-116), question images, topic accuracy and time per question, email sending (T-115), optional models (T-310, T-311), backups (T-018), Phases 4 and 5, visual design. Backend tests are thin (T-022, T-024, T-313).
+Checked on 2026-12-09 (PR #6): `pnpm check`, Convex type-check, `pnpm test` (41), `pnpm build`; the redesigned pages in Chrome at 390 px and 1366 px, the signed-in ones with mocked data (no backend was reachable). Not checked: the redesign against the staging backend, printing a receipt.
+
+Not built: i18n/Hindi, service worker, CSP, student CSV import (T-114), offline consent upload (T-116), question images, topic accuracy and time per question, email sending (T-115), optional models (T-310, T-311), backups (T-018), Phases 4 and 5. Backend tests are thin (T-022, T-024, T-313).
 
 ## Environments
 

@@ -41,6 +41,11 @@
   @reference 'src/app.css';
 
   section.audit {
-    @apply flex flex-col gap-3 overflow-x-auto;
+    @apply flex flex-col gap-3;
+
+    /* The details column carries long text; let it wrap */
+    :global(td:last-child) {
+      @apply min-w-64 whitespace-normal;
+    }
   }
 </style>

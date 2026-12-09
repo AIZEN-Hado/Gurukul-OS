@@ -23,39 +23,56 @@
   --color-secondary-tint: var(--secondary-tint);
   --color-danger-tint: var(--danger-tint);
   --color-success-tint: var(--success-tint);
+
+  /* The blackboard (ADR-0015): the app bar, the institute rail and the landing hero */
+  --color-board: var(--board);
+  --color-board-raised: var(--board-raised);
+  --color-chalk: var(--chalk);
+  --color-chalk-muted: var(--chalk-muted);
+
+  --font-display: "Anek Latin Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* The app's one palette. Change the values to rebrand; screens only ever use the names above
-   (AGENTS.md). Light only: there is no dark mode. */
+/* The app's one palette (ADR-0015, "the blackboard and the register"). Change the values to
+   rebrand; screens only ever use the names above (AGENTS.md). Light only: there is no dark mode. */
 :root {
   color-scheme: light;
 
-  /* Layers: background is the darkest, foreground the lightest. Never reorder them */
-  --background:   oklch(0.93 0.008 255);
-  --midground:    oklch(0.97 0.006 255);
-  --foreground:   oklch(1    0.003 255);
+  /* Layers: background is the darkest, foreground the lightest. Never reorder them. A cool,
+     slightly green chalk-paper grey, so white sheets read as paper on it */
+  --background:   oklch(0.915 0.012 150);
+  --midground:    oklch(0.962 0.008 150);
+  --foreground:   oklch(1     0     0);
 
-  --text:         oklch(0.22 0.02 255);
-  --text-muted:   oklch(0.47 0.02 255);
+  /* Register ink */
+  --text:         oklch(0.25 0.022 200);
+  --text-muted:   oklch(0.48 0.02  180);
 
-  --highlight:    oklch(1    0.01  255);
-  --border:       oklch(0.62 0.02  255);
-  --border-muted: oklch(0.76 0.015 255);
+  --highlight:    oklch(1    0.01  150);
+  --border:       oklch(0.6  0.02  170);
+  --border-muted: oklch(0.86 0.012 160);
 
-  /* Primary is for actions; secondary is an accent, and text on it uses on-secondary */
-  --primary:      oklch(0.57 0.21 258);
-  --secondary:    oklch(0.84 0.16 85);
-  --on-secondary: oklch(0.24 0.04 50);
+  /* Primary is blackboard green, for actions; secondary is marigold, for the one thing to notice */
+  --primary:      oklch(0.42 0.075 168);
+  --secondary:    oklch(0.8  0.15  72);
+  --on-secondary: oklch(0.26 0.05  60);
 
-  --danger:       oklch(0.5  0.19 20);
-  --warning:      oklch(0.55 0.13 65);
-  --success:      oklch(0.5  0.13 150);
-  --info:         oklch(0.5  0.1  250);
+  /* Correction-pen red, register green, amber, ballpoint blue */
+  --danger:       oklch(0.52 0.18  28);
+  --warning:      oklch(0.56 0.12  70);
+  --success:      oklch(0.5  0.12  152);
+  --info:         oklch(0.48 0.14  258);
+
+  /* The board: the deepest surface in the app. Chalk is the text written on it */
+  --board:        oklch(0.3  0.04  172);
+  --board-raised: oklch(0.36 0.045 172);
+  --chalk:        oklch(0.97 0.01  110);
+  --chalk-muted:  oklch(0.8  0.025 160);
 
   /* Solid washes of a colour on the lightest layer, for alerts, toasts and highlights. Never a
      see-through colour: those let the page show through a toast */
-  --primary-tint:   color-mix(in oklab, var(--primary) 12%, var(--foreground));
-  --secondary-tint: color-mix(in oklab, var(--secondary) 30%, var(--foreground));
-  --danger-tint:    color-mix(in oklab, var(--danger) 12%, var(--foreground));
-  --success-tint:   color-mix(in oklab, var(--success) 15%, var(--foreground));
+  --primary-tint:   color-mix(in oklab, var(--primary) 10%, var(--foreground));
+  --secondary-tint: color-mix(in oklab, var(--secondary) 24%, var(--foreground));
+  --danger-tint:    color-mix(in oklab, var(--danger) 10%, var(--foreground));
+  --success-tint:   color-mix(in oklab, var(--success) 12%, var(--foreground));
 }

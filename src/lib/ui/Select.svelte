@@ -46,7 +46,7 @@
   }
   :global(.ui-select-menu) {
     --fill: var(--color-foreground);
-    @apply edge z-30 shadow-lg min-w-44 rounded-xl bg-foreground p-1;
+    @apply edge z-30 shadow-float min-w-44 rounded-xl bg-foreground p-1;
   }
   :global(.ui-select-option) {
     @apply flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg px-3 font-semibold;

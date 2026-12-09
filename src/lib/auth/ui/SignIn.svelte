@@ -487,10 +487,10 @@
 	@reference 'src/app.css';
 
 	.signin {
-		@apply mx-auto flex h-full w-full max-w-md flex-col justify-center gap-2 p-4 pb-8;
+		@apply mx-auto flex h-full w-full max-w-md flex-col justify-center gap-2 p-2 pb-4;
 	}
 	.title {
-		@apply text-2xl leading-tight font-bold;
+		@apply text-[1.75rem] leading-tight font-semibold tracking-tight;
 	}
 	.muted {
 		@apply text-sm text-text-muted;

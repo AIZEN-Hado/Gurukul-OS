@@ -4,6 +4,7 @@
   import { useConvexClient, useQuery } from "convex-svelte";
   import { api } from "#convex/_generated/api.js";
   import { errorMessage } from "#lib/gurukul/errors.js";
+  import Pill from "#lib/ui/Pill.svelte";
   import { hasRole, useInstitute } from "#lib/gurukul/institute.svelte.js";
 
   const inst = useInstitute();
@@ -45,7 +46,7 @@
   {/if}
 
   {#if batches.isLoading}
-    <p>Loading…</p>
+    <p class="bone" aria-busy="true">Loading…</p>
   {:else if batches.error}
     <p role="alert">{errorMessage(batches.error)}</p>
   {:else}
@@ -53,12 +54,12 @@
       {#each batches.data ?? [] as b (b._id)}
         <li>
           {#if b.waitingForConsent}
-            {b.name} (waiting for parent consent)
+            <b>{b.name}</b> <Pill tone="warn">Waiting for parent consent</Pill>
           {:else}
             <a href={resolve("/i/[instituteId]/batches/[batchId]", { instituteId: inst.id, batchId: b._id })}>{b.name}</a>
           {/if}
-          · {b.exam} · {b.subjects.join(", ")}
-          {#if b.archived}(archived){/if}
+          {#if b.archived}<Pill>Archived</Pill>{/if}
+          <small>{b.exam}{b.subjects.length ? `: ${b.subjects.join(", ")}` : ""}</small>
         </li>
       {:else}
         <li>No batches yet.</li>

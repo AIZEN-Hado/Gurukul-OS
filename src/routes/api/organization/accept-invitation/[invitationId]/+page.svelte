@@ -57,7 +57,7 @@
 	});
 </script>
 
-<div class="flex min-h-dvh items-center justify-center p-6">
+<div class="flex min-h-full flex-1 items-center justify-center p-6" data-designed>
 	<div class="w-full max-w-md text-center">
 		<Card>
 		{#if isLoading}

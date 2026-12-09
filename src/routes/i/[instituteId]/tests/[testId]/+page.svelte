@@ -1,5 +1,6 @@
 <script lang="ts">
   import MathText from "#lib/gurukul/MathText.svelte";
+  import Pill from "#lib/ui/Pill.svelte";
   import { page } from "$app/state";
   import { resolve } from "$app/paths";
   import { useConvexClient, useQuery } from "convex-svelte";
@@ -60,13 +61,18 @@
   {#if isStaff && builder.data}
     {@const t = builder.data.test}
     <h1>{t.title}</h1>
-    <p>{t.status} · {t.durationMin} min · {dateTime(t.opensAt, inst.data!.timezone)} to {dateTime(t.closesAt, inst.data!.timezone)} · {t.preset}</p>
+    <p class="facts">
+      <Pill tone={t.status === "published" ? "ok" : "plain"}>{t.status}</Pill>
+      {t.durationMin} min, {dateTime(t.opensAt, inst.data!.timezone)} to {dateTime(t.closesAt, inst.data!.timezone)}.
+      Marking: {t.preset.replaceAll("_", " ")}
+    </p>
 
     <h2>Questions ({builder.data.questions.length})</h2>
     <ol>
       {#each builder.data.questions as q (q._id)}
         <li>
-          [{q.section}] {q.stemMd.slice(0, 100)} · +{q.marks.correct} / {q.marks.wrong}{q.marks.partial ? " · partial marking" : ""}
+          <span class="stem">{q.stemMd.slice(0, 100)}</span>
+          <small>{q.section}, +{q.marks.correct} / {q.marks.wrong}{q.marks.partial ? ", partial marking" : ""}</small>
           {#if t.status === "draft"}
             <button onclick={() => run(() => client.mutation(api.tests.mutations.removeQuestion, { instituteId: inst.id, testId, testQuestionId: q._id }))}>Remove</button>
           {/if}
@@ -109,7 +115,7 @@
         {#each results.data.questions as q (q.testQuestionId)}
           <li>
             <MathText text={q.stemMd} />
-            <p>{q.correct} right · {q.wrong} wrong · {q.skipped} skipped or unmarked</p>
+            <p>{q.correct} right, {q.wrong} wrong, {q.skipped} skipped or unmarked</p>
             {#if q.type !== "short_answer"}
               <details>
                 <summary>Correct the answer key</summary>
@@ -141,11 +147,15 @@
     <h1>{mine.data?.title ?? "Test"}</h1>
     {#if mine.data?.submitted}
       <p>Submitted. Score: {mine.data.score}</p>
-      {#if myRank.data}<p>Rank {myRank.data.rank} of {myRank.data.of} · percentile {myRank.data.percentile}</p>{:else}<p>Rank and solutions appear after the test closes.</p>{/if}
+      {#if myRank.data}<p>Rank {myRank.data.rank} of {myRank.data.of}, percentile {myRank.data.percentile}</p>{:else}<p>Rank and solutions appear after the test closes.</p>{/if}
       {#if mine.data.questions[0]?.result}
         <ol>
           {#each mine.data.questions as q (q.testQuestionId)}
-            <li><MathText text={q.stemMd} />: {q.result?.marks ?? "waiting for marking"} marks{#if q.result?.solutionMd} · <MathText text={q.result.solutionMd} />{/if}</li>
+            <li>
+              <span class="stem"><MathText text={q.stemMd} /></span>
+              <b>{q.result?.marks ?? "Waiting for marking"}{q.result ? " marks" : ""}</b>
+              {#if q.result?.solutionMd}<small>Solution: <MathText text={q.result.solutionMd} /></small>{/if}
+            </li>
           {/each}
         </ol>
       {/if}
@@ -160,6 +170,13 @@
 
   section.test {
     @apply flex flex-col gap-3;
+
+    p.facts {
+      @apply flex flex-wrap items-center gap-2 text-text-muted;
+    }
+    span.stem {
+      @apply flex-1;
+    }
 
     form {
       @apply flex max-w-md flex-col gap-2;

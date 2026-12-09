@@ -22,7 +22,7 @@
   </title>
 </svelte:head>
 
-<div class="page">
+<div class="page" data-designed>
   <a class="back" href={resolve("/account")}>
     <ChevronLeftIcon class="size-5" aria-hidden="true" />
     Account

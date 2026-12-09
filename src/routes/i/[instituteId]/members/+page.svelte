@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import Pill from "#lib/ui/Pill.svelte";
   import { useConvexClient, useQuery } from "convex-svelte";
   import { api } from "#convex/_generated/api.js";
   import type { Id } from "#convex/_generated/dataModel.js";
@@ -70,7 +71,8 @@
   <ul>
     {#each (invites.data ?? []).filter((i) => i.expiresAt > now) as i (i._id)}
       <li>
-        {i.label} · {i.role} · expires {dateTime(i.expiresAt, inst.data!.timezone)}
+        <b>{i.label}</b> <Pill>{i.role}</Pill>
+        <small>Expires {dateTime(i.expiresAt, inst.data!.timezone)}</small>
         <button onclick={() => cancelInvite(i._id)}>Cancel</button>
       </li>
     {:else}
@@ -80,7 +82,7 @@
 
   <h2>People</h2>
   {#if members.isLoading}
-    <p>Loading…</p>
+    <p class="bone" aria-busy="true">Loading…</p>
   {:else}
     <table>
       <thead><tr><th>Name</th><th>Role</th><th></th></tr></thead>

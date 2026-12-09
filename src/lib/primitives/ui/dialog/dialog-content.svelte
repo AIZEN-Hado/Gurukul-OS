@@ -34,10 +34,10 @@
 	@reference 'src/app.css';
 
 	:global(.ui-dialog-overlay) {
-		@apply fixed inset-0 z-50 bg-black/45;
+		@apply fixed inset-0 z-50 bg-[oklch(0.2_0.035_172/0.55)];
 	}
 	:global(.ui-dialog) {
 		--fill: var(--color-foreground);
-		@apply edge shadow-lg fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] w-[90%] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col items-start gap-5 overflow-x-hidden overflow-y-auto rounded-xl bg-foreground p-5 text-text;
+		@apply edge shadow-float fixed top-1/2 left-1/2 z-50 flex max-h-[90dvh] w-[90%] max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col items-start gap-5 overflow-x-hidden overflow-y-auto rounded-xl bg-foreground p-5 text-text;
 	}
 </style>

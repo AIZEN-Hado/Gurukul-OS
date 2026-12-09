@@ -44,14 +44,15 @@
 
   /* Bits renders these elements itself, so they are styled with :global */
   :global(.ui-confirm-overlay) {
-    @apply fixed inset-0 z-40 bg-black/45;
+    @apply fixed inset-0 z-40 bg-[oklch(0.2_0.035_172/0.55)];
   }
   :global(.ui-confirm) {
     --fill: var(--color-foreground);
-    @apply edge shadow-lg fixed top-1/2 left-1/2 z-50 flex w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-xl bg-foreground p-4 text-text;
+    @apply edge shadow-float fixed top-1/2 left-1/2 z-50 flex w-[min(24rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-xl bg-foreground p-4 text-text;
   }
   :global(.ui-confirm-title) {
-    @apply text-lg font-bold;
+    @apply text-xl font-semibold tracking-tight;
+    font-family: var(--font-display);
   }
   :global(.ui-confirm-text) {
     @apply text-sm text-text-muted;

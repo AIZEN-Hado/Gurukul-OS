@@ -3,7 +3,7 @@
   "short_name": "GurukulOS",
   "start_url": "/home",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "background_color": "#eff4f0",
+  "theme_color": "#16342b",
   "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

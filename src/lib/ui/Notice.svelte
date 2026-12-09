@@ -20,15 +20,12 @@
   @reference 'src/app.css';
 
   .notice {
-    --fill: var(--color-foreground);
-    @apply edge-flat flex flex-col items-start gap-2 rounded-xl bg-foreground p-3 text-sm;
+    @apply flex flex-col items-start gap-2 rounded-lg border border-[color-mix(in_oklch,var(--color-primary)_30%,white)] bg-primary-tint px-3.5 py-3 text-[0.9375rem] leading-normal;
   }
   .warn {
-    --fill: var(--color-secondary);
-    @apply bg-secondary-tint;
+    @apply border-[color-mix(in_oklch,var(--color-secondary)_60%,white)] bg-secondary-tint;
   }
   .bad {
-    --fill: var(--color-danger);
-    @apply bg-danger-tint;
+    @apply border-[color-mix(in_oklch,var(--color-danger)_40%,white)] bg-danger-tint;
   }
 </style>

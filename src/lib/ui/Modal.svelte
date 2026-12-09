@@ -36,7 +36,7 @@
 
   /* Bits renders these elements itself, so they are styled with :global */
   :global(.ui-modal-overlay) {
-    @apply fixed inset-0 z-40 bg-black/45;
+    @apply fixed inset-0 z-40 bg-[oklch(0.2_0.035_172/0.55)];
   }
   :global(.ui-modal) {
     --fill: var(--color-foreground);
@@ -50,7 +50,7 @@
   }
   @media (min-width: 640px) {
     :global(.ui-modal) {
-      @apply edge shadow-lg inset-auto top-1/2 left-1/2 max-h-[90dvh] w-[28rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl;
+      @apply edge shadow-float inset-auto top-1/2 left-1/2 max-h-[90dvh] w-[28rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl;
     }
     :global(.ui-modal-body) {
       @apply p-6;

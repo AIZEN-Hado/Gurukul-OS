@@ -46,7 +46,7 @@
   </title>
 </svelte:head>
 
-<div class="page">
+<div class="page" data-designed>
   <h1 class="title">Account</h1>
 
   <!-- The same card as a loaded one, drawn with placeholders -->

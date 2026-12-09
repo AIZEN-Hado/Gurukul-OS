@@ -100,8 +100,8 @@
 	}
 </script>
 
-<div class="flex h-screen w-full flex-col items-center justify-center">
-	<div class="flex h-full w-full max-w-md flex-col p-8">
+<div class="flex w-full flex-col items-center justify-center">
+	<div class="flex w-full max-w-md flex-col p-3">
 		<div class="mb-4">
 			<h1 class="w-full text-left text-lg leading-8 font-bold">
 				{resetState === 'valid-token' ? 'Reset your password' : 'Invalid or Expired Link'}

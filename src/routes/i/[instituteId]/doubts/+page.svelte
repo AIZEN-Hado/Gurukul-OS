@@ -1,5 +1,6 @@
 <script lang="ts">
   import MathText from "#lib/gurukul/MathText.svelte";
+  import Pill from "#lib/ui/Pill.svelte";
   import { useConvexClient, useQuery } from "convex-svelte";
   import { api } from "#convex/_generated/api.js";
   import type { Id } from "#convex/_generated/dataModel.js";
@@ -98,16 +99,20 @@
   <h2>Your doubts</h2>
   {#each mine.data ?? [] as d (d._id)}
     <article>
-      <p><strong>{d.targetLabel}</strong> · {d.status} · {dateTime(d._creationTime, inst.data!.timezone)}</p>
+      <p class="head">
+        <strong>{d.targetLabel}</strong>
+        <Pill tone={d.status === "open" ? "warn" : d.status === "resolved" ? "ok" : "plain"}>{d.status.replaceAll("_", " ")}</Pill>
+        <small>{dateTime(d._creationTime, inst.data!.timezone)}</small>
+      </p>
       <p><MathText text={d.bodyMd} /></p>
-      {#each d.replies as r (r._id)}<p>Teacher: <MathText text={r.bodyMd} /></p>{/each}
+      {#each d.replies as r (r._id)}<p class="reply"><b>Teacher</b> <MathText text={r.bodyMd} /></p>{/each}
       {#if d.status === "answered" || d.status === "in_class" || d.status === "meet_in_person"}
         <button onclick={() => run(() => client.mutation(api.doubts.mutations.feedback, { instituteId: inst.id, doubtId: d._id, gotIt: true }))}>Got it</button>
         <button onclick={() => run(() => client.mutation(api.doubts.mutations.feedback, { instituteId: inst.id, doubtId: d._id, gotIt: false }))}>Still confused</button>
       {/if}
     </article>
   {:else}
-    <p>None yet.</p>
+    <p><small>You haven't asked a doubt yet.</small></p>
   {/each}
 </section>
 
@@ -122,6 +127,18 @@
     }
     article {
       @apply flex flex-col gap-1;
+
+      p.head {
+        @apply flex flex-wrap items-center gap-2;
+      }
+      /* The teacher's answer sits on a soft wash so it stands apart from the question */
+      p.reply {
+        @apply flex flex-col gap-0.5 rounded-lg bg-primary-tint px-3 py-2;
+
+        b {
+          @apply text-sm text-primary;
+        }
+      }
     }
   }
 </style>

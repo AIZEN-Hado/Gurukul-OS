@@ -1,5 +1,6 @@
 <script lang="ts">
   import { useQuery } from "convex-svelte";
+  import Pill from "#lib/ui/Pill.svelte";
   import { api } from "#convex/_generated/api.js";
   import { errorMessage } from "#lib/gurukul/errors.js";
   import { dateTime } from "#lib/gurukul/format.js";
@@ -25,7 +26,11 @@
             <td>{r.subject}</td>
             <td>{r.decidedBy}</td>
             <td>{r.purpose}</td>
-            <td>{r.granted ? (r.withdrawnAt ? `withdrawn ${dateTime(r.withdrawnAt, inst.data!.timezone)}` : "granted") : "declined"}</td>
+            <td>
+              <Pill tone={r.granted && !r.withdrawnAt ? "ok" : "bad"}>
+                {r.granted ? (r.withdrawnAt ? `Withdrawn ${dateTime(r.withdrawnAt, inst.data!.timezone)}` : "Granted") : "Declined"}
+              </Pill>
+            </td>
             <td>{r.method}</td>
             <td>{r.noticeVersion}</td>
           </tr>
@@ -41,6 +46,6 @@
   @reference 'src/app.css';
 
   section.consents {
-    @apply flex flex-col gap-3 overflow-x-auto;
+    @apply flex flex-col gap-3;
   }
 </style>

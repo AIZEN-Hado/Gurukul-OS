@@ -5,6 +5,7 @@
   import { api } from "#convex/_generated/api.js";
   import type { Id } from "#convex/_generated/dataModel.js";
   import { errorMessage } from "#lib/gurukul/errors.js";
+  import Pill from "#lib/ui/Pill.svelte";
   import { useInstitute } from "#lib/gurukul/institute.svelte.js";
   import BatchContent from "#lib/gurukul/batch/BatchContent.svelte";
   import BatchFees from "#lib/gurukul/batch/BatchFees.svelte";
@@ -32,22 +33,29 @@
 
 <section class="batch">
   {#if batch.isLoading}
-    <p>Loading…</p>
+    <h1 class="bone">Loading batch</h1>
   {:else if batch.error}
     <p role="alert">{errorMessage(batch.error)}</p>
   {:else if batch.data}
     {@const b = batch.data}
     <h1>{b.name}</h1>
-    <p>
-      {b.exam} · {b.subjects.join(", ")}
-      {#if b.startDate}· {b.startDate} to {b.endDate ?? "…"}{/if}
-      {#if b.archived}· archived (read-only){/if}
+    <p class="facts">
+      {b.exam}{b.subjects.length ? `: ${b.subjects.join(", ")}` : ""}{b.startDate
+        ? `. ${b.startDate} to ${b.endDate ?? "no end date"}`
+        : ""}
+      {#if b.archived}<Pill>Archived, read-only</Pill>{/if}
     </p>
     {#if b.canAssist}
-      <p>
-        <a href={resolve("/i/[instituteId]/batches/[batchId]/inbox", { instituteId: inst.id, batchId })}>Doubt inbox</a> ·
-        <a href={resolve("/i/[instituteId]/batches/[batchId]/brief", { instituteId: inst.id, batchId })}>Next-class brief</a>
-      </p>
+      <div class="jump">
+        <a href={resolve("/i/[instituteId]/batches/[batchId]/inbox", { instituteId: inst.id, batchId })}>
+          <b>Doubt inbox</b>
+          <span>Questions students asked, grouped</span>
+        </a>
+        <a href={resolve("/i/[instituteId]/batches/[batchId]/brief", { instituteId: inst.id, batchId })}>
+          <b>Next-class brief</b>
+          <span>What was covered and who fell behind</span>
+        </a>
+      </div>
     {/if}
     {#if b.canManage}
       <p>
@@ -72,5 +80,24 @@
 
   section.batch {
     @apply flex flex-col gap-4;
+
+    p.facts {
+      @apply flex flex-wrap items-center gap-2 text-text-muted;
+    }
+    /* The two places a teacher goes from a batch before class */
+    div.jump {
+      @apply grid gap-3 sm:grid-cols-2;
+
+      a {
+        @apply flex flex-col gap-0.5 rounded-xl border border-border-muted bg-foreground px-4 py-3.5 transition-colors hover:border-primary;
+
+        b {
+          @apply font-semibold text-primary;
+        }
+        span {
+          @apply text-sm text-text-muted;
+        }
+      }
+    }
   }
 </style>

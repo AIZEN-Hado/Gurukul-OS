@@ -33,7 +33,7 @@
   {#if error}<p role="alert">{error}</p>{/if}
   {#each mine.data ?? [] as group (group.instituteId + group.subjectUserId)}
     <article>
-      <h2>{group.instituteName} · {group.subjectName}</h2>
+      <h2>{group.subjectName} at {group.instituteName}</h2>
       <ul>
         {#each group.decisions as d (d.purpose)}
           <li>
@@ -54,6 +54,6 @@
   @reference 'src/app.css';
 
   section.my-consents {
-    @apply flex flex-col gap-3 p-4;
+    @apply mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pt-7 pb-16 sm:px-6 sm:pt-10;
   }
 </style>

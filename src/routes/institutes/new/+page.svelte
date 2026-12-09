@@ -75,7 +75,7 @@
   @reference 'src/app.css';
 
   section.new-institute {
-    @apply flex flex-col gap-3 p-4;
+    @apply mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pt-7 pb-16 sm:px-6 sm:pt-10;
 
     form {
       @apply flex max-w-md flex-col gap-2;

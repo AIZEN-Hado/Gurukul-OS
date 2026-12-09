@@ -54,17 +54,17 @@
   {/if}
 
   {#if list.isLoading}
-    <p>Loading…</p>
+    <p class="bone" aria-busy="true">Loading…</p>
   {:else}
     {#each list.data ?? [] as a (a._id)}
       <article>
         <h2>{a.title}</h2>
-        <p><small>{a.by} · {dateTime(a.at, inst.data!.timezone)}</small></p>
+        <p><small>{a.by}, {dateTime(a.at, inst.data!.timezone)}</small></p>
         <p><MathText text={a.bodyMd} /></p>
         {#if canPost}<a href={whatsapp(a)} target="_blank" rel="noopener">Share on WhatsApp</a>{/if}
       </article>
     {:else}
-      <p>No announcements yet.</p>
+      <p><small>No announcements yet.</small></p>
     {/each}
   {/if}
 </section>

@@ -5,6 +5,7 @@
   import { errorMessage } from "#lib/gurukul/errors.js";
   import { dateTime } from "#lib/gurukul/format.js";
   import { useInstitute } from "#lib/gurukul/institute.svelte.js";
+  import Pill from "#lib/ui/Pill.svelte";
 
   const inst = useInstitute();
   const DAY = 24 * 60 * 60 * 1000;
@@ -26,7 +27,7 @@
     <button onclick={() => weekOffset++}>Next week</button>
   </p>
   {#if sessions.isLoading}
-    <p>Loading…</p>
+    <p class="bone">Loading this week's classes</p>
   {:else if sessions.error}
     <p role="alert">{errorMessage(sessions.error)}</p>
   {:else}
@@ -36,10 +37,12 @@
           <a href={resolve("/i/[instituteId]/sessions/[sessionId]", { instituteId: inst.id, sessionId: s._id })}>
             {dateTime(s.startsAt, inst.data!.timezone)}
           </a>
-          · {s.batchName} · {s.subject} · {s.durationMin} min
-          · {s.mode === "online" ? "online" : s.location}
-          {#if s.educatorName}· {s.educatorName}{/if}
-          {#if s.cancelled}(cancelled){/if}
+          {#if s.cancelled}<Pill tone="bad">Cancelled</Pill>{/if}
+          <small>
+            {s.batchName}, {s.subject}. {s.durationMin} min, {s.mode === "online" ? "online" : s.location}{s.educatorName
+              ? `, with ${s.educatorName}`
+              : ""}
+          </small>
         </li>
       {:else}
         <li>No classes this week.</li>

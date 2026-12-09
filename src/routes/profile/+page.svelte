@@ -44,7 +44,7 @@
 <section class="profile">
   <h1>{me.data?.profile ? "Your profile" : "A few details first"}</h1>
   {#if me.isLoading}
-    <p>Loading…</p>
+    <p class="bone" aria-busy="true">Loading…</p>
   {:else}
     <form onsubmit={save}>
       <Field label="Full name">
@@ -74,7 +74,7 @@
   @reference 'src/app.css';
 
   section.profile {
-    @apply mx-auto flex w-full max-w-md flex-col gap-3 p-4;
+    @apply mx-auto flex w-full max-w-xl flex-col gap-4 px-4 pt-7 pb-16 sm:px-6 sm:pt-10;
 
     h1 {
       @apply text-xl font-bold;

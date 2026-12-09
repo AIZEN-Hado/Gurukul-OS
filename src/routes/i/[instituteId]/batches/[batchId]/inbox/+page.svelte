@@ -1,5 +1,6 @@
 <script lang="ts">
   import MathText from "#lib/gurukul/MathText.svelte";
+  import Pill from "#lib/ui/Pill.svelte";
   import { page } from "$app/state";
   import { useConvexClient, useQuery } from "convex-svelte";
   import { api } from "#convex/_generated/api.js";
@@ -51,19 +52,22 @@
   <h1>Doubt inbox</h1>
   {#if message}<p role="alert">{message}</p>{/if}
   {#if inbox.isLoading}
-    <p>Loading…</p>
+    <p class="bone">Loading open doubts</p>
   {:else if inbox.error}
     <p role="alert">{errorMessage(inbox.error)}</p>
   {:else}
     {#each inbox.data ?? [] as g (g.targetType + g.targetId)}
       {@const key = `${g.targetType}:${g.targetId}`}
       <article>
-        <h2>{g.targetLabel} · {g.students} stuck</h2>
+        <h2 class="topic">{g.targetLabel} <Pill tone="warn">{g.students} stuck</Pill></h2>
         <p><small>Why it's here: {g.reasons.join(", ")}</small></p>
         <ul>
           {#each g.doubts as d (d._id)}
             <li>
-              {d.by}{d.stillConfused ? " (still confused)" : ""}: <MathText text={d.bodyMd} /> · tried: <MathText text={d.whatTriedMd} />
+              <b>{d.by}</b>
+              {#if d.stillConfused}<Pill tone="bad">Still confused</Pill>{/if}
+              <span class="doubt"><MathText text={d.bodyMd} /></span>
+              <small>Tried: <MathText text={d.whatTriedMd} /></small>
               {#if d.imageUrl}<a href={d.imageUrl} target="_blank" rel="noopener noreferrer">Photo</a>{/if}
             </li>
           {/each}
@@ -90,7 +94,7 @@
         <button onclick={() => act(g.targetType, g.targetId, "resolve")}>Resolve</button>
       </article>
     {:else}
-      <p>No open doubts.</p>
+      <p><small>No open doubts. Students' questions will appear here, grouped by topic.</small></p>
     {/each}
   {/if}
 </section>
@@ -103,6 +107,13 @@
 
     article {
       @apply flex flex-col gap-2;
+
+      h2.topic {
+        @apply flex flex-wrap items-center gap-2 text-lg font-semibold;
+      }
+      span.doubt {
+        @apply basis-full;
+      }
     }
   }
 </style>

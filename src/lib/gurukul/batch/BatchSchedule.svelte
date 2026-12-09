@@ -55,7 +55,8 @@
   <ul>
     {#each weekly.data ?? [] as w (w._id)}
       <li>
-        {WEEKDAYS[w.weekday]} {w.startTime} · {w.durationMin} min · {w.subject} · {w.mode === "online" ? "online" : w.location}
+        <b>{WEEKDAYS[w.weekday]} {w.startTime}</b>
+        <small>{w.subject}, {w.durationMin} min, {w.mode === "online" ? "online" : w.location}</small>
         {#if batch.canTeach}<button onclick={() => remove(w._id)}>Remove (future classes)</button>{/if}
       </li>
     {:else}

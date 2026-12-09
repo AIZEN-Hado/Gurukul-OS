@@ -1,5 +1,6 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import Pill from "#lib/ui/Pill.svelte";
   import { useConvexClient, useQuery } from "convex-svelte";
   import { api } from "#convex/_generated/api.js";
   import type { Id } from "#convex/_generated/dataModel.js";
@@ -64,13 +65,13 @@
 
 <section class="fees">
   <h1>Fees</h1>
-  <p><small>Fees go straight to the institute. GurukulOS never receives the money.</small></p>
+  <p class="promise">Fees go straight to the institute. GurukulOS never receives the money.</p>
   {#if message}<p role="status">{message}</p>{/if}
 
   {#if isFeeStaff}
     <h2>Dues</h2>
     {#if dues.isLoading}
-      <p>Loading…</p>
+      <p class="bone" aria-busy="true">Loading…</p>
     {:else}
       <table>
         <thead><tr><th>Student</th><th>Batch</th><th>Instalment</th><th>Due</th><th>Left to pay</th><th></th></tr></thead>
@@ -80,7 +81,7 @@
               <td>{d.studentName}</td>
               <td>{d.batchName}</td>
               <td>{d.instalmentNo}</td>
-              <td>{d.dueDate}{d.dueDate < today ? " (overdue)" : ""}</td>
+              <td>{d.dueDate} {#if d.dueDate < today}<Pill tone="bad">Overdue</Pill>{/if}</td>
               <td>{money(d.amountMinor - d.paidMinor, d.currency)}</td>
               <td>
                 <button onclick={() => (paying = d._id)}>Record payment</button>
@@ -134,7 +135,11 @@
             <td>{inv.dueDate}</td>
             <td>{money(inv.amountMinor, inv.currency)}</td>
             <td>{money(inv.paidMinor, inv.currency)}</td>
-            <td>{inv.status}{inv.status !== "paid" && inv.status !== "waived" && inv.dueDate < today ? " (overdue)" : ""}</td>
+            <td>
+              <Pill tone={inv.status === "paid" ? "ok" : inv.status === "waived" ? "plain" : inv.dueDate < today ? "bad" : "warn"}>
+                {inv.status !== "paid" && inv.status !== "waived" && inv.dueDate < today ? `${inv.status}, overdue` : inv.status}
+              </Pill>
+            </td>
             <td>
               {#if m.upiId && (inv.status === "due" || inv.status === "partial")}
                 <a href={upiLink(m.upiId, m.instituteName, inv.amountMinor - inv.paidMinor, inv.currency, `Instalment ${inv.instalmentNo}`)}>Pay with UPI</a>
@@ -153,7 +158,7 @@
           <a href={resolve("/i/[instituteId]/receipts/[paymentId]", { instituteId: inst.id, paymentId: p._id })}>
             Receipt {p.receiptNo}
           </a>
-          · {money(p.amountMinor, inst.data!.currency)} · {p.method}
+          <small>{money(p.amountMinor, inst.data!.currency)} by {p.method}</small>
         </li>
       {:else}
         <li>None yet.</li>
@@ -167,6 +172,11 @@
 
   section.fees {
     @apply flex flex-col gap-3;
+
+    /* A promise to the parent, so it reads as a statement rather than small print */
+    p.promise {
+      @apply self-start rounded-lg bg-success-tint px-3 py-2 text-sm font-medium text-success;
+    }
 
     form {
       @apply flex flex-wrap items-end gap-2;

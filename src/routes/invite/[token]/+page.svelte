@@ -29,7 +29,7 @@
 
 <section class="invite">
   {#if invite.isLoading}
-    <p>Loading…</p>
+    <p class="bone" aria-busy="true">Loading…</p>
   {:else if !invite.data}
     <p>This invite link is no longer valid. Ask for a new one.</p>
   {:else}
@@ -47,6 +47,6 @@
   @reference 'src/app.css';
 
   section.invite {
-    @apply flex flex-col gap-3 p-4;
+    @apply mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 pt-7 pb-16 sm:px-6 sm:pt-10;
   }
 </style>

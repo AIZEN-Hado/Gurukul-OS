@@ -1,5 +1,6 @@
 <script lang="ts">
   import MathText from "#lib/gurukul/MathText.svelte";
+  import Pill from "#lib/ui/Pill.svelte";
   import { page } from "$app/state";
   import { resolve } from "$app/paths";
   import { useConvexClient, useQuery } from "convex-svelte";
@@ -48,19 +49,22 @@
       <tbody>
         {#each c.submissions as s (s._id)}
           <tr>
-            <td>{s.name}{s.isLate ? " (late)" : ""}</td>
-            <td>
+            <td>{s.name} {#if s.isLate}<Pill tone="warn">Late</Pill>{/if}</td>
+            <td class="answer">
               {answerText(s.response)}
               {#if s.imageUrl}<a href={s.imageUrl} target="_blank" rel="noopener noreferrer">Photo</a>{/if}
             </td>
             <td>{s.hintsUsed}</td>
-            <td>{s.autoCorrect === undefined ? "–" : s.autoCorrect ? "right" : "wrong"}</td>
             <td>
-              <input placeholder="Comment" bind:value={comments[s._id]} />
-              <button onclick={() => mark(s._id, 1)}>✓ Right</button>
-              <button onclick={() => mark(s._id, 0.5)}>½</button>
-              <button onclick={() => mark(s._id, 0)}>✗ Wrong</button>
-              {#if s.educatorMark !== undefined}(marked {s.educatorMark}){/if}
+              {#if s.autoCorrect === undefined}–{:else}<Pill tone={s.autoCorrect ? "ok" : "bad"}>{s.autoCorrect ? "Right" : "Wrong"}</Pill>{/if}
+            </td>
+            <td class="marking">
+              <input placeholder="Comment" aria-label="Comment for {s.name}" bind:value={comments[s._id]} />
+              <span class="marks">
+                <button class="right" class:chosen={s.educatorMark === 1} onclick={() => mark(s._id, 1)}>Right</button>
+                <button class="half" class:chosen={s.educatorMark === 0.5} onclick={() => mark(s._id, 0.5)}>Half</button>
+                <button class="wrong" class:chosen={s.educatorMark === 0} onclick={() => mark(s._id, 0)}>Wrong</button>
+              </span>
             </td>
           </tr>
         {:else}
@@ -75,6 +79,37 @@
   @reference 'src/app.css';
 
   section.check {
-    @apply flex flex-col gap-3 overflow-x-auto;
+    @apply flex flex-col gap-3;
+
+    td.answer {
+      @apply min-w-48 whitespace-normal;
+    }
+    td.marking {
+      @apply min-w-64;
+
+      input {
+        @apply mb-2 min-h-10 w-full rounded-lg border border-border px-3 text-sm;
+      }
+    }
+    /* One tap per answer; the mark already given stays filled */
+    span.marks {
+      @apply flex gap-1.5;
+
+      button {
+        @apply min-h-10 flex-1 rounded-lg border px-3 text-sm font-semibold;
+      }
+      button.right {
+        @apply border-success/50 text-success;
+        &.chosen { @apply bg-success text-foreground; }
+      }
+      button.half {
+        @apply border-border text-text;
+        &.chosen { @apply bg-text text-foreground; }
+      }
+      button.wrong {
+        @apply border-danger/50 text-danger;
+        &.chosen { @apply bg-danger text-foreground; }
+      }
+    }
   }
 </style>
